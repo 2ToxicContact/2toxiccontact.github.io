@@ -3,7 +3,7 @@
    ========================================================= */
 
 /* CAMBIA: tu invitación de Discord. Se aplica a todos los enlaces con data-discord. */
-const DISCORD_URL = 'https://discord.gg/TU-INVITACION';
+const DISCORD_URL = 'https://discord.com/invite/V8RfXCKj9a';
 
 (function () {
   document.querySelectorAll('[data-discord]').forEach((a) => { a.href = DISCORD_URL; });
