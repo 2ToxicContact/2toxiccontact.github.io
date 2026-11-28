@@ -60,12 +60,12 @@
       </section>
     </div>
 
-    <div class="letter" id="letter">
+    <div class="letter is-cargando" id="letter">
       <form class="letter__paper" id="apply" novalidate>
         <div class="apply">
           <p class="letter__date" id="letterDate"></p>
           <p class="letter__head">A la atención de la Dirección de 2Toxic RP:</p>
-          <p>Por la presente, yo, <button type="button" class="discord-link" id="linkDiscord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Conectar mi Discord</button><input class="blank" id="discordUser" hidden placeholder="tu usuario de Discord" autocomplete="off" spellcheck="false" maxlength="32" aria-label="Tu usuario de Discord (demostración)"><b class="signed" id="whoName" hidden></b>, solicito una plaza en la Alpha de 2Toxic RP.</p>
+          <p>Por la presente, yo, <button type="button" class="discord-link" id="linkDiscord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Conectar mi Discord</button><input class="blank" id="discordUser" hidden placeholder="su usuario de Discord" autocomplete="off" spellcheck="false" maxlength="32" aria-label="Su usuario de Discord (demostración)"><b class="signed" id="whoName" hidden></b>, solicito una plaza en la Alpha de 2Toxic RP.</p>
           <p id="refLine" hidden>Vengo invitado por <b id="refName"></b>.</p>
           <label class="consent"><input type="checkbox" id="consent"> Acepto que 2Toxic guarde mi cuenta de Discord para avisarme de la Alpha y darme sus roles en el servidor de Discord.</label>
           <p class="form-error" id="formError" role="alert"></p>
@@ -73,12 +73,13 @@
         </div>
         <div class="done" aria-live="polite">
           <p class="letter__head">Solicitud recibida.</p>
-          <p>Queda anotada la petición de <b id="doneUser"></b>, con <b id="doneTickets">1</b> papeleta(s). Le avisaremos por Discord cuando le toque tanda.</p>
+          <p id="doneLine">Queda anotada la petición de <b id="doneUser"></b>, con <b id="doneTickets">1</b> papeleta(s). Le avisaremos por Discord cuando le toque tanda.</p>
+          <div id="doneNext"></div>
           <p>Su enlace para invitar a otros alumnos:</p>
-          <div class="share-row"><input id="myLink" readonly aria-label="Tu enlace de invitación"><button type="button" id="copyLink">Copiar</button><a id="shareWa" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
+          <div class="share-row"><input id="myLink" readonly aria-label="Su enlace de invitación"><button type="button" id="copyLink">Copiar</button><a id="shareWa" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
           <p class="small">Cada amigo que se apunte con este enlace le suma una papeleta.</p>
           <p class="test-note" id="testNote">Demostración: la conexión con Discord se simula escribiendo un nombre y nada sale de este navegador.</p>
-          <button type="button" class="linklike" id="otherUser">Apuntar a otra persona</button>
+          <button type="button" class="linklike" id="otherUser" hidden>Demostración: probar con otro nombre</button>
         </div>
         <p class="letter__sign">La Dirección de 2Toxic RP</p>
       </form>

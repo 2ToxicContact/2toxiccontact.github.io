@@ -124,7 +124,8 @@ a { color: inherit; }
 body[data-page="hogwarts"] { background: radial-gradient(1400px 900px at 50% 0%, #2c2117 0%, #130d08 70%) fixed, #130d08; }
 .paper {
   position: relative; max-width: 1140px; margin: clamp(24px, 5vw, 56px) auto clamp(50px, 8vw, 90px);
-  padding: clamp(20px, 4.5vw, 60px);
+  --pad-paper: clamp(20px, 4.5vw, 60px);
+  padding: var(--pad-paper);
   color: #1e1810; font: 400 18.5px/1.55 var(--f-book);
   background:
     radial-gradient(130% 90% at 0% 0%, rgba(126,92,44,.16), transparent 55%),
@@ -660,7 +661,7 @@ body[data-page="espejo"] { background: radial-gradient(1000px 640px at 75% 10%, 
 .book { position: relative; perspective: 2400px; perspective-origin: 50% 40%; }
 .book.is-turning { pointer-events: none; }
 .page { position: relative; }
-.page::before { content: ""; position: absolute; top: -6px; bottom: -6px; right: -14px; width: 10px; pointer-events: none;
+.page::before { content: ""; position: absolute; top: -6px; bottom: -6px; right: calc(10px - var(--pad-paper, 60px)); width: 10px; pointer-events: none;
   background: repeating-linear-gradient(90deg, #d9cba7 0 1px, #efe4c8 1px 3px); box-shadow: 2px 0 4px rgba(0,0,0,.18); border-radius: 0 3px 3px 0; opacity: .8; }
 .folio { margin: 34px 0 0; padding-top: 10px; border-top: 1px solid rgba(30,24,16,.4); text-align: center; font: 400 15px/1 var(--f-fellsc); letter-spacing: .1em; }
 
@@ -1424,3 +1425,144 @@ body[data-page="carta"] .foot { display: none; }
 .soon__t { margin: 0 0 8px; font: 400 clamp(24px, 3vw, 32px)/1.1 var(--f-fell); color: #2b1e10; }
 .soon p:last-child { margin: 0 auto; max-width: 44ch; font: italic 400 18px/1.5 var(--f-book); color: #4a3a26; }
 @media (max-width: 600px) { .ink-table { display: block; max-width: 100%; overflow-x: auto; } }
+
+/* Gestión · sorteo de la Alpha */
+.sorteo { margin: 0 0 22px; padding: 18px; border: 1px solid rgba(132,245,77,.3); background: rgba(132,245,77,.05); }
+.sorteo__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sorteo__fila input { width: 80px; margin-left: 8px; }
+.sorteo__res { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+.sorteo__res ol { margin: 8px 0 14px; padding-left: 22px; columns: 2 220px; }
+.sorteo__res li small { color: #8a948a; margin-left: 6px; }
+.tbl tr.is-pick td { background: rgba(132,245,77,.1); }
+.tbl tr.is-out td { opacity: .45; text-decoration: line-through; }
+.tbl tr.is-out td:nth-last-child(2) { text-decoration: none; }
+.alpha-invitado { margin: 12px 0; padding: 12px 14px; border-left: 3px solid #2e7d32; background: rgba(46,125,50,.1); }
+
+/* Alpha: carga sin parpadeo y siguientes pasos */
+.letter.is-cargando .letter__paper { visibility: hidden; }
+.alpha-next__t { margin: 16px 0 6px; font: 400 20px/1.1 var(--f-fell); }
+.alpha-next { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.alpha-next li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 12px; border: 1px solid rgba(43,30,16,.25); background: rgba(255,255,255,.25); }
+.alpha-next li b { grid-column: 1; }
+.alpha-next li span { grid-column: 1; font-size: .92em; color: #4a3a26; }
+.alpha-next li a { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+.btn-ink--s { padding: 9px 14px; font-size: 16px; }
+@media (max-width: 520px) { .alpha-next li { grid-template-columns: 1fr; } .alpha-next li a { grid-column: 1; grid-row: auto; justify-self: start; } }
+.rule-now { max-width: 640px; margin: 0 auto 30px; padding: 22px 26px; border-left: 4px solid #7d1a28; background: rgba(125,26,40,.07); }
+.rule-now__k { margin: 0 0 4px; font: 400 14px/1 var(--f-fellsc); letter-spacing: .14em; text-transform: uppercase; color: #7d1a28; }
+.rule-now h3 { margin: 0 0 10px; font: 400 clamp(22px, 2.6vw, 28px)/1.15 var(--f-fell); }
+.rule-now p { margin: 0 0 8px; }
+
+/* =========================================================
+   ESPEJO · aspecto de espejo de mano (el personaje lo lleva en la mano)
+   ========================================================= */
+.mirror { position: relative; flex-direction: column; align-items: center; }
+.mirror__frame {
+  padding: 13px; border-radius: 64px 64px 54px 54px;
+  background:
+    radial-gradient(60% 40% at 30% 0%, rgba(255,246,214,.55), transparent 60%),
+    linear-gradient(145deg, #f3d58b 0%, #a27a2c 22%, #f0cf7c 46%, #7d5719 70%, #d1a44c 100%);
+  box-shadow: 0 50px 100px -20px rgba(0,0,0,.8), inset 0 0 0 1.5px rgba(255,244,210,.7), inset 0 0 0 4px rgba(90,60,15,.55), inset 0 0 0 7px rgba(240,207,124,.35), inset 0 0 18px rgba(60,35,5,.6);
+}
+.mirror__frame::before, .mirror__frame::after { display: none; }
+.mirror__glass { border-radius: 52px 52px 42px 42px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 22px rgba(0,0,0,.55); }
+/* remate de arriba: el emblema engarzado en el marco */
+.mirror::before {
+  content: ""; position: absolute; z-index: 6; top: -16px; left: 50%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%;
+  background: url("../assets/emblem.webp") center / 62% no-repeat, radial-gradient(circle at 35% 30%, #fbe6a8, #b88a33 55%, #6e4c14);
+  box-shadow: 0 4px 10px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,244,210,.6), inset 0 0 0 5px rgba(110,76,20,.45);
+}
+/* mango */
+.mirror__mango { display: block; width: 104px; height: 118px; margin-top: -6px; position: relative; z-index: -1;
+  background:
+    linear-gradient(90deg, transparent 0 10px, rgba(255,246,214,.5) 26px, transparent 40px) ,
+    linear-gradient(90deg, #7d5719, #e8c46f 30%, #a27a2c 55%, #f0cf7c 72%, #6e4c14);
+  clip-path: polygon(10% 0, 90% 0, 66% 100%, 34% 100%);
+  border-radius: 0 0 14px 14px; filter: drop-shadow(0 18px 20px rgba(0,0,0,.55)); }
+.mirror__mango::before, .mirror__mango::after { content: ""; position: absolute; left: 12%; right: 12%; height: 8px; background: linear-gradient(#f6dd97, #8a6420); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.mirror__mango::before { top: 14px; } .mirror__mango::after { bottom: 22px; left: 26%; right: 26%; }
+.mstatus__isla { width: 92px; background: rgba(0,0,0,.85); }
+
+/* estados de la app */
+.screen.is-busy { cursor: progress; }
+.screen.is-busy .view { opacity: .7; transition: opacity .2s .15s; }
+.mtoast { position: absolute; z-index: 7; left: 16px; right: 16px; bottom: 26px; padding: 11px 14px; border-radius: 14px; background: rgba(28,28,30,.94); color: #fff; font: 500 13px/1.35 var(--f-body); box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: aparece .25s ease both; }
+.home__vista { margin: 8px 0 0; text-align: center; font: 600 11px/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.hint--ic { padding: 8px 10px; border-radius: 10px; background: rgba(240,213,138,.08); color: #e7d3a0; font-size: 12px; line-height: 1.4; }
+
+@media (max-width: 480px) {
+  .mirror__frame { padding: 9px; border-radius: 52px 52px 44px 44px; }
+  .mirror__glass { border-radius: 44px 44px 36px 36px; }
+  .mirror__mango { width: 56px; height: 70px; }
+  .mirror::before { width: 38px; height: 38px; margin-left: -19px; top: -12px; }
+}
+
+/* Gestión: botones y campos legibles */
+.btn:disabled, .btn[disabled] { opacity: .38; cursor: not-allowed; }
+.btn:disabled:hover { background: var(--venom); color: var(--ink); }
+.btn--line:disabled:hover { background: transparent; color: #fff; }
+.btn--danger, .btn.btn--danger { background: transparent; color: #ffb3bc; box-shadow: inset 0 0 0 1px rgba(255,138,152,.6); }
+.btn--danger:hover, .btn.btn--danger:hover { background: #ff8a98; color: #1a0a0d; }
+.btn--danger:disabled:hover { background: transparent; color: #ffb3bc; }
+.admin .btn { padding: 12px 18px; font-size: 13px; }
+.admin input:not([type="checkbox"]):not([type="radio"]), .admin select, .admin textarea {
+  padding: 9px 10px; border: 1px solid rgba(255,255,255,.22); background: #0d1110; color: #f2f5f1; font: 14px var(--f-body); }
+.admin input:focus, .admin select:focus, .admin textarea:focus { outline: 2px solid var(--venom); outline-offset: 1px; }
+.admin input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--venom); }
+.admin label { color: #c5cec1; }
+.sorteo__fila .btn--line { color: #fff; }
+
+/* Medallas de las insignias */
+.medalla { display: inline-block; flex: none; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+.medalla--s { width: 20px; height: 25px; }
+.medalla--m { width: 34px; height: 42px; }
+.pcard--big .medalla--s { width: 28px; height: 35px; }
+.pins { align-items: flex-end; gap: 3px; }
+.cos__medalla { display: grid; place-items: center; flex: none; width: 38px; }
+.cos__item.is-locked .cos__medalla { opacity: .45; filter: grayscale(.8); }
+.medalla--m { width: 40px; height: 50px; }
+.cos__medalla { width: 44px; }
+
+/* Fotos de perfil */
+.av--foto, .pav--foto { overflow: visible; background: #111; }
+.av--foto img, .pav--foto img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.pcard--big .pav { width: 92px; height: 92px; font-size: 30px; }
+.mfoto { cursor: pointer; }
+.mfoto__quitar { display: block; margin: -4px auto 10px; font-size: 12.5px; }
+/* Info al estilo de un estado */
+.minfo { position: relative; display: grid; gap: 3px; width: 100%; margin: 4px 0 12px; padding: 12px 40px 12px 14px; border: 0; border-radius: 14px; background: rgba(255,255,255,.06); color: #f2f5f1; text-align: left; cursor: pointer; font: 400 14.5px/1.35 var(--f-body); }
+.minfo:hover { background: rgba(255,255,255,.1); }
+.minfo__k { font: 600 11px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: #9fb09a; }
+.minfo small { color: #8a948a; font-size: 12px; }
+.minfo__lapiz { position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: #f0d58a; font-size: 18px; }
+.minfo__cuenta { margin: -6px 0 6px; text-align: right; font-size: 12px; color: #8a948a; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip { padding: 7px 11px; border: 0; border-radius: 999px; background: rgba(255,255,255,.08); color: #e9efe6; cursor: pointer; font: 500 12.5px var(--f-body); }
+.chip:hover { background: rgba(240,213,138,.2); }
+/* Historias */
+.historias { display: flex; gap: 12px; margin: 0 -16px 12px; padding: 2px 16px 10px; overflow-x: auto; scrollbar-width: none; }
+.hist { position: relative; display: grid; justify-items: center; gap: 5px; flex: none; width: 66px; padding: 0; border: 0; background: none; color: #e9efe6; cursor: pointer; font: 500 11px/1.1 var(--f-body); }
+.hist .av { box-shadow: 0 0 0 2.5px #070a08, 0 0 0 5px #f0d58a; margin-top: 5px; }
+.hist:not(.hist--nueva) .av { box-shadow: 0 0 0 2.5px #070a08, 0 0 0 5px transparent; background-clip: padding-box; outline: 3px solid; outline-color: #e2b24c; outline-offset: 2px; }
+.hist--nueva .av { box-shadow: 0 0 0 2.5px #070a08, 0 0 0 4px rgba(255,255,255,.25); }
+.hist span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist--nueva i { position: absolute; top: 44px; right: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #4fb3ff; color: #fff; font-style: normal; font-size: 14px; box-shadow: 0 0 0 2px #070a08; }
+.pick--alta .pick__box { aspect-ratio: 9 / 14; }
+.hvisor { position: absolute; z-index: 8; inset: 0; border-radius: inherit; overflow: hidden; background: #000; color: #fff; animation: aparece .2s ease both; }
+.hvisor__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hvisor__barras { position: absolute; z-index: 2; top: 52px; left: 12px; right: 12px; display: flex; gap: 4px; }
+.hvisor__barras span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; }
+.hvisor__barras i { display: block; height: 100%; width: 0; background: #fff; }
+.hvisor__barras .is-vista i { width: 100%; }
+.hvisor__barras .is-ahora i { animation: hbarra 5s linear forwards; }
+@keyframes hbarra { to { width: 100%; } }
+.hvisor__cab { position: absolute; z-index: 3; top: 62px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.hvisor__cab small { color: rgba(255,255,255,.75); }
+.hvisor__cab button { border: 0; background: rgba(0,0,0,.35); color: #fff; cursor: pointer; border-radius: 999px; }
+.hvisor__borrar { margin-left: auto; padding: 6px 10px; font: 600 12px var(--f-body); }
+.hvisor__x { width: 32px; height: 32px; font-size: 15px; }
+.hvisor__cab .hvisor__borrar + .hvisor__x { margin-left: 4px; }
+.hvisor__cab b + small + .hvisor__x { margin-left: auto; }
+.hvisor__txt { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 40px; margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.55); text-align: center; font: 500 15px/1.35 var(--f-body); }
+.hvisor__zona { position: absolute; z-index: 1; top: 100px; bottom: 0; width: 40%; border: 0; background: none; cursor: pointer; }
+.hvisor__zona--atras { left: 0; } .hvisor__zona--sig { right: 0; width: 60%; }

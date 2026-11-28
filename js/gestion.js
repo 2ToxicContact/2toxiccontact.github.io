@@ -92,26 +92,80 @@
       const nombrePorCodigo = Object.fromEntries(l.map((x) => [x.codigo, x.discord]));
       const ultima = Math.max(0, ...l.map((x) => x.tanda || 0));
       const espera = l.filter((x) => !x.tanda);
-      el.innerHTML = `<div class="howto"><b>Cómo se aprueba la Alpha</b><ol>
-          <li>La lista está ordenada por papeletas: 1 por apuntarse + 1 por cada amigo que se apuntó con su enlace.</li>
-          <li>Revisa los primeros: si ves multicuentas o invitaciones raras, no los metas en la tanda.</li>
-          <li>Escribe cuántas personas entran y pulsa «Marcar tanda». En menos de un minuto <code>uv-web</code> les da la whitelist del juego y el rol de Alpha en Discord.</li>
+      const fuera = new Set();            // excluidos a mano (multicuentas, invitaciones raras)
+      let resultado = null;               // códigos elegidos en el último sorteo
+      const bombo = () => espera.filter((x) => !fuera.has(x.codigo));
+      const totalPapeletas = () => bombo().reduce((n, x) => n + (x.papeletas || 1), 0);
+
+      /* Sorteo ponderado sin repetición: cada papeleta es una entrada en el bombo.
+         Método de Efraimidis-Spirakis (clave = azar^(1/papeletas)) con azar criptográfico. */
+      function sortear(n) {
+        const azar = new Uint32Array(1);
+        return bombo().map((x) => {
+          crypto.getRandomValues(azar);
+          const u = (azar[0] + 1) / 4294967297;
+          return { x, k: Math.pow(u, 1 / Math.max(1, x.papeletas || 1)) };
+        }).sort((a, b) => b.k - a.k).slice(0, n).map((o) => o.x);
+      }
+
+      el.innerHTML = `<div class="howto"><b>Cómo funciona la Alpha</b><ol>
+          <li>Cada persona apuntada tiene <b>1 papeleta</b>, más <b>1 por cada amigo</b> que se apuntó con su enlace. Más papeletas = más probabilidad, nunca plaza segura.</li>
+          <li>Si ve multicuentas o invitaciones raras, márquelas en «Excluir»: no entran en el bombo.</li>
+          <li>Elija cuántas invitaciones quiere enviar y pulse <b>Sortear</b>. Verá quién sale antes de confirmar; puede repetir el sorteo.</li>
+          <li>Al pulsar <b>Enviar invitaciones</b>, entran en la tanda: en menos de un minuto <code>uv-web</code> les da la whitelist del juego y el rol de Alpha en Discord, y en la web les aparece «¡Ha sido invitado!».</li>
         </ol></div>
+        <div class="sorteo">
+          <div class="sorteo__fila">
+            <label>Invitaciones a enviar <input id="n" type="number" min="1" max="${espera.length || 1}" value="${Math.min(10, espera.length) || 1}"></label>
+            <button class="btn" id="sortear" ${espera.length ? '' : 'disabled'}>Sortear</button>
+            <span class="filters__count" id="bomboInfo"></span>
+          </div>
+          <div id="resultado"></div>
+        </div>
         <div class="filters"><span class="filters__count">${l.length} apuntados · ${espera.length} esperando · tandas hechas: ${ultima}</span>
-          <label>Siguiente tanda <input id="n" type="number" min="1" value="${Math.min(10, espera.length) || 1}"> personas</label>
-          <button class="btn" id="tanda" ${espera.length ? '' : 'disabled'}>Marcar tanda ${ultima + 1}</button>
-          <button class="btn btn--line" id="copiar">Copiar última tanda</button></div>
-        <table class="tbl"><thead><tr><th>#</th><th>Discord</th><th>Invitado por</th><th>Papeletas</th><th>Tanda</th><th>Fecha</th></tr></thead>
-        <tbody>${l.map((x, i) => `<tr class="${x.tanda ? 'is-in' : ''}"><td>${i + 1}</td><td>${esc(x.discord)}</td><td>${esc(nombrePorCodigo[x.invitado_por] || x.invitado_por || '—')}</td><td><b>${x.papeletas}</b></td><td>${x.tanda ? 'Tanda ' + x.tanda : 'Esperando'}</td><td>${fecha(x.creado)}</td></tr>`).join('') || '<tr><td colspan="6">Todavía no se ha apuntado nadie.</td></tr>'}</tbody></table>`;
-      el.querySelector('#tanda').addEventListener('click', async () => {
-        const n = Math.max(1, +el.querySelector('#n').value || 1);
-        if (!confirm(`¿Meter a ${Math.min(n, espera.length)} persona(s) en la tanda ${ultima + 1}? Recibirán la whitelist y el rol de Alpha.`)) return;
-        await Datos.alpha.marcarTanda(espera.slice(0, n).map((x) => x.codigo), ultima + 1);
-        pintar();
+          <button class="btn btn--line" id="copiar" ${ultima ? '' : 'disabled'}>Copiar última tanda</button></div>
+        <table class="tbl"><thead><tr><th>#</th><th>Discord</th><th>Invitado por</th><th>Papeletas</th><th>Probabilidad por extracción</th><th>Estado</th><th>Excluir</th><th>Fecha</th></tr></thead>
+        <tbody id="filas"></tbody></table>`;
+
+      const filas = el.querySelector('#filas'), info = el.querySelector('#bomboInfo'), res = el.querySelector('#resultado');
+      function pintarFilas() {
+        const total = totalPapeletas();
+        info.textContent = `En el bombo: ${bombo().length} personas · ${total} papeletas`;
+        filas.innerHTML = l.map((x, i) => {
+          const dentro = !x.tanda && !fuera.has(x.codigo);
+          const prob = dentro && total ? ((x.papeletas || 1) / total * 100).toFixed(1) + ' %' : '—';
+          const estado = x.tanda ? `Invitado · tanda ${x.tanda}` : resultado && resultado.includes(x.codigo) ? '<b>Sale en el sorteo</b>' : fuera.has(x.codigo) ? 'Excluido' : 'Esperando';
+          return `<tr class="${x.tanda ? 'is-in' : ''} ${resultado && resultado.includes(x.codigo) ? 'is-pick' : ''} ${fuera.has(x.codigo) ? 'is-out' : ''}">
+            <td>${i + 1}</td><td>${esc(x.discord)}</td><td>${esc(nombrePorCodigo[x.invitado_por] || x.invitado_por || '—')}</td><td><b>${x.papeletas}</b></td><td>${prob}</td><td>${estado}</td>
+            <td>${x.tanda ? '' : `<input type="checkbox" data-fuera="${esc(x.codigo)}" ${fuera.has(x.codigo) ? 'checked' : ''} aria-label="Excluir a ${esc(x.discord)} del sorteo">`}</td><td>${fecha(x.creado)}</td></tr>`;
+        }).join('') || '<tr><td colspan="8">Todavía no se ha apuntado nadie.</td></tr>';
+        filas.querySelectorAll('[data-fuera]').forEach((c) => c.addEventListener('change', () => {
+          if (c.checked) fuera.add(c.dataset.fuera); else fuera.delete(c.dataset.fuera);
+          resultado = null; res.innerHTML = ''; pintarFilas();
+        }));
+      }
+      pintarFilas();
+
+      el.querySelector('#sortear').addEventListener('click', () => {
+        const n = Math.max(1, Math.min(+el.querySelector('#n').value || 1, bombo().length));
+        if (!bombo().length) { res.innerHTML = '<p class="admin__help">No queda nadie en el bombo.</p>'; return; }
+        const elegidos = sortear(n);
+        resultado = elegidos.map((x) => x.codigo);
+        res.innerHTML = `<div class="sorteo__res"><p><b>Resultado del sorteo</b> · ${elegidos.length} de ${bombo().length} personas (${totalPapeletas()} papeletas en el bombo)</p>
+          <ol>${elegidos.map((x) => `<li>${esc(x.discord)} <small>${x.papeletas} papeleta(s)</small></li>`).join('')}</ol>
+          <div class="sorteo__fila"><button class="btn" id="enviar">Enviar invitaciones · tanda ${ultima + 1}</button><button class="btn btn--line" id="repetir">Repetir sorteo</button></div></div>`;
+        pintarFilas();
+        res.querySelector('#repetir').addEventListener('click', () => el.querySelector('#sortear').click());
+        res.querySelector('#enviar').addEventListener('click', async (e) => {
+          if (!confirm(`¿Enviar ${elegidos.length} invitación(es) en la tanda ${ultima + 1}?\n\nRecibirán la whitelist del juego y el rol de Alpha en Discord. No se puede deshacer desde aquí.`)) return;
+          e.target.disabled = true;
+          try { await Datos.alpha.marcarTanda(resultado, ultima + 1); pintar(); }
+          catch (x) { e.target.disabled = false; alert('No se han podido enviar: ' + x.message); }
+        });
       });
       el.querySelector('#copiar').addEventListener('click', async (e) => {
         const txt = l.filter((x) => x.tanda === ultima).map((x) => x.discord).join('\n');
-        try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copiada'; } catch (x) { prompt('Copia la lista:', txt); }
+        try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copiada'; } catch (x) { prompt('Copie la lista:', txt); }
       });
     },
 

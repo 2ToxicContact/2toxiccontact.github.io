@@ -9,6 +9,7 @@
    Los datos van por js/datos.js (demostración o Supabase).
    ========================================================= */
 (function () {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (s) => document.querySelector(s);
   const letter = $('#letter'), form = $('#apply'), err = $('#formError');
   const linkBtn = $('#linkDiscord'), userIn = $('#discordUser'), who = $('#whoName');
@@ -48,8 +49,10 @@
       const p = await Datos.sesion();
       if (p) mostrarFirmante(p.usuario || 'tu cuenta de Discord');
     }
-    const mia = await Datos.alpha.mia();
+    const mia = await Datos.alpha.mia().catch(() => null);
     if (mia) mostrarHecho(mia, true);
+    letter.classList.remove('is-cargando');
+    $('#otherUser').hidden = Datos.conectado;   // una cuenta de Discord = una plaza
   }
 
   form.addEventListener('submit', async (e) => {
@@ -68,11 +71,38 @@
     }
   });
 
+  /* ya invitado: qué le toca ahora (examen de whitelist y ficha) */
+  async function pintarSiguientes(mia) {
+    $('#doneLine').innerHTML = `<b>¡Ha sido invitado a la Alpha!</b> Entra en la tanda ${Number(mia.tanda)} con la cuenta <b>${esc(mia.discord)}</b>. Ya tiene acceso al servidor y el rol de Alpha en Discord.`;
+    $('#doneLine').classList.add('alpha-invitado');
+    let e = null;
+    try { e = await Datos.admision.estado(); } catch (x) { e = null; }
+    const paso = (t, d, enlace, txt) => `<li><b>${t}</b><span>${d}</span>${enlace ? `<a class="btn-ink btn-ink--s" href="${enlace}">${txt}</a>` : ''}</li>`;
+    let examen, ficha;
+    if (!e) {
+      examen = paso('Examen de whitelist', 'Consulte su estado en la página de admisión.', 'admision.html', 'Ver mi admisión');
+      ficha = '';
+    } else {
+      examen = e.examen.aprobado ? paso('Examen de whitelist', 'Aprobado.', '', '')
+        : e.examen.abierto ? paso('Examen de whitelist', 'Ya está abierto. Son preguntas sobre la normativa.', 'admision.html#examen', 'Hacer el examen')
+        : paso('Examen de whitelist', 'Por ahora está cerrado. Le avisaremos en Discord cuando se abra.', '', '');
+      const fe = e.ficha.estado;
+      ficha = fe === 'aprobada' ? paso('Ficha de personaje', 'Aprobada. Ya puede abrir su carta y su Espejo.', 'carta.html', 'Abrir mi carta')
+        : fe === 'pendiente' ? paso('Ficha de personaje', 'Enviada: el staff la está revisando.', '', '')
+        : fe === 'cambios' ? paso('Ficha de personaje', 'El staff le pide cambios.', 'admision.html#ficha', 'Corregir mi ficha')
+        : !e.examen.aprobado ? paso('Ficha de personaje', 'Se abre después de aprobar el examen.', '', '')
+        : e.ficha.abierta ? paso('Ficha de personaje', 'Ya puede escribirla.', 'admision.html#ficha', 'Escribir mi ficha')
+        : paso('Ficha de personaje', 'Por ahora está cerrada. Le avisaremos en Discord cuando se abra.', '', '');
+    }
+    $('#doneNext').innerHTML = `<p class="alpha-next__t">Sus siguientes pasos</p><ol class="alpha-next">${examen}${ficha}</ol>`;
+  }
+
   function mostrarHecho(mia, instantaneo) {
     const link = `${location.origin}${location.pathname}?ref=${encodeURIComponent(mia.codigo)}`;
     $('#myLink').value = link;
     $('#doneUser').textContent = mia.discord;
     $('#doneTickets').textContent = mia.papeletas || 1;
+    if (mia.tanda) pintarSiguientes(mia);
     const msg = `Me he apuntado a la Alpha de 2Toxic RP. Si te apuntas con mi enlace, me ayudas a entrar: ${link}`;
     $('#shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
     if (instantaneo) { letter.classList.add('is-sealed', 'no-anim'); return; }
@@ -108,5 +138,5 @@
     out.textContent = n ? `Ese enlace lleva ${n} papeleta${n === 1 ? '' : 's'}.` : 'No hay ninguna inscripción con ese enlace.';
   });
 
-  arrancar().catch((x) => { err.textContent = 'No se ha podido comprobar tu inscripción: ' + x.message; });
+  arrancar().catch((x) => { err.textContent = 'No se ha podido comprobar su inscripción: ' + x.message; }).finally(() => letter.classList.remove('is-cargando'));
 })();

@@ -13,7 +13,8 @@
     const m = Math.round((Date.now() - new Date(iso)) / 60000);
     return m < 1 ? 'ahora' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`;
   };
-  const avatar = (c, size = 40) => `<span class="av" style="--c:${esc((c && c.color) || '#1e1810')};--s:${size}px">${iniciales(c && c.nombre)}</span>`;
+  const fotoOk = (f) => typeof f === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(f);
+  const avatar = (c, size = 40) => `<span class="av ${c && fotoOk(c.foto) ? 'av--foto' : ''}" style="--c:${esc((c && c.color) || '#1e1810')};--s:${size}px">${c && fotoOk(c.foto) ? `<img src="${c.foto}" alt="">` : iniciales(c && c.nombre)}</span>`;
 
   aviso.innerHTML = Datos.conectado
     ? 'Conectado a la base de datos de 2Toxic RP.'
@@ -55,14 +56,49 @@
     { k: 'contactos', n: 'Contactos', social: true }, { k: 'llamadas', n: 'Llamadas', juego: true }, { k: 'emergencias', n: 'Emergencias', juego: true },
     { k: 'gestion', n: 'Gestión', staff: true, link: 'gestion.html' }, { k: 'ajustes', n: 'Ajustes' }
   ];
-  const esStaff = () => perfil && perfil.rol === 'staff';
+  const VISTA = '2toxic-vista-jugador';
+  const vistaJugador = () => { try { return sessionStorage.getItem(VISTA) === '1'; } catch (e) { return false; } };
+  const soyStaff = () => !!(perfil && perfil.rol === 'staff');      // el rol de verdad
+  const esStaff = () => soyStaff() && !vistaJugador();               // lo que ve ahora mismo
   const abierta = (a) => !a.social || Datos.fase !== 'antes' || esStaff();
   const cos = (id) => COSMETICOS.find((c) => c.id === id) || {};
+
+  /* ---------- medallas de las insignias ----------
+     Cinta de dos colores, aro de metal grabado, esmalte y emblema propio.
+     Los degradados se definen una sola vez en la página. */
+  if (!document.getElementById('medallasDefs')) {
+    document.body.insertAdjacentHTML('beforeend', `<svg id="medallasDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="mm-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#e2b24c"/><stop offset=".7" stop-color="#9a6a17"/><stop offset="1" stop-color="#f0cf7c"/></linearGradient>
+      <linearGradient id="mm-plata" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#c3cad1"/><stop offset=".75" stop-color="#6f7881"/><stop offset="1" stop-color="#dfe4e8"/></linearGradient>
+      <linearGradient id="mm-bronce" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9b0"/><stop offset=".4" stop-color="#c47f45"/><stop offset=".75" stop-color="#6e3d17"/><stop offset="1" stop-color="#e0a774"/></linearGradient>
+      <radialGradient id="mm-brillo" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+    </defs></svg>`);
+  }
+  const MEDALLAS = {
+    'i-alpha':    { metal: 'plata',  cinta: ['#84f54d', '#16210f'], esmalte: '#1d5a26', icono: '<circle cx="17.2" cy="31.3" r="2.9" fill="none" stroke="#eaffdc" stroke-width="1.6"/><path d="M19.3 33.4l6.2 6.2M23.4 37.5l-1.8 1.8M25.5 39.6l-1.8 1.8" fill="none" stroke="#eaffdc" stroke-width="1.6" stroke-linecap="round"/>' },
+    'i-fundador': { metal: 'oro',    cinta: ['#7d1a28', '#e2b24c'], esmalte: '#5b1520', icono: '<path d="M13.6 38.6h12.8l1.1-7.6-4.3 3.1-3.2-5.4-3.2 5.4-4.3-3.1z" fill="#ffe7a3" stroke="#8a5d12" stroke-width=".6" stroke-linejoin="round"/><circle cx="20" cy="27.6" r="1" fill="#ffe7a3"/><circle cx="12.6" cy="30.4" r=".8" fill="#ffe7a3"/><circle cx="27.4" cy="30.4" r=".8" fill="#ffe7a3"/>' },
+    'i-cromos':   { metal: 'oro',    cinta: ['#2a6fd1', '#f1f4fb'], esmalte: '#1b3f7a', icono: '<rect x="13.4" y="28.8" width="7.2" height="9.8" rx="1.2" transform="rotate(-14 17 33.7)" fill="#cfe2ff" stroke="#0e2448" stroke-width=".6"/><rect x="18.6" y="29.2" width="7.2" height="9.8" rx="1.2" transform="rotate(9 22.2 34.1)" fill="#fff" stroke="#0e2448" stroke-width=".6"/><path d="M22.2 31.6l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="#e2b24c"/>' },
+    'i-duelo':    { metal: 'bronce', cinta: ['#b3202f', '#1a0a0d'], esmalte: '#6e1520', icono: '<path d="M13.8 40.2l12.4-12.4M13.8 27.8l12.4 12.4" stroke="#ffe0c4" stroke-width="1.7" stroke-linecap="round"/><circle cx="26.6" cy="27.4" r="1.4" fill="#fff3c4"/><circle cx="13.4" cy="27.4" r="1.4" fill="#fff3c4"/><path d="M28.6 25.6l1-1M29.4 27.6h1.3M11.4 25.6l-1-1M10.6 27.6H9.3" stroke="#fff3c4" stroke-width=".8" stroke-linecap="round"/>' }
+  };
+  function medalla(id, clase = '') {
+    const m = MEDALLAS[id] || { metal: 'plata', cinta: ['#888', '#444'], esmalte: '#333', icono: `<text x="20" y="37.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${esc((cos(id).nombre || '?')[0])}</text>` };
+    const [c1, c2] = m.cinta;
+    return `<svg class="medalla ${clase}" viewBox="0 0 40 50" role="img" aria-label="${esc(cos(id).nombre || 'Insignia')}"><title>${esc(cos(id).nombre || '')}</title>
+      <path d="M11 0h8.6l3.6 20.5h-7.6z" fill="${c1}"/><path d="M13.6 0h2.2l3.4 20.5h-2.2z" fill="${c2}" opacity=".85"/>
+      <path d="M29 0h-8.6l-3.6 20.5h7.6z" fill="${c2}"/><path d="M26.4 0h-2.2l-3.4 20.5h2.2z" fill="${c1}" opacity=".85"/>
+      <rect x="15.2" y="18.6" width="9.6" height="3.6" rx="1.2" fill="url(#mm-${m.metal})"/>
+      <circle cx="20" cy="34" r="13.6" fill="url(#mm-${m.metal})"/>
+      <circle cx="20" cy="34" r="12.2" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".5" stroke-dasharray=".8 1.1"/>
+      <circle cx="20" cy="34" r="10.6" fill="${m.esmalte}" stroke="rgba(0,0,0,.45)" stroke-width=".7"/>
+      ${m.icono}
+      <circle cx="20" cy="34" r="13.6" fill="url(#mm-brillo)"/>
+    </svg>`;
+  }
   const ORIGEN = { gratis: 'Gratis', juego: 'Se consigue jugando', apoyo: 'Apoyo al servidor', evento: 'Evento' };
   function tarjeta(c, e, grande) {
-    const ins = (e.insignias || []).map((i) => `<span class="ins ins--${esc(i)}" title="${esc(cos(i).nombre)}">${esc((cos(i).nombre || '?')[0])}</span>`).join('');
+    const ins = (e.insignias || []).map((i) => medalla(i, 'medalla--s')).join('');
     return `<div class="pcard pcard--${esc(e.fondo)} ${grande ? 'pcard--big' : ''}">
-      <span class="pav pav--${esc(e.marco)}" style="--c:${esc((c && c.color) || '#1e1810')}">${iniciales(c && c.nombre)}</span>
+      <span class="pav pav--${esc(e.marco)} ${c && fotoOk(c.foto) ? 'pav--foto' : ''}" style="--c:${esc((c && c.color) || '#1e1810')}">${c && fotoOk(c.foto) ? `<img src="${c.foto}" alt="">` : iniciales(c && c.nombre)}</span>
       <span class="pcard__txt"><b class="pname pname--${esc(e.color)}">${esc(c && c.nombre)}</b><small>${esc(cos(e.titulo).nombre || '')}</small>${ins ? `<span class="pins">${ins}</span>` : ''}</span>
     </div>`;
   }
@@ -73,23 +109,69 @@
     screen.innerHTML = (titulo ? `<header class="mbar">${atras ? '<button class="mbar__back" data-back aria-label="Volver">‹</button>' : '<span></span>'}<h2>${esc(titulo)}</h2><span></span></header>` : '') + `<div class="view">${html}</div>`;
     const b = screen.querySelector('[data-back]'); if (b) b.addEventListener('click', atrasPantalla);
   }
-  function ir(nombre, params) { pila.push([nombre, params]); PANTALLAS[nombre](params); }
-  function atrasPantalla() { pila.pop(); const [n, p] = pila[pila.length - 1] || ['inicio']; PANTALLAS[n](p); }
+  function tostada(txt) {
+    const t = document.createElement('div'); t.className = 'mtoast'; t.setAttribute('role', 'alert'); t.textContent = txt;
+    screen.parentElement.appendChild(t); setTimeout(() => t.remove(), 4200);
+  }
+  let ocupado = false;
+  async function correr(nombre, params) {
+    if (ocupado) return;
+    ocupado = true; screen.classList.add('is-busy');
+    try { await PANTALLAS[nombre](params); }
+    catch (e) { tostada('No se ha podido abrir: ' + (e && e.message ? e.message : 'error desconocido')); if (pila.length > 1) pila.pop(); }
+    finally { ocupado = false; screen.classList.remove('is-busy'); }
+  }
+  function ir(nombre, params) { if (ocupado) return; pila.push([nombre, params]); correr(nombre, params); }
+  function atrasPantalla() { if (ocupado) return; pila.pop(); const [n, p] = pila[pila.length - 1] || ['inicio']; correr(n, p); }
+  addEventListener('unhandledrejection', (e) => { if (screen.isConnected) tostada('Algo ha fallado: ' + ((e.reason && e.reason.message) || 'inténtelo de nuevo')); });
   const $ = (s) => screen.querySelector(s);
   const $$ = (s) => [...screen.querySelectorAll(s)];
 
   /* reduce una foto a 900 px y la pasa a JPEG para que no pese */
-  function comprimir(file) {
+  function comprimir(file, max = 900, calidad = .8, cuadrada = false) {
     return new Promise((res, rej) => {
       const img = new Image(), url = URL.createObjectURL(file);
       img.onload = () => {
-        const k = Math.min(1, 900 / Math.max(img.width, img.height));
-        const cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k;
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-        res(cv.toDataURL('image/jpeg', .8));
+        const cv = document.createElement('canvas'), g = cv.getContext('2d');
+        if (cuadrada) {                       // foto de perfil: recorte cuadrado centrado
+          const lado = Math.min(img.width, img.height);
+          cv.width = cv.height = Math.min(max, lado);
+          g.drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, cv.width, cv.height);
+        } else {
+          const k = Math.min(1, max / Math.max(img.width, img.height));
+          cv.width = img.width * k; cv.height = img.height * k;
+          g.drawImage(img, 0, 0, cv.width, cv.height);
+        }
+        URL.revokeObjectURL(url);
+        res(cv.toDataURL('image/jpeg', calidad));
       };
       img.onerror = rej; img.src = url;
     });
+  }
+
+  /* visor de historias: barras de progreso, 5 s por foto, toque a izquierda o derecha */
+  function verHistorias(grupos, gi) {
+    let g = gi, i = 0, t = null;
+    const capa = document.createElement('div'); capa.className = 'hvisor'; screen.parentElement.appendChild(capa);
+    const cerrar = () => { clearTimeout(t); capa.remove(); };
+    function mostrar() {
+      clearTimeout(t);
+      const grupo = grupos[g]; if (!grupo) return cerrar();
+      const h = grupo.items[i]; if (!h) { g++; i = 0; return mostrar(); }
+      capa.innerHTML = `<div class="hvisor__barras">${grupo.items.map((_, k) => `<span class="${k < i ? 'is-vista' : k === i ? 'is-ahora' : ''}"><i></i></span>`).join('')}</div>
+        <header class="hvisor__cab">${avatar(grupo.autor, 32)}<b>${esc(grupo.mia ? 'Usted' : (grupo.autor && grupo.autor.nombre) || '')}</b><small>${hace(h.creado)}</small>
+          ${grupo.mia ? '<button class="hvisor__borrar" data-borrar>Borrar</button>' : ''}<button class="hvisor__x" aria-label="Cerrar">✕</button></header>
+        ${fotoOk(h.imagen) ? `<img class="hvisor__img" src="${h.imagen}" alt="">` : ''}
+        ${h.texto ? `<p class="hvisor__txt">${esc(h.texto)}</p>` : ''}
+        <button class="hvisor__zona hvisor__zona--atras" aria-label="Anterior"></button><button class="hvisor__zona hvisor__zona--sig" aria-label="Siguiente"></button>`;
+      capa.querySelector('.hvisor__x').addEventListener('click', cerrar);
+      capa.querySelector('.hvisor__zona--sig').addEventListener('click', () => { i++; mostrar(); });
+      capa.querySelector('.hvisor__zona--atras').addEventListener('click', () => { if (i > 0) i--; else if (g > 0) { g--; i = 0; } mostrar(); });
+      const b = capa.querySelector('[data-borrar]');
+      if (b) b.addEventListener('click', async () => { clearTimeout(t); if (!confirm('¿Borrar esta historia?')) return mostrar(); await Datos.historias.borrar(h.id); cerrar(); PANTALLAS.retratos(); });
+      t = setTimeout(() => { i++; mostrar(); }, 5000);
+    }
+    mostrar();
   }
 
   const PANTALLAS = {
@@ -127,10 +209,11 @@
           </ol>
           <a class="mbtn mbtn--wide" href="admision.html">Ver mi admisión</a>
           ${a.apuntado ? '' : '<a class="mbtn mbtn--ghost mbtn--wide" href="alpha.html">Apuntarme a la Alpha</a>'}
-          ${Datos.conectado ? '' : '<button class="mbtn mbtn--ghost mbtn--wide" id="staffDemo">Ver como staff (demo)</button>'}
+          ${Datos.conectado ? (soyStaff() ? '<button class="mbtn mbtn--ghost mbtn--wide" id="vista">Volver a la vista de staff</button>' : '') : '<button class="mbtn mbtn--ghost mbtn--wide" id="staffDemo">Ver como staff (demo)</button>'}
           <button class="mbtn mbtn--ghost mbtn--wide" id="out">Cerrar sesión</button>
         </div>`, { clase: 'is-welcome' });
       const sd = $('#staffDemo'); if (sd) sd.addEventListener('click', async () => { await Datos.verComoStaff(true); arrancar(); });
+      const vb = $('#vista'); if (vb) vb.addEventListener('click', () => { try { sessionStorage.setItem(VISTA, '0'); } catch (e) { /* nada */ } arrancar(); });
       $('#out').addEventListener('click', async () => { await Datos.salir(); location.reload(); });
     },
 
@@ -178,7 +261,8 @@
       pintar(`<div class="mhome">
           <p class="mhome__fecha">${esc(fecha)}</p>
           <button class="home__me" data-app="perfil">${tarjeta(yo, estilo)}</button>
-          ${Datos.fase === 'antes' ? `<p class="home__note">Antes de la Alpha${esStaff() ? ' · vista de staff' : ''}: algunas apps abren con el servidor</p>` : ''}
+          ${soyStaff() ? `<p class="home__vista">${vistaJugador() ? 'Vista de jugador' : 'Vista de staff'} · se cambia en Ajustes</p>` : ''}
+          ${Datos.fase === 'antes' ? '<p class="home__note">Antes de la Alpha: algunas apps abren con el servidor</p>' : ''}
           <div class="apps">${visibles.filter((a) => !DOCK.includes(a.k)).map(boton).join('')}</div>
           <div class="mdock">${DOCK.map((k) => visibles.find((a) => a.k === k)).filter(Boolean).map(boton).join('')}</div>
         </div>`, { clase: 'is-home' });
@@ -210,15 +294,42 @@
     async perfil() {
       estilo = await Datos.estilo.get();
       pintar(`${tarjeta(yo, estilo, true)}
-        <p class="bio">${esc(yo.bio || 'Todavía no has escrito nada sobre tu personaje.')}</p>
-        <button class="mbtn mbtn--wide" id="pz">Personalizar</button>
-        <button class="mbtn mbtn--ghost mbtn--wide" id="bio">Editar presentación</button>`, { titulo: 'Perfil' });
+        <label class="mbtn mbtn--ghost mbtn--wide mfoto">${fotoOk(yo.foto) ? 'Cambiar foto' : 'Poner foto de perfil'}<input type="file" accept="image/*" id="foto" hidden></label>
+        ${fotoOk(yo.foto) ? '<button class="linkbtn mfoto__quitar" id="sinFoto">Quitar la foto</button>' : ''}
+        <button class="minfo" id="info">
+          <span class="minfo__k">Info</span>
+          <span class="minfo__t">${esc(yo.bio || 'Toque para escribir su info')}</span>
+          ${yo.bio_fecha ? `<small>${hace(yo.bio_fecha)}</small>` : ''}
+          <span class="minfo__lapiz" aria-hidden="true">✎</span>
+        </button>
+        <button class="mbtn mbtn--wide" id="pz">Personalizar marco, fondo e insignias</button>
+        <p class="hint hint--ic">Su foto y su info son de su personaje (IC). Nada de contenido OOC.</p>`, { titulo: 'Perfil' });
       $('#pz').addEventListener('click', () => ir('personalizar', 'marco'));
-      $('#bio').addEventListener('click', () => ir('bio'));
+      $('#info').addEventListener('click', () => ir('bio'));
+      $('#foto').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const foto = await comprimir(f, 320, .82, true); await Datos.guardarPerfil({ foto }); yo.foto = foto; PANTALLAS.perfil(); }
+        catch (x) { tostada('No se ha podido guardar la foto: ' + x.message); }
+      });
+      const q = $('#sinFoto'); if (q) q.addEventListener('click', async () => { await Datos.guardarPerfil({ foto: null }); yo.foto = null; PANTALLAS.perfil(); });
     },
     bio() {
-      pintar(`<form class="form" id="f"><label>Cómo es tu personaje<textarea name="bio" rows="5" maxlength="240">${esc(yo.bio)}</textarea></label><button class="mbtn">Guardar</button></form>`, { titulo: 'Presentación' });
-      $('#f').addEventListener('submit', async (e) => { e.preventDefault(); const t = e.target.bio.value.trim(); await Datos.guardarBio(t); yo.bio = t; pila.pop(); PANTALLAS.perfil(); });
+      const RAPIDAS = ['Disponible', 'En clase', 'En la biblioteca', 'En el Gran Comedor', 'En Hogsmeade', 'Trabajando', 'Ocupado', 'Solo urgencias', 'Durmiendo'];
+      pintar(`<form class="form" id="f">
+          <label>Info de su personaje<textarea name="bio" rows="3" maxlength="139" placeholder="Qué está haciendo o qué quiere que sepan">${esc(yo.bio)}</textarea></label>
+          <p class="minfo__cuenta"><span id="cuenta">${(yo.bio || '').length}</span> / 139</p>
+          <p class="sub">Frases rápidas</p>
+          <div class="chips">${RAPIDAS.map((r) => `<button type="button" class="chip" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+          <p class="hint hint--ic">Es IC: la verán los demás personajes en su perfil y en sus contactos.</p>
+          <button class="mbtn">Guardar</button>
+        </form>`, { titulo: 'Info' });
+      const ta = $('[name=bio]'), cuenta = $('#cuenta');
+      ta.addEventListener('input', () => { cuenta.textContent = ta.value.length; });
+      $$('[data-r]').forEach((b) => b.addEventListener('click', () => { ta.value = b.dataset.r; cuenta.textContent = ta.value.length; }));
+      $('#f').addEventListener('submit', async (e) => {
+        e.preventDefault(); const t = ta.value.trim().slice(0, 139), f = new Date().toISOString();
+        await Datos.guardarPerfil({ bio: t, bio_fecha: f }); yo.bio = t; yo.bio_fecha = f; pila.pop(); PANTALLAS.perfil();
+      });
     },
     async personalizar(tipo) {
       estilo = await Datos.estilo.get();
@@ -231,7 +342,7 @@
         <ul class="cos">${lista.map((c) => {
           const mio = tengo.has(c.id);
           return `<li class="cos__item ${mio ? '' : 'is-locked'}">
-            <span class="cos__prev cos__prev--${esc(tipo)} ${esc(c.id)}">${tipo === 'color' ? 'Aa' : tipo === 'titulo' ? '«»' : tipo === 'insignia' ? esc(c.nombre[0]) : ''}</span>
+            ${tipo === 'insignia' ? `<span class="cos__medalla">${medalla(c.id, 'medalla--m')}</span>` : `<span class="cos__prev cos__prev--${esc(tipo)} ${esc(c.id)}">${tipo === 'color' ? 'Aa' : tipo === 'titulo' ? '«»' : ''}</span>`}
             <span class="row__main"><b>${esc(c.nombre)}</b><small class="src src--${esc(c.origen)}">${ORIGEN[c.origen]}${!mio && c.como ? ' · ' + esc(c.como) : ''}</small></span>
             ${mio ? `<button class="mbtn mbtn--s ${puesto(c) ? 'mbtn--ghost' : ''}" data-usar="${esc(c.id)}">${puesto(c) ? (tipo === 'insignia' ? 'Quitar' : 'Puesto') : 'Usar'}</button>` : '<span class="pill">🔒</span>'}
           </li>`;
@@ -331,8 +442,16 @@
 
     /* ---------------- retratos ---------------- */
     async retratos() {
-      const lista = await Datos.retratos.listar();
-      pintar(`<button class="mbtn mbtn--wide" id="nuevo">＋ Nuevo retrato</button>
+      const [lista, hist] = await Promise.all([Datos.retratos.listar(), Datos.historias.listar().catch(() => [])]);
+      const porAutor = [];
+      hist.forEach((h) => { const g = porAutor.find((x) => x.id === h.personaje_id); if (g) g.items.push(h); else porAutor.push({ id: h.personaje_id, autor: h.autor, mia: h.mia, items: [h] }); });
+      porAutor.sort((a, b) => (b.mia - a.mia));
+      const mias = porAutor.find((g) => g.mia);
+      pintar(`<div class="historias" aria-label="Historias">
+          <button class="hist hist--nueva" id="nuevaHist">${avatar(yo, 56)}<i aria-hidden="true">＋</i><span>Su historia</span></button>
+          ${porAutor.map((g, i) => `<button class="hist ${g.mia ? 'is-mia' : ''}" data-hist="${i}">${avatar(g.autor, 56)}<span>${esc(g.mia ? 'Usted' : ((g.autor && g.autor.nombre) || '').split(' ')[0])}</span></button>`).join('')}
+        </div>
+        <button class="mbtn mbtn--wide" id="nuevo">＋ Nuevo retrato</button>
         <div class="feed">${lista.map((r) => `<article class="post">
             <header>${avatar(r.autor, 32)}<b>${esc(r.autor && r.autor.nombre)}</b><small>${hace(r.creado)}</small></header>
             ${r.imagen ? `<img src="${esc(r.imagen)}" alt="" loading="lazy">` : ''}
@@ -341,12 +460,35 @@
           </article>`).join('')}</div>`, { titulo: 'Retratos' });
       $('#nuevo').addEventListener('click', () => ir('publicar'));
       $$('[data-like]').forEach((b) => b.addEventListener('click', async () => { await Datos.retratos.meGusta(b.dataset.like); PANTALLAS.retratos(); }));
+      $('#nuevaHist').addEventListener('click', () => ir('nuevaHistoria'));
+      $$('[data-hist]').forEach((b) => b.addEventListener('click', () => verHistorias(porAutor, +b.dataset.hist)));
+    },
+    nuevaHistoria() {
+      let foto = null;
+      pintar(`<form class="form" id="f">
+          <label class="pick pick--alta">Foto<input type="file" accept="image/*" id="file"><span id="prev" class="pick__box">Elegir una imagen</span></label>
+          <label>Texto (opcional)<input name="t" maxlength="120" autocomplete="off"></label>
+          <p class="hint">Desaparece a las 24 horas.</p>
+          <p class="hint hint--ic">Es IC: lo que publique es de su personaje. El contenido OOC se sanciona.</p>
+          <button class="mbtn">Compartir historia</button>
+        </form>`, { titulo: 'Nueva historia' });
+      $('#file').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        foto = await comprimir(f, 720, .75); $('#prev').innerHTML = `<img src="${foto}" alt="Vista previa">`;
+      });
+      $('#f').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!foto) { tostada('Elija una foto para su historia.'); return; }
+        try { await Datos.historias.publicar({ imagen: foto, texto: e.target.t.value.trim() }); pila.pop(); PANTALLAS.retratos(); }
+        catch (x) { tostada('No se ha podido publicar: ' + x.message); }
+      });
     },
     publicar() {
       let foto = null;
       pintar(`<form class="form" id="f">
           <label class="pick">Foto<input type="file" accept="image/*" id="file"><span id="prev" class="pick__box">Elegir una imagen</span></label>
           <label>Texto<textarea name="t" rows="3" maxlength="300" required></textarea></label>
+          <p class="hint hint--ic">Todo lo que publique es IC, de su personaje. El contenido OOC se sanciona.</p>
           <button class="mbtn">Publicar</button>
         </form>`, { titulo: 'Nuevo retrato' });
       $('#file').addEventListener('change', async (e) => {
@@ -454,10 +596,12 @@
           <li class="conv"><span class="row__main"><b>Fase del servidor</b><small>${Datos.fase === 'antes' ? 'Antes de la Alpha: las apps sociales están cerradas' : Datos.fase === 'alpha' ? 'Alpha' : 'Abierto'}</small></span></li>
           <li class="conv"><span class="row__main"><b>Vincular con el juego</b><small>Próximamente: escribe /espejo web en el juego para enlazar este Espejo con el de tu personaje.</small></span><span class="pill">Pronto</span></li>
         </ul>
-        ${Datos.conectado ? '' : `<button class="mbtn mbtn--ghost mbtn--wide" id="staffDemo">${esStaff() ? 'Ver como jugador (demo)' : 'Ver como staff (demo)'}</button>`}
+        ${Datos.conectado ? (soyStaff() ? `<button class="mbtn mbtn--ghost mbtn--wide" id="vista">${vistaJugador() ? 'Volver a la vista de staff' : 'Ver como jugador'}</button>` : '') : `<button class="mbtn mbtn--ghost mbtn--wide" id="staffDemo">${esStaff() ? 'Ver como jugador (demo)' : 'Ver como staff (demo)'}</button>`}
+        <p class="hint hint--ic">El Espejo es siempre IC: todo lo que publique o escriba aquí es de su personaje. El contenido OOC está prohibido y se sanciona.</p>
         ${Datos.conectado ? '' : '<button class="mbtn mbtn--ghost mbtn--wide" id="reset">Borrar datos de la demostración</button>'}
         <button class="mbtn mbtn--wide" id="out">Cerrar sesión</button>`, { titulo: 'Ajustes' });
       const sd = $('#staffDemo'); if (sd) sd.addEventListener('click', async () => { await Datos.verComoStaff(!esStaff()); perfil = await Datos.sesion(); pila.length = 0; ir('inicio'); });
+      const vb = $('#vista'); if (vb) vb.addEventListener('click', () => { try { sessionStorage.setItem(VISTA, vistaJugador() ? '0' : '1'); } catch (e) { /* nada */ } arrancar(); });
       const r = $('#reset'); if (r) r.addEventListener('click', async () => { if (confirm('¿Borrar todo lo que has hecho en la demostración?')) { await Datos.borrarTodo(); location.reload(); } });
       $('#out').addEventListener('click', async () => { await Datos.salir(); location.reload(); });
     }
@@ -477,6 +621,7 @@
     yo = await Datos.miPersonaje();
     pila.length = 0;
     if (esStaff()) return ir(yo ? 'inicio' : 'nuevo');
+    if (soyStaff() && yo && yo.estado !== 'aprobada') return ir('camino');
     if (!yo || yo.estado !== 'aprobada') return ir('camino');
     let leida = null; try { leida = localStorage.getItem('2toxic-carta-leida'); } catch (e) { /* nada */ }
     ir(leida === String(yo.id || yo.nombre) ? 'inicio' : 'lechuza');

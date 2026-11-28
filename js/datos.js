@@ -176,6 +176,19 @@ const Datos = (() => {
       cargar().personajes.push(c); cargar().yo.personaje_id = 'YO'; guardar(); return c;
     },
     async guardarBio(bio) { const c = miPj(); c.bio = bio; guardar(); },
+    async guardarPerfil(cambios) { const c = miPj(); if (!c) throw new Error('Primero necesita un personaje'); Object.assign(c, cambios); guardar(); return c; },
+    historias: {
+      async listar() {
+        const dia = Date.now() - 864e5;
+        return (cargar().historias || []).filter((h) => new Date(h.creado).getTime() > dia)
+          .sort((a, b) => a.creado.localeCompare(b.creado)).map((h) => ({ ...h, autor: pj(h.personaje_id), mia: h.personaje_id === yoId() }));
+      },
+      async publicar({ imagen, texto }) {
+        if (!miPj()) throw new Error('Primero necesita un personaje');
+        (cargar().historias = cargar().historias || []).push({ id: uid(), personaje_id: yoId(), imagen, texto, creado: ahora() }); guardar();
+      },
+      async borrar(id) { cargar().historias = (cargar().historias || []).filter((h) => h.id !== id); guardar(); }
+    },
     async personajes() { return cargar().personajes.filter((c) => c.id !== yoId()); },
 
     retratos: {
@@ -325,7 +338,7 @@ const Datos = (() => {
       async mia() {
         let u = null; try { u = localStorage.getItem('2toxic-alpha-user'); } catch (e) { /* nada */ }
         const l = cargar().alpha, f = u && l.find((x) => x.discord === u);
-        return f ? { codigo: f.discord, discord: f.discord, papeletas: papeletas(l, f.discord) } : null;
+        return f ? { codigo: f.discord, discord: f.discord, papeletas: papeletas(l, f.discord), tanda: f.tanda || null } : null;
       },
       async apuntar({ discord, invitado_por }) {
         const l = cargar().alpha;
@@ -397,6 +410,23 @@ const Datos = (() => {
       return pjCache;
     },
     async guardarBio(bio) { const c = await miPersonajeSb(); ok(await (await cliente()).from('personajes').update({ bio }).eq('id', c.id)); c.bio = bio; },
+    async guardarPerfil(cambios) {
+      const c = await miPersonajeSb(); if (!c) throw new Error('Primero necesita un personaje');
+      ok(await (await cliente()).from('personajes').update(cambios).eq('id', c.id)); Object.assign(c, cambios); return c;
+    },
+    historias: {
+      async listar() {
+        const c = await cliente(), yo = await miPersonajeSb();
+        const desde = new Date(Date.now() - 864e5).toISOString();
+        const rows = ok(await c.from('historias').select('*, autor:personajes(*)').gt('creado', desde).order('creado', { ascending: true }).limit(200));
+        return rows.map((h) => ({ ...h, mia: !!yo && h.personaje_id === yo.id }));
+      },
+      async publicar({ imagen, texto }) {
+        const yo = await miPersonajeSb(); if (!yo) throw new Error('Primero necesita un personaje');
+        ok(await (await cliente()).from('historias').insert({ personaje_id: yo.id, imagen, texto }));
+      },
+      async borrar(id) { ok(await (await cliente()).from('historias').delete().eq('id', id)); }
+    },
     async personajes() { const c = await miPersonajeSb(); return ok(await (await cliente()).from('personajes').select('*').neq('id', c ? c.id : '00000000-0000-0000-0000-000000000000')); },
 
     retratos: {
@@ -506,7 +536,7 @@ const Datos = (() => {
     alpha: {
       async mia() {
         const p = await perfil(); if (!p) return null;
-        const f = ok(await (await cliente()).from('alpha_papeletas').select('codigo, discord, papeletas').eq('perfil_id', p.id).maybeSingle());
+        const f = ok(await (await cliente()).from('alpha_papeletas').select('codigo, discord, papeletas, tanda').eq('perfil_id', p.id).maybeSingle());
         return f || null;
       },
       async apuntar({ invitado_por }) {
