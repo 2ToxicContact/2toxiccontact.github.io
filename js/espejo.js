@@ -37,6 +37,13 @@
   };
   const icon = (k) => `<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[k]}</svg>`;
 
+  /* hora de la barra de estado */
+  const hora = document.getElementById('mhora');
+  const ponerHora = () => { if (hora) { const d = new Date(); hora.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; } };
+  ponerHora(); setInterval(ponerHora, 20000);
+  /* apps fijas en el dock de abajo */
+  const DOCK = ['lechuzas', 'tablon', 'retratos', 'ajustes'];
+
   let perfil = null, yo = null, estilo = null;
 
   /* Qué apps hay y cuándo se abren:
@@ -161,17 +168,19 @@
       estilo = await Datos.estilo.get();
       const h = new Date();
       const visibles = APPS.filter((a) => !a.staff || esStaff());
-      pintar(`<div class="home">
-          <div class="home__clock">${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}</div>
+      const boton = (a) => {
+        const cerrada = !abierta(a);
+        const badge = a.k === 'lechuzas' && sinLeer ? `<b class="badge">${sinLeer}</b>` : '';
+        const marca = cerrada ? '<i class="lock" aria-hidden="true"><svg viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7.5" rx="2"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></i>' : a.juego ? '<i class="tag-juego">juego</i>' : '';
+        return `<button class="app ${cerrada ? 'is-locked' : ''} ${a.juego ? 'is-game' : ''}" data-app="${a.k}" aria-label="${a.n}${cerrada ? ' (cerrada hasta la Alpha)' : a.juego ? ' (solo en el juego)' : ''}">${icon(a.k)}<span>${a.n}</span>${badge}${marca}</button>`;
+      };
+      const fecha = h.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      pintar(`<div class="mhome">
+          <p class="mhome__fecha">${esc(fecha)}</p>
           <button class="home__me" data-app="perfil">${tarjeta(yo, estilo)}</button>
-          ${Datos.fase === 'antes' ? `<p class="home__note">Antes de la Alpha${esStaff() ? ' (vista de staff)' : ''}: algunas apps abrirán con el servidor.</p>` : ''}
-
-          <div class="apps">${visibles.map((a) => {
-            const cerrada = !abierta(a);
-            const badge = a.k === 'lechuzas' && sinLeer ? `<b class="badge">${sinLeer}</b>` : '';
-            const marca = cerrada ? '<i class="lock" aria-hidden="true">🔒</i>' : a.juego ? '<i class="tag-juego">juego</i>' : '';
-            return `<button class="app ${cerrada ? 'is-locked' : ''} ${a.juego ? 'is-game' : ''}" data-app="${a.k}" aria-label="${a.n}${cerrada ? ' (cerrada hasta la Alpha)' : a.juego ? ' (solo en el juego)' : ''}">${icon(a.k)}<span>${a.n}</span>${badge}${marca}</button>`;
-          }).join('')}</div>
+          ${Datos.fase === 'antes' ? `<p class="home__note">Antes de la Alpha${esStaff() ? ' · vista de staff' : ''}: algunas apps abren con el servidor</p>` : ''}
+          <div class="apps">${visibles.filter((a) => !DOCK.includes(a.k)).map(boton).join('')}</div>
+          <div class="mdock">${DOCK.map((k) => visibles.find((a) => a.k === k)).filter(Boolean).map(boton).join('')}</div>
         </div>`, { clase: 'is-home' });
       $$('[data-app]').forEach((b) => b.addEventListener('click', () => {
         const a = APPS.find((x) => x.k === b.dataset.app);

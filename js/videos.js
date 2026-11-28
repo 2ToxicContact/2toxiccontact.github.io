@@ -14,7 +14,7 @@ const VIDEOS = {
   lista: [
     { titulo: 'Día 1 · Spoilers', portada: 'assets/img/dia1.webp', youtube: '', tiktok: '' },
     { titulo: 'Día 2 · Nuevas zonas', portada: 'assets/img/dia2.webp', youtube: '', tiktok: '' },
-    { titulo: 'Día 3 · Tu personaje', portada: 'assets/img/dia3.webp', youtube: '', tiktok: '' },
+    { titulo: 'Día 3 · Su personaje', portada: 'assets/img/dia3.webp', youtube: '', tiktok: '' },
     { titulo: 'Día 4 · Quidditch', portada: 'assets/img/dia4.webp', youtube: '', tiktok: '' }
   ]
 };
