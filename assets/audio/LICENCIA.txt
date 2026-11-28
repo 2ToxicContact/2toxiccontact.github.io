@@ -1,0 +1,12 @@
+Sonidos de la web de 2Toxic
+===========================
+
+Origen: Mixkit (https://mixkit.co), "Mixkit Sound Effects Free License".
+Se pueden usar gratis en webs y proyectos, sin atribucion obligatoria.
+No se pueden revender ni repartir sueltos como banco de sonidos.
+
+revelio.mp3   = mezcla de "Spell waves" (874) y "Magic sparkle whoosh" (2350), recortada.
+pagina-1.mp3  = "Page turn single" (1104), recortado y mas suave.
+pagina-2.mp3  = "Single book paging" (1101), recortado y mas suave.
+
+Si quereis vuestro propio sonido, sustituid el archivo con el mismo nombre.

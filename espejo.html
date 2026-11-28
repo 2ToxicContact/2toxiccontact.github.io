@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Espejo · 2Toxic RP</title>
+  <meta name="description" content="El Espejo de Comunicación de 2Toxic RP en la web: lechuzas, retratos, Amortentia y trámites.">
+  <meta name="theme-color" content="#07090a">
+  <meta property="og:title" content="Mi Espejo · 2Toxic RP">
+  <meta property="og:description" content="El Espejo de Comunicación de 2Toxic RP en la web: lechuzas, retratos, Amortentia y trámites.">
+  <meta property="og:image" content="assets/logo-og.png">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="espejo">
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand" aria-label="2Toxic, inicio">
+      <img src="assets/emblem.webp" alt="" width="42" height="35" class="nav__emblem">
+      <span class="wordmark">2TOX<i>I</i>C</span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="rp.html" data-nav="rp">2Toxic RP</a>
+      <a href="alpha.html" data-nav="alpha">Alpha</a>
+      <a href="proyecto.html" data-nav="proyecto" aria-label="Proyecto secreto">Proyecto <span class="bar"></span></a>
+      <a href="comunidad.html" data-nav="comunidad">Comunidad</a>
+      <a href="espejo.html" data-nav="espejo" class="only-m">Mi Espejo</a>
+      <a href="#" data-discord target="_blank" rel="noopener" class="only-m">Discord</a>
+    </nav>
+    <a href="espejo.html" class="btn btn--line nav__espejo">Mi Espejo</a>
+    <a href="#" data-discord target="_blank" rel="noopener" class="btn">Discord</a>
+    <button class="nav__burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main class="mirror-page">
+    <section class="mirror-intro">
+      <p class="kicker">2Toxic RP · Espejo de Comunicación</p>
+      <h1>Tu Espejo, también fuera del juego</h1>
+      <p>El mismo Espejo que llevas en el castillo, desde el navegador. Entras con tu Discord, el mismo de la whitelist, y todo queda ligado a tu personaje.</p>
+      <ul class="mirror-list">
+        <li><b>Lechuzas</b>Mensajes con otros personajes.</li>
+        <li><b>Retratos</b>Comparte las fotos de tu rol.</li>
+        <li><b>Amortentia</b>Encuentra con quién tomar algo en Hogsmeade.</li>
+        <li><b>Trámites</b>Fichas de personaje, whitelist y negocios.</li>
+      </ul>
+      <p class="mirror-status" id="modoAviso"></p>
+    </section>
+    <div class="mirror" role="region" aria-label="Espejo de Comunicación">
+      <div class="mirror__frame"><div class="mirror__glass"><div class="screen" id="screen" aria-live="polite"></div></div></div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__row">
+      <a href="index.html" class="foot__brand"><img src="assets/emblem.webp" alt="" width="46" height="39"><span class="wordmark">2TOX<i>I</i>C</span></a>
+      <nav aria-label="Pie de página">
+        <a href="rp.html">2Toxic RP</a>
+        <a href="alpha.html">Alpha</a>
+        <a href="admision.html">Admisión</a>
+        <a href="proyecto.html">Proyecto secreto</a>
+        <a href="comunidad.html">Comunidad</a>
+        <a href="espejo.html">Mi Espejo</a>
+      </nav>
+      <span>© <span data-year>2026</span> 2Toxic RP Community</span>
+    </div>
+    <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
+  </footer>
+
+  <script src="js/site.js" defer></script>
+  <script src="js/datos.js" defer></script>
+  <script src="js/espejo.js" defer></script>
+</body>
+</html>

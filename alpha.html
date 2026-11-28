@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpha de 2Toxic RP · 2Toxic</title>
+  <meta name="description" content="Pide tu plaza en la Alpha de 2Toxic RP. Se abre por tandas; cada amigo que se apunte con tu enlace te suma una papeleta.">
+  <meta name="theme-color" content="#07090a">
+  <meta property="og:title" content="Alpha de 2Toxic RP · 2Toxic">
+  <meta property="og:description" content="Pide tu plaza en la Alpha de 2Toxic RP. Se abre por tandas; cada amigo que se apunte con tu enlace te suma una papeleta.">
+  <meta property="og:image" content="assets/logo-og.png">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="alpha" data-wand="night">
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand" aria-label="2Toxic, inicio">
+      <img src="assets/emblem.webp" alt="" width="42" height="35" class="nav__emblem">
+      <span class="wordmark">2TOX<i>I</i>C</span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="rp.html" data-nav="rp">2Toxic RP</a>
+      <a href="alpha.html" data-nav="alpha">Alpha</a>
+      <a href="proyecto.html" data-nav="proyecto" aria-label="Proyecto secreto">Proyecto <span class="bar"></span></a>
+      <a href="comunidad.html" data-nav="comunidad">Comunidad</a>
+      <a href="espejo.html" data-nav="espejo" class="only-m">Mi Espejo</a>
+      <a href="#" data-discord target="_blank" rel="noopener" class="only-m">Discord</a>
+    </nav>
+    <a href="espejo.html" class="btn btn--line nav__espejo">Mi Espejo</a>
+    <a href="#" data-discord target="_blank" rel="noopener" class="btn">Discord</a>
+    <button class="nav__burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main class="alpha">
+    <div class="alpha__intro">
+      <p class="alpha__kicker">2Toxic RP · Alpha</p>
+      <h1>Pide tu plaza en la Alpha</h1>
+      <p class="invited-by" id="invitedBy">Vienes invitado por <b></b>. Al apuntarte le sumas una papeleta.</p>
+      <p>La Alpha es la primera fase del servidor. No tiene un número de plazas cerrado: entraremos por tandas y cada tanda será más grande que la anterior.</p>
+      <p>Rellena la carta; nosotros ponemos el sello.</p>
+      <ol class="ledger">
+        <li><span>Te apuntas con tu Discord</span><b>1 papeleta</b></li>
+        <li><span>Cada amigo que se apunta con tu enlace</span><b>+1 papeleta</b></li>
+        <li><span>En cada tanda</span><b>más papeletas, más opciones</b></li>
+      </ol>
+      <ul class="fineprint">
+        <li>Las papeletas aumentan la probabilidad, no garantizan plaza. El staff también invita por calidad de rol.</li>
+        <li>Solo cuentan invitaciones válidas: cuenta de Discord verificada, que siga en el servidor y que se inscriba en la Alpha.</li>
+        <li>Cuentas falsas o multicuentas: invitaciones anuladas y descalificación.</li>
+      </ul>
+
+      <section class="tickets" id="tickets">
+        <h2>Consulta tus papeletas</h2>
+        <p>Pega tu enlace de invitación para ver cuántas lleva.</p>
+        <form><input type="text" placeholder="tu enlace o tu código" aria-label="Enlace o código de invitación" spellcheck="false"><button type="submit">Consultar</button></form>
+        <output aria-live="polite"></output>
+      </section>
+    </div>
+
+    <div class="letter" id="letter">
+      <form class="letter__paper" id="apply" novalidate>
+        <div class="apply">
+          <p class="letter__date" id="letterDate"></p>
+          <p class="letter__head">A la atención de la Dirección de 2Toxic RP:</p>
+          <p>Por la presente, yo, <button type="button" class="discord-link" id="linkDiscord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Conectar mi Discord</button><input class="blank" id="discordUser" hidden placeholder="tu usuario de Discord" autocomplete="off" spellcheck="false" maxlength="32" aria-label="Tu usuario de Discord (demostración)"><b class="signed" id="whoName" hidden></b>, solicito una plaza en la Alpha de 2Toxic RP.</p>
+          <p id="refLine" hidden>Vengo invitado por <b id="refName"></b>.</p>
+          <label class="consent"><input type="checkbox" id="consent"> Acepto que 2Toxic guarde mi cuenta de Discord para avisarme de la Alpha y darme sus roles en el servidor de Discord.</label>
+          <p class="form-error" id="formError" role="alert"></p>
+          <button class="btn-ink" type="submit">Firmar y sellar</button>
+        </div>
+        <div class="done" aria-live="polite">
+          <p class="letter__head">Solicitud recibida.</p>
+          <p>Queda anotada la petición de <b id="doneUser"></b>, con <b id="doneTickets">1</b> papeleta(s). Le avisaremos por Discord cuando le toque tanda.</p>
+          <p>Su enlace para invitar a otros alumnos:</p>
+          <div class="share-row"><input id="myLink" readonly aria-label="Tu enlace de invitación"><button type="button" id="copyLink">Copiar</button><a id="shareWa" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
+          <p class="small">Cada amigo que se apunte con este enlace le suma una papeleta.</p>
+          <p class="test-note" id="testNote">Demostración: la conexión con Discord se simula escribiendo un nombre y nada sale de este navegador.</p>
+          <button type="button" class="linklike" id="otherUser">Apuntar a otra persona</button>
+        </div>
+        <p class="letter__sign">La Dirección de 2Toxic RP</p>
+      </form>
+      <div class="seal-spot" aria-hidden="true">Aquí va<br>el sello</div>
+      <svg class="seal" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="waxG" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#c63f4d"/><stop offset=".5" stop-color="#8f1828"/><stop offset="1" stop-color="#530814"/></radialGradient>
+          <filter id="waxBevel" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="b"/>
+            <feSpecularLighting in="b" surfaceScale="5" specularConstant=".42" specularExponent="20" lighting-color="#ffc4c4" result="s"><fePointLight x="50" y="10" z="140"/></feSpecularLighting>
+            <feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>
+            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .14 0" result="nn"/>
+            <feComposite in="nn" in2="SourceAlpha" operator="in" result="grain"/>
+            <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="si"/><feMergeNode in="grain"/></feMerge>
+          </filter>
+          <filter id="pressIn" x="-10%" y="-10%" width="120%" height="120%">
+            <feOffset in="SourceAlpha" dx="-1.6" dy="-2.2" result="o"/>
+            <feGaussianBlur in="o" stdDeviation="2" result="ob"/>
+            <feComposite in="SourceAlpha" in2="ob" operator="out" result="inner"/>
+            <feFlood flood-color="#2a0309" flood-opacity=".8"/>
+            <feComposite in2="inner" operator="in" result="sh"/>
+            <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge>
+          </filter>
+          <mask id="embMask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><image href="assets/emblem-mask.png" x="50" y="58" width="100" height="84"/></mask>
+          <mask id="embMaskHi" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><image href="assets/emblem-mask.png" x="51" y="59.4" width="100" height="84"/></mask>
+        </defs>
+        <path d="M189.6 100.0C190.5 105.1 190.3 110.6 189.9 115.9C189.5 121.1 189.8 127.2 187.2 131.8C184.7 136.3 178.3 139.3 174.8 143.2C171.3 147.1 168.5 150.8 166.0 155.4C163.4 160.0 162.8 166.8 159.5 170.9C156.2 175.0 151.1 178.1 146.1 179.8C141.1 181.6 135.0 181.3 129.7 181.5C124.4 181.7 119.2 180.6 114.3 181.0C109.3 181.4 104.8 183.4 100.0 183.8C95.2 184.3 90.3 183.7 85.2 183.7C80.2 183.6 74.8 184.3 69.6 183.6C64.3 183.0 58.8 181.9 54.0 179.7C49.2 177.6 44.1 174.7 40.7 170.7C37.3 166.7 36.3 160.2 33.6 155.7C31.0 151.2 27.6 147.7 24.5 143.6C21.5 139.4 17.6 135.5 15.2 130.8C12.9 126.2 10.6 120.9 10.5 115.8C10.3 110.6 12.7 105.0 14.1 100.0C15.5 95.0 18.0 90.6 18.8 85.7C19.6 80.8 17.7 75.2 18.9 70.5C20.1 65.8 25.6 63.3 26.2 57.4C26.8 51.5 20.9 40.6 22.8 35.2C24.6 29.8 31.6 26.9 37.2 25.2C42.8 23.4 51.1 26.0 56.6 24.8C62.1 23.6 65.5 20.2 70.1 17.9C74.7 15.6 79.3 12.8 84.3 10.9C89.3 9.0 94.9 6.1 100.0 6.6C105.1 7.1 110.3 11.8 115.2 14.0C120.0 16.2 124.7 17.6 129.2 19.8C133.7 22.0 137.4 25.1 142.1 27.0C146.9 28.9 153.5 28.5 157.7 31.2C161.9 34.0 164.5 39.3 167.2 43.6C169.9 48.0 171.9 52.8 173.9 57.4C175.9 62.0 177.4 66.6 179.2 71.2C180.9 75.8 182.8 80.3 184.5 85.1C186.3 89.9 188.7 94.9 189.6 100.0Z" fill="url(#waxG)" filter="url(#waxBevel)"/>
+        <circle cx="100" cy="100" r="68" fill="#85172a" filter="url(#pressIn)"/>
+        <circle cx="100.8" cy="101.2" r="68" fill="none" stroke="#ffc8c8" stroke-opacity=".3" stroke-width="1.2"/>
+        <circle cx="100" cy="100" r="61" fill="none" stroke="#4e0712" stroke-width="1.4" opacity=".75"/>
+        <circle cx="100.6" cy="100.9" r="61" fill="none" stroke="#ffc8c8" stroke-opacity=".22" stroke-width="1"/>
+        <rect width="200" height="200" fill="#ffcaca" fill-opacity=".38" mask="url(#embMaskHi)"/>
+        <rect width="200" height="200" fill="#4a0611" mask="url(#embMask)"/>
+      </svg>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__row">
+      <a href="index.html" class="foot__brand"><img src="assets/emblem.webp" alt="" width="46" height="39"><span class="wordmark">2TOX<i>I</i>C</span></a>
+      <nav aria-label="Pie de página">
+        <a href="rp.html">2Toxic RP</a>
+        <a href="alpha.html">Alpha</a>
+        <a href="admision.html">Admisión</a>
+        <a href="proyecto.html">Proyecto secreto</a>
+        <a href="comunidad.html">Comunidad</a>
+        <a href="espejo.html">Mi Espejo</a>
+      </nav>
+      <span>© <span data-year>2026</span> 2Toxic RP Community</span>
+    </div>
+    <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
+  </footer>
+
+  <script src="js/site.js" defer></script>
+  <script src="js/wand.js" defer></script>
+  <script src="js/datos.js" defer></script>
+  <script src="js/alpha.js" defer></script>
+</body>
+</html>

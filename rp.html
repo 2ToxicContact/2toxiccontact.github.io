@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2Toxic RP · La Gaceta de 2Toxic</title>
+  <meta name="description" content="Toda la información sobre 2Toxic RP: servidor de rol de Hogwarts Legacy en español con lore propio. Quiénes somos, el mundo, mecánicas, normativa y Alpha.">
+  <meta name="theme-color" content="#07090a">
+  <meta property="og:title" content="2Toxic RP · La Gaceta de 2Toxic">
+  <meta property="og:description" content="Toda la información sobre 2Toxic RP: servidor de rol de Hogwarts Legacy en español con lore propio. Quiénes somos, el mundo, mecánicas, normativa y Alpha.">
+  <meta property="og:image" content="assets/logo-og.png">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="rp" data-wand="paper">
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav__brand" aria-label="2Toxic, inicio">
+      <img src="assets/emblem.webp" alt="" width="42" height="35" class="nav__emblem">
+      <span class="wordmark">2TOX<i>I</i>C</span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="rp.html" data-nav="rp">2Toxic RP</a>
+      <a href="alpha.html" data-nav="alpha">Alpha</a>
+      <a href="proyecto.html" data-nav="proyecto" aria-label="Proyecto secreto">Proyecto <span class="bar"></span></a>
+      <a href="comunidad.html" data-nav="comunidad">Comunidad</a>
+      <a href="espejo.html" data-nav="espejo" class="only-m">Mi Espejo</a>
+      <a href="#" data-discord target="_blank" rel="noopener" class="only-m">Discord</a>
+    </nav>
+    <a href="espejo.html" class="btn btn--line nav__espejo">Mi Espejo</a>
+    <a href="#" data-discord target="_blank" rel="noopener" class="btn">Discord</a>
+    <button class="nav__burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <div class="veil" id="veil" hidden>
+    <p class="veil__hint">Esta gaceta está protegida con un encantamiento.</p>
+    <button class="veil__spell" type="button">Revelio</button>
+    <p class="veil__hint">Pulsa en cualquier parte para lanzar el hechizo.</p>
+    <button class="veil__skip" type="button">Leer sin magia</button>
+  </div>
+
+  <main>
+    <article class="paper" data-revelio>
+      <header class="masthead">
+        <div class="masthead__top"><span>Año I · Número 1</span><span>Universidad Mágica de Hogwarts · 2300</span><span>Ejemplar gratuito <button type="button" class="sound" id="soundToggle" aria-label="Sonido de la gaceta" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="sound__wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="sound__off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></span></div>
+        <h1 class="masthead__title">La Gaceta de 2Toxic</h1>
+        <p class="masthead__sub">Toda la información sobre 2Toxic RP, el servidor de rol de Hogwarts Legacy en español con lore propio: quiénes somos, el mundo, las normas y cómo entrar.</p>
+      </header>
+
+      <nav class="sections" role="tablist" aria-label="Secciones de la gaceta">
+        <button type="button" role="tab" aria-controls="portada" aria-selected="true">Portada</button>
+        <button type="button" role="tab" aria-controls="quienes" aria-selected="false">Quiénes somos</button>
+        <button type="button" role="tab" aria-controls="equipo" aria-selected="false">El equipo</button>
+        <button type="button" role="tab" aria-controls="mundo" aria-selected="false">El mundo</button>
+        <button type="button" role="tab" aria-controls="normativa" aria-selected="false">Normativa</button>
+        <button type="button" role="tab" aria-controls="videos" aria-selected="false">Vídeos</button>
+        <a class="sections__alpha" href="alpha.html">Alpha →</a>
+      </nav>
+
+      <aside class="ad">
+        <div>
+          <p class="ad__kicker">Inscripciones de la Alpha</p>
+          <p class="ad__title">Apúntate a la Alpha</p>
+          <p class="ad__text">Conecta tu Discord, pide tu plaza y comparte tu enlace: cada amigo que se apunte con él te da más opciones de entrar en las primeras tandas.</p>
+        </div>
+        <a class="btn-ink" href="alpha.html">Pedir mi plaza</a>
+      </aside>
+
+      <div class="book" id="book">
+
+      <!-- ============================ 1 · PORTADA ============================ -->
+      <section class="tabpanel page" id="portada" role="tabpanel">
+        <h2 class="headline">El castillo abrirá sus puertas a unos pocos alumnos… y cada vez a más</h2>
+        <p class="standfirst">Así empieza 2Toxic RP: una Alpha que se abrirá por tandas y que irá creciendo con la comunidad.</p>
+
+        <figure class="photo photo--lead">
+          <div class="photo__frame living" data-yt="BtyBjOW8sGY" data-start="44" data-end="51" role="img" aria-label="Fragmento del tráiler oficial de Hogwarts Legacy"></div>
+          <figcaption>El mundo de Hogwarts Legacy, escenario de 2Toxic RP. <span class="credit">Imagen en movimiento: tráiler oficial de Hogwarts Legacy (Warner Bros. Games).</span></figcaption>
+        </figure>
+
+        <div class="cols">
+          <p class="dropcap">2Toxic RP es un servidor de roleplay en Hogwarts Legacy, en español, donde vives tu propia vida en el mundo mágico: estudias, trabajas, fabricas, comercias y construyes historia con los demás.</p>
+          <p>Funciona con el multijugador arcane.mp, adaptado y ampliado con contenido propio: lore, sistemas y menús hechos por el equipo de 2Toxic.</p>
+          <p>Está pensado para la comunidad hispanohablante, para quien busca rol serio y solo para mayores de 18 años, igual que los personajes.</p>
+          <p>El Alpha es el primer paso, no el producto final. Queremos construir el servidor con la comunidad: probar, escuchar y corregir rápido.</p>
+        </div>
+
+        <div class="paper-grid">
+          <section class="story">
+            <span class="story__kicker">Qué nos diferencia · I</span>
+            <h3>Contenido propio</h3>
+            <p>El lore, los sistemas y los menús los hemos hecho nosotros. No es un servidor más con lo de siempre.</p>
+          </section>
+          <section class="story">
+            <span class="story__kicker">Qué nos diferencia · II</span>
+            <h3>Un mundo vivo</h3>
+            <p>Lo que hacen los jugadores cambia el servidor. Las tramas avanzan y el mundo responde a lo que pasa en el rol.</p>
+          </section>
+          <section class="story">
+            <span class="story__kicker">Qué nos diferencia · III</span>
+            <h3>Rol con progresión</h3>
+            <p>Niveles, talentos, oficios y una economía real. Cada personaje acaba siendo distinto.</p>
+          </section>
+        </div>
+
+        <div class="paper-grid paper-grid--2">
+          <section class="story">
+            <span class="story__kicker">Hoja de ruta</span>
+            <h3>Las próximas semanas</h3>
+            <ul class="ink-list">
+              <li>Abrir el Alpha con un grupo reducido y probar la estabilidad y los sistemas.</li>
+              <li>Recoger vuestras opiniones y corregir errores rápido.</li>
+              <li>Formar al equipo de staff y cerrar la normativa.</li>
+            </ul>
+            <h3>Más adelante</h3>
+            <ul class="ink-list">
+              <li>Beta y apertura pública, cuando esté listo.</li>
+              <li>Ampliar el lore con eventos y tramas que cambien el servidor.</li>
+              <li>Más oficios, minijuegos y contenido propio.</li>
+              <li>Una comunidad estable y sana, referente del rol serio en español.</li>
+            </ul>
+          </section>
+          <aside class="notice">
+            <p class="notice__kicker">Anuncio</p>
+            <h3>Se buscan alumnos para la Alpha</h3>
+            <p>Entra por tandas. Una papeleta por apuntarte y otra por cada amigo que se apunte con tu enlace.</p>
+            <hr class="rule">
+            <p><i>Las papeletas aumentan la probabilidad, no garantizan plaza.</i></p>
+            <a class="btn-ink" href="alpha.html">Pedir acceso</a>
+          </aside>
+        </div>
+        <p class="folio">Página 1 · Portada</p>
+      </section>
+
+      <!-- ============================ 2 · QUIÉNES SOMOS ============================ -->
+      <section class="tabpanel page" id="quienes" role="tabpanel" hidden>
+        <p class="kicker-ink">Quiénes somos</p>
+        <h2 class="headline">Rol serio. Toxicidad cero.</h2>
+        <p class="standfirst">2Toxic es nuestra marca y nuestro equipo. El nombre es una broma: lo que buscamos es justo lo contrario.</p>
+
+        <!-- CAMBIA: experiencia previa del equipo -->
+        <div class="cols cols--2">
+          <p class="dropcap">Venimos de otros proyectos de rol de 2Toxic y de ellos sacamos una idea muy clara: un servidor funciona cuando la gente se siente respetada y las historias van por delante de todo lo demás.</p>
+          <p>2Toxic RP es la prueba de esa forma de hacer las cosas. Y que quede muy claro: no queremos ser ni parecernos a ningún otro servidor. El staff está para ayudaros a crear historias, no para tener protagonismo por encima de nadie.</p>
+        </div>
+
+        <h3 class="section-title">Nuestros ideales</h3>
+        <ol class="ideals">
+          <li><b>Rol serio</b><span>La historia y los personajes van por delante del «farmeo».</span></li>
+          <li><b>Toxicidad cero</b><span>Respeto dentro y fuera del rol. El staff actúa rápido.</span></li>
+          <li><b>Calidad antes que prisa</b><span>Preferimos tardar más y abrir algo pulido.</span></li>
+          <li><b>Comunidad que decide</b><span>Escuchamos las sugerencias y lo demostramos.</span></li>
+          <li><b>Transparencia</b><span>Contamos qué se hace, cuándo y por qué.</span></li>
+        </ol>
+
+        <div class="paper-grid paper-grid--2">
+          <section class="story">
+            <span class="story__kicker">Una promesa</span>
+            <h3>Nadie es intocable</h3>
+            <p>En este servidor no existen personajes administrativos. Dentro del juego, el staff no es staff: si nuestro personaje se equivoca, paga las consecuencias como cualquiera.</p>
+            <p>Al principio llevaremos algunos roles importantes para que el mundo arranque con vida, pero la idea es que acaben en manos de la comunidad. Las herramientas de administración solo se usan fuera del rol: vigilando en modo espectador o preparando eventos para vosotros.</p>
+            <p>Si alguna vez veis a alguien del staff aprovecharse de su cargo dentro del juego, abrid un ticket. Nos lo tomaremos igual de en serio que cualquier otro.</p>
+          </section>
+          <section class="story">
+            <span class="story__kicker">Sin sorpresas</span>
+            <h3>Tolerancia cero</h3>
+            <p>Vamos a ser muy estrictos con la toxicidad. No solo con los insultos: también con los comentarios fuera de lugar y la microtoxicidad, esas pullitas y bromas que van desgastando a la gente.</p>
+            <p>Los reportes serán públicos, para que veáis cómo se resuelve cada problema y que se trata a todos por igual. Para lo demás habrá tickets privados.</p>
+            <p>Y vale también fuera del juego: no se escribe por privado en Discord a nadie sin su permiso.</p>
+          </section>
+        </div>
+        <p class="quote">«No buscamos al que más juega, sino al que mejor rolea.»</p>
+        <p class="folio">Página 2 · Quiénes somos</p>
+      </section>
+
+      <!-- ============================ 3 · EL EQUIPO ============================ -->
+      <section class="tabpanel page" id="equipo" role="tabpanel" hidden>
+        <p class="kicker-ink">El equipo</p>
+        <h2 class="headline">Las caras detrás del castillo</h2>
+        <p class="standfirst">Muy pronto os presentaremos aquí a cada persona del equipo y lo que hace.</p>
+        <!-- CAMBIA: nombre, cargo y una frase por persona; pon una foto en assets/equipo/ y cambia el retrato -->
+        <div class="team">
+          <figure class="portrait"><div class="portrait__frame" aria-hidden="true"></div><figcaption><b><span class="x">██████</span></b><span>Dirección</span></figcaption></figure>
+          <figure class="portrait"><div class="portrait__frame" aria-hidden="true"></div><figcaption><b><span class="x">████████</span></b><span>Administración</span></figcaption></figure>
+          <figure class="portrait"><div class="portrait__frame" aria-hidden="true"></div><figcaption><b><span class="x">█████</span></b><span>Desarrollo</span></figcaption></figure>
+          <figure class="portrait"><div class="portrait__frame" aria-hidden="true"></div><figcaption><b><span class="x">███████</span></b><span>Narración</span></figcaption></figure>
+        </div>
+        <div class="paper-grid paper-grid--2">
+          <section class="story">
+            <span class="story__kicker">Reclutamiento</span>
+            <h3>Ahora mismo no buscamos staff</h3>
+            <p>Cuando lo hagamos, lo anunciaremos, y el proceso será muy serio: en todos los casos habrá entrevista, examen y contrato.</p>
+          </section>
+          <section class="story">
+            <span class="story__kicker">Por qué tanto</span>
+            <h3>Justos, aunque cueste un poco más</h3>
+            <p>No queremos cometer los errores de siempre: problemas dentro del staff, peleas, favoritismos. Puede que eso signifique esperar algo más en un ticket, pero las resoluciones siempre serán justas y bien llevadas.</p>
+          </section>
+        </div>
+        <p class="folio">Página 3 · El equipo</p>
+      </section>
+
+      <!-- ============================ 4 · EL MUNDO ============================ -->
+      <section class="tabpanel page lore" id="mundo" role="tabpanel" hidden>
+        <p class="kicker-ink">El mundo · Lore propio</p>
+        <h2 class="headline">Corre el año 2300</h2>
+        <div class="narrated">
+          <p>Hace casi treinta años, el mundo descubrió que la magia era real. No hubo asombro. Hubo miedo.</p>
+          <p>Los muggles nos dieron caza. Los magos respondimos. Y cuando la guerra ya no tenía bandos, solo ruinas, nos volvimos los unos contra los otros. Familias rotas. Casas enfrentadas. Niños convertidos en armas.</p>
+          <p>Lo llamaron la <b>Gran Fractura</b>. Doce años de fuego, y al final, de ceniza.</p>
+          <p>En 2283, cientos de magos alzaron juntos el <b>Velo</b>, una barrera que separó nuestro mundo del suyo para siempre. Ninguno de ellos volvió. Desde entonces vivimos dentro, entre velas y ruinas, intentando recordar cómo se construye una vida.</p>
+          <p>Pero la paz es frágil. Las bandas dominan los caminos. El mercado negro vende lo que el Ministerio prohíbe. Y en las zonas cubiertas de ceniza, la magia susurra cosas que nadie debería oír.</p>
+          <p>Para que nunca más un niño sea un arma, su magia queda sellada hasta los <b>18 años</b>. Ese día, el Sello se rompe. Y por primera vez, siente lo que es.</p>
+          <p>Usted acaba de cumplirlos. Con la varita todavía temblando en la mano, cruza las puertas de la <b>Universidad Mágica de Hogwarts</b>, un castillo que fue refugio, hospital y campo de batalla.</p>
+          <p>Aquí podrá estudiar, trabajar, ganar su propio dinero y construir su vida, dentro y fuera de sus muros. Podrá servir al Ministerio… o trabajar para quienes lo desafían.</p>
+          <p>Porque bajo la reconstrucción late algo que pocos se atreven a nombrar. Y el Velo, dicen, empieza a debilitarse.</p>
+          <p class="narrated__end">Su historia está por escribirse. ¿Qué papel jugará?</p>
+        </div>
+
+        <figure class="photo photo--lead">
+          <div class="photo__frame living" data-yt="BtyBjOW8sGY" data-start="18" data-end="25" role="img" aria-label="Fragmento del tráiler oficial de Hogwarts Legacy"></div>
+          <figcaption>Un castillo que fue refugio, hospital y campo de batalla. <span class="credit">Imagen en movimiento: tráiler oficial de Hogwarts Legacy (Warner Bros. Games).</span></figcaption>
+        </figure>
+
+        <h3 class="section-title">Cronología</h3>
+        <ol class="timeline-ink">
+          <li><b>2271</b><span><i>La Revelación.</i> El secreto mágico se rompe en todo el mundo en cuestión de días.</span></li>
+          <li><b>2271–2283</b><span><i>La Gran Fractura.</i> Guerra entre muggles y magos, y de los magos entre sí.</span></li>
+          <li><b>2283</b><span><i>El Último Encantamiento.</i> Se alza el Velo y la guerra termina.</span></li>
+          <li><b>2283–2290</b><span><i>Los Años de Ceniza.</i> Hambre, ruinas, bandas y comunidades aisladas.</span></li>
+          <li><b>2286</b><span><i>Ley de Custodia.</i> Se sella la magia de todos los menores de 18 años.</span></li>
+          <li><b>2291</b><span><i>La Reapertura.</i> Hogwarts vuelve a abrir como Universidad Mágica.</span></li>
+          <li><b>2300</b><span><i>Hoy.</i> Reconstrucción frágil; empieza tu historia.</span></li>
+        </ol>
+
+        <div class="cols">
+          <h3 class="col-title">La Gran Fractura</h3>
+          <p>En 2271, las redes de vigilancia muggles captaron magia real en decenas de ciudades a la vez, y en una semana el Estatuto del Secreto dejó de existir. Los gobiernos muggles crearon registros de magos y armas capaces de anular la magia: los supresores.</p>
+          <p>La guerra no tardó en partirse en dos. Unos magos lucharon para proteger a los muggles; otros vieron la oportunidad de gobernarlos. Las casas de Hogwarts se enfrentaron entre sí y los antiguos aliados acabaron en bandos contrarios. Hubo niños usados como armas: los que sobrevivieron hoy son adultos marcados.</p>
+          <h3 class="col-title">El Velo</h3>
+          <p>Una barrera invisible rodea los territorios mágicos. Los muggles saben que la magia existe, pero no pueden cruzarla: al acercarse, el camino les devuelve al punto de partida. Por eso no hay muggles jugables.</p>
+          <p>Dentro del Velo la tecnología muggle deja de funcionar: no hay electricidad, redes ni máquinas. El mundo mágico volvió a sus costumbres antiguas: velas, lechuzas, carruajes y castillos.</p>
+          <p>Siguen naciendo magos al otro lado. A los 18 reciben una carta con una única opción: cruzar el Velo para siempre o renunciar a su magia. Muchos alumnos dejaron fuera a su familia.</p>
+          <h3 class="col-title">El Sello</h3>
+          <p>Desde la Ley de Custodia, la magia de todo niño queda dormida hasta los 18 años. Ese día, en una ceremonia oficial, el Sello se rompe: por eso la mayoría de alumnos llega a Hogwarts sin haber lanzado nunca un hechizo de verdad.</p>
+          <p>En el mercado negro hay quien rompe sellos antes de tiempo. Es el crimen más odiado del mundo mágico, y aun así sigue ocurriendo.</p>
+          <h3 class="col-title">La Universidad Mágica</h3>
+          <p>Hogwarts reabrió en 2291 como universidad: solo admite adultos y forma a los magos que tendrán que reconstruir el mundo. Las cuatro casas siguen existiendo, aunque muchas familias no han perdonado lo que hicieron otras en la guerra. Los alumnos estudian, pero también trabajan y pagan sus gastos; los profesores son, en su mayoría, veteranos.</p>
+          <p>Muchas escuelas mágicas fueron destruidas, así que llegan alumnos de todo el mundo: tu personaje puede ser de la nacionalidad que quieras.</p>
+          <h3 class="col-title">La Sala de los Menesteres</h3>
+          <p>En la guerra escondió a cientos de refugiados. Cuando se alzó el Velo, algo se rompió en ella y quedó casi dormida. Hay una sola para todo el servidor: la despertáis entre todos, y cuando recupera fuerza, el castillo lo nota. Y hay quien no quiere que despierte.</p>
+        </div>
+
+        <h3 class="section-title">El orden y el crimen</h3>
+        <div class="cols cols--2">
+          <p>El Ministerio de Magia gobierna lo que queda, con pocos aurores, poco dinero y demasiados frentes. Los aurores son veteranos agotados y reclutas sin experiencia; el Departamento de Custodia controla el Sello, el registro de magos y los permisos para cruzar el Velo. Todo el mundo sabe que hay funcionarios comprados. Nadie sabe cuántos.</p>
+          <p>Fuera de los pueblos grandes, la ley es la de quien tenga la varita más rápida. Y cada noche, el <b>Mercado de Medianoche</b> aparece en un sitio distinto: pociones prohibidas, varitas de muertos y secretos del Ministerio.</p>
+        </div>
+        <table class="ink-table">
+          <thead><tr><th>Grupo</th><th>A qué se dedica</th><th>Qué los mueve</th></tr></thead>
+          <tbody>
+            <tr><td>Los Grajos</td><td>Contrabando a través del Velo</td><td>Dinero, y a veces reunir familias separadas</td></tr>
+            <tr><td>Casa Varnell</td><td>Familia de sangre limpia y respetable de cara al público; trafica con artefactos de guerra</td><td>Recuperar el poder de antes de la guerra</td></tr>
+            <tr><td>Los Sin Sello</td><td>Adultos que fueron niños de la guerra; robos y venganzas</td><td>Justicia, o lo que ellos entienden por justicia</td></tr>
+            <tr><td>Los rompesellos</td><td>Rompen sellos de menores por encargo</td><td>Nadie lo admite en voz alta</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="section-title">¿Qué hacemos con el Velo?</h3>
+        <p class="center-note">Todo alumno puede tomar partido, o fingir que no lo hace.</p>
+        <table class="ink-table">
+          <thead><tr><th>Facción</th><th>Qué defiende</th><th>Qué puede rolear un alumno</th></tr></thead>
+          <tbody>
+            <tr><td>Los Veladores</td><td>El Velo debe ser eterno; los muggles son un peligro</td><td>Político, aspirante al Ministerio, defensor del orden</td></tr>
+            <tr><td>Los Puentes</td><td>Volver a convivir con los muggles poco a poco</td><td>Activista, nacido de muggles, contrabandista con causa</td></tr>
+            <tr><td>El Ministerio</td><td>Orden ante todo, cueste lo que cueste</td><td>Auror en prácticas, funcionario, informante</td></tr>
+            <tr><td>La Universidad</td><td>Formar a la nueva generación y mantenerse neutral</td><td>Alumno ejemplar, ayudante de profesor, investigador</td></tr>
+            <tr><td>Los Gremios</td><td>Que la economía vuelva a funcionar</td><td>Comerciante, artesano, herbolario, posadero</td></tr>
+            <tr><td>El submundo</td><td>Sobrevivir y ganar dinero en el caos</td><td>Contrabandista, traficante, buscavidas</td></tr>
+          </tbody>
+        </table>
+
+        <div class="paper-grid paper-grid--2">
+          <section class="story story--dark">
+            <span class="story__kicker">Lo que no os vamos a contar</span>
+            <h3>La oscuridad</h3>
+            <p>Hay zonas cubiertas de ceniza donde la magia falla, y quien entra vuelve oyendo susurros.</p>
+            <p>Hay quien habla de una orden secreta, los Silentes. Su señal es un ojo cerrado grabado en las paredes.</p>
+            <p>Y el Velo, que debía separarnos de los muggles, empieza a debilitarse. Hay quien dice que no es una frontera, sino una jaula.</p>
+            <p><i>No vamos a confirmar nada. Lo descubriréis jugando.</i></p>
+          </section>
+          <section class="story">
+            <span class="story__kicker">Misterios abiertos</span>
+            <h3>Preguntas sin respuesta</h3>
+            <ol class="ink-list ink-list--num">
+              <li>¿Quién filtró la primera prueba de la magia en 2271?</li>
+              <li>¿Qué hechizo creó la Ceniza, y quién lo lanzó?</li>
+              <li>¿Qué fue de los magos que lanzaron el Último Encantamiento?</li>
+              <li>¿Qué esconde la Sala de los Menesteres, y quién sabotea su despertar?</li>
+              <li>¿Existen los Silentes? Y si existen, ¿quiénes de los que te rodean son uno de ellos?</li>
+              <li>¿Por qué se debilita el Velo, y qué pasará si cae?</li>
+            </ol>
+          </section>
+        </div>
+        <p class="quote">Un buen trasfondo empieza por una pregunta: ¿qué hizo tu familia en la Gran Fractura?</p>
+        <p class="folio">Página 4 · El mundo</p>
+      </section>
+
+      <!-- ============================ 5 · NORMATIVA ============================ -->
+      <section class="tabpanel page rules" id="normativa" role="tabpanel" hidden>
+        <p class="kicker-ink">Normativa</p>
+        <h2 class="headline">Las normas del castillo</h2>
+        <p class="draft">Borrador. La normativa completa estará en el Discord antes de la Alpha.</p>
+        <!-- CAMBIA: revisa y completa cada norma -->
+        <ol>
+          <li><b>Rol serio</b>Dentro del juego interpretas a tu personaje en todo momento. La historia va por delante de todo.</li>
+          <li><b>Nada de metagaming</b>Tu personaje solo sabe lo que ha vivido. No uses en el rol lo que leas en Discord, en directos o en vídeos.</li>
+          <li><b>Nada de powergaming</b>No fuerces acciones imposibles ni impongas resultados: deja siempre que el otro pueda responder.</li>
+          <li><b>Atacar solo con motivo</b>El combate está activo y no hay muertes, pero solo se ataca con un motivo de rol.</li>
+          <li><b>Tolerancia cero</b>Ni insultos, ni acoso, ni microtoxicidad: pullitas y bromas que desgastan a la gente también cuentan.</li>
+          <li><b>Mensajes privados</b>No se escribe por privado en Discord a nadie sin su permiso.</li>
+          <li><b>Mayores de 18</b>El servidor es solo para mayores de edad, igual que los personajes.</li>
+          <li><b>Discord y whitelist</b>Para entrar necesitas tu Discord vinculado y estar en la whitelist.</li>
+          <li><b>Reportes y tickets</b>Los reportes son públicos; el resto de tickets, privados.</li>
+          <li><b>Registro del chat</b>El chat del servidor se guarda 30 días para poder resolver reportes.</li>
+          <li><b>Fallos y trampas</b>Si encuentras un fallo, avísanos; no lo aproveches. Prohibido cualquier programa de trampas.</li>
+          <li><b>Staff sin privilegios</b>Dentro del rol, el staff no tiene ventajas. Si ves un abuso, abre un ticket.</li>
+        </ol>
+        <p class="folio">Página 5 · Normativa</p>
+      </section>
+
+      <!-- ============================ 6 · VÍDEOS ============================ -->
+      <section class="tabpanel page" id="videos" role="tabpanel" hidden>
+        <p class="kicker-ink">Vídeos</p>
+        <h2 class="headline">Diario de desarrollo</h2>
+        <p class="standfirst">Los avances del servidor en vídeos cortos. Pulsa uno para verlo aquí mismo.</p>
+        <div class="reel" data-reel="youtube"></div>
+        <p class="reel-links"><a href="#" data-canal="youtube" target="_blank" rel="noopener">Canal de YouTube →</a><a href="#" data-canal="tiktok" target="_blank" rel="noopener">TikTok →</a></p>
+        <p class="folio">Página 6 · Vídeos</p>
+      </section>
+
+      </div>
+    </article>
+  </main>
+
+
+  <footer class="foot">
+    <div class="foot__row">
+      <a href="index.html" class="foot__brand"><img src="assets/emblem.webp" alt="" width="46" height="39"><span class="wordmark">2TOX<i>I</i>C</span></a>
+      <nav aria-label="Pie de página">
+        <a href="rp.html">2Toxic RP</a>
+        <a href="alpha.html">Alpha</a>
+        <a href="admision.html">Admisión</a>
+        <a href="proyecto.html">Proyecto secreto</a>
+        <a href="comunidad.html">Comunidad</a>
+        <a href="espejo.html">Mi Espejo</a>
+      </nav>
+      <span>© <span data-year>2026</span> 2Toxic RP Community</span>
+    </div>
+    <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
+  </footer>
+
+  <script src="js/site.js" defer></script>
+  <script src="js/sonido.js" defer></script>
+  <script src="js/wand.js" defer></script>
+  <script src="js/videos.js" defer></script>
+  <script src="js/gaceta.js" defer></script>
+  <script src="js/libro.js" defer></script>
+  <script src="js/revelio.js" defer></script>
+</body>
+</html>
