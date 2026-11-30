@@ -112,7 +112,7 @@
           <li>Cada persona apuntada tiene <b>1 papeleta</b>, más <b>1 por cada amigo</b> que se apuntó con su enlace. Más papeletas = más probabilidad, nunca plaza segura.</li>
           <li>Si ve multicuentas o invitaciones raras, márquelas en «Excluir»: no entran en el bombo.</li>
           <li>Elija cuántas invitaciones quiere enviar y pulse <b>Sortear</b>. Verá quién sale antes de confirmar; puede repetir el sorteo.</li>
-          <li>Al pulsar <b>Enviar invitaciones</b>, entran en la tanda: en menos de un minuto <code>uv-web</code> les da la whitelist del juego y el rol de Alpha en Discord, y en la web les aparece «¡Ha sido invitado!».</li>
+          <li>Al pulsar <b>Enviar invitaciones</b>, entran en la tanda: en menos de un minuto reciben el rol de Alpha en Discord y en la web les aparece «¡Ha sido invitado!». <b>No reciben la whitelist del juego</b>: esa llega solo al aprobarse su ficha de personaje.</li>
         </ol></div>
         <div class="sorteo">
           <div class="sorteo__fila">
@@ -157,7 +157,7 @@
         pintarFilas();
         res.querySelector('#repetir').addEventListener('click', () => el.querySelector('#sortear').click());
         res.querySelector('#enviar').addEventListener('click', async (e) => {
-          if (!confirm(`¿Enviar ${elegidos.length} invitación(es) en la tanda ${ultima + 1}?\n\nRecibirán la whitelist del juego y el rol de Alpha en Discord. No se puede deshacer desde aquí.`)) return;
+          if (!confirm(`¿Enviar ${elegidos.length} invitación(es) en la tanda ${ultima + 1}?\n\nRecibirán el rol de Alpha en Discord (la whitelist del juego llega solo con la ficha aprobada). No se puede deshacer desde aquí.`)) return;
           e.target.disabled = true;
           try { await Datos.alpha.marcarTanda(resultado, ultima + 1); pintar(); }
           catch (x) { e.target.disabled = false; alert('No se han podido enviar: ' + x.message); }

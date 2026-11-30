@@ -73,7 +73,7 @@
 
   /* ya invitado: qué le toca ahora (examen de whitelist y ficha) */
   async function pintarSiguientes(mia) {
-    $('#doneLine').innerHTML = `<b>¡Ha sido invitado a la Alpha!</b> Entra en la tanda ${Number(mia.tanda)} con la cuenta <b>${esc(mia.discord)}</b>. Ya tiene acceso al servidor y el rol de Alpha en Discord.`;
+    $('#doneLine').innerHTML = `<b>¡Ha sido invitado a la Alpha!</b> Entra en la tanda ${Number(mia.tanda)} con la cuenta <b>${esc(mia.discord)}</b>. Ya tiene el rol de Alpha en Discord. Para entrar al servidor tiene que aprobar el examen de whitelist y que el staff apruebe su ficha de personaje.`;
     $('#doneLine').classList.add('alpha-invitado');
     let e = null;
     try { e = await Datos.admision.estado(); } catch (x) { e = null; }
