@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" preserveAspectRatio="none">
+  <!-- Marco de los cromos del equipo · 2Toxic RP (dibujo original) -->
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a5414"/><stop offset=".16" stop-color="#f6dc86"/><stop offset=".3" stop-color="#b5862a"/>
+      <stop offset=".48" stop-color="#fff1b5"/><stop offset=".64" stop-color="#9c6c1c"/><stop offset=".8" stop-color="#ecc867"/><stop offset="1" stop-color="#6e4a10"/>
+    </linearGradient>
+    <linearGradient id="oroV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#c9972f"/><stop offset="1" stop-color="#8a6118"/>
+    </linearGradient>
+    <radialGradient id="cuerpo" cx=".5" cy=".22" r=".95">
+      <stop offset="0" stop-color="#5d2680"/><stop offset=".42" stop-color="#2e0e40"/><stop offset="1" stop-color="#11041a"/>
+    </radialGradient>
+    <linearGradient id="placa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f1240"/><stop offset=".55" stop-color="#1a0824"/><stop offset="1" stop-color="#0e0414"/>
+    </linearGradient>
+    <linearGradient id="gema" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c8ffe2"/><stop offset=".3" stop-color="#37d98a"/><stop offset=".68" stop-color="#0c6a3d"/><stop offset="1" stop-color="#03281a"/>
+    </linearGradient>
+    <pattern id="damasco" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M11 6 C11.6 10.2 11.8 10.4 16 11 C11.8 11.6 11.6 11.8 11 16 C10.4 11.8 10.2 11.6 6 11 C10.2 10.4 10.4 10.2 11 6 Z" fill="#b072d6" opacity=".16"/>
+      <circle cx="0" cy="0" r=".9" fill="#d9a8ff" opacity=".22"/><circle cx="22" cy="0" r=".9" fill="#d9a8ff" opacity=".22"/>
+      <circle cx="0" cy="22" r=".9" fill="#d9a8ff" opacity=".22"/><circle cx="22" cy="22" r=".9" fill="#d9a8ff" opacity=".22"/>
+    </pattern>
+    <clipPath id="vent"><path d="M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z"/></clipPath>
+    <filter id="difu" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="brilla" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <path id="est" d="M0 -6 C.9 -1 1 -.9 6 0 C1 .9 .9 1 0 6 C-.9 1 -1 .9 -6 0 C-1 -.9 -.9 -1 0 -6 Z"/>
+  </defs>
+
+  <!-- canto dorado y cuerpo de terciopelo -->
+  <path fill-rule="evenodd" d="M150 4 L296 66 V404 L284 416 H16 L4 404 V66 Z M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z" fill="url(#oro)"/>
+  <path fill-rule="evenodd" d="M150 12.7 L288 71.3 V400.7 L280.7 408 H19.3 L12 400.7 V71.3 Z M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z" fill="#2a1606"/>
+  <path fill-rule="evenodd" fill="url(#cuerpo)" d="M150 14.9 L286 72.7 V399.9 L279.9 406 H20.1 L14 399.9 V72.7 Z M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z"/>
+  <path fill-rule="evenodd" fill="url(#damasco)" d="M150 14.9 L286 72.7 V399.9 L279.9 406 H20.1 L14 399.9 V72.7 Z M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z"/>
+  <path d="M150 21.4 L280 76.6 V395 L275 400 H25 L20 395 V76.6 Z" fill="none" stroke="url(#oroV)" stroke-width="1.3"/>
+
+  <!-- sombra interior: la foto queda hundida dentro del marco -->
+  <g clip-path="url(#vent)">
+    <path d="M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z" fill="none" stroke="#0a0210" stroke-width="26" opacity=".85" filter="url(#difu)"/>
+  </g>
+
+  <!-- ventana ojival -->
+  <path d="M32 338 V150 C32 106 88 76 150 66 C212 76 268 106 268 150 V338 Z" fill="none" stroke="url(#oroV)" stroke-width="1.2"/>
+  <path d="M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z" fill="none" stroke="url(#oro)" stroke-width="7"/>
+  <path d="M40 330 V150 C40 112 92 84 150 74 C208 84 260 112 260 150 V330 Z" fill="none" stroke="#3a2408" stroke-width=".9" opacity=".8"/>
+
+  <!-- cabujones en el arranque del arco y remates abajo -->
+  <g>
+    <circle cx="40" cy="150" r="6.5" fill="url(#oro)"/><circle cx="40" cy="150" r="4" fill="url(#gema)"/><circle cx="38.6" cy="148.6" r="1.2" fill="#fff" opacity=".8"/>
+    <circle cx="260" cy="150" r="6.5" fill="url(#oro)"/><circle cx="260" cy="150" r="4" fill="url(#gema)"/><circle cx="258.6" cy="148.6" r="1.2" fill="#fff" opacity=".8"/>
+    <path d="M40 323 L47 330 L40 337 L33 330 Z" fill="url(#oro)"/><path d="M260 323 L267 330 L260 337 L253 330 Z" fill="url(#oro)"/>
+  </g>
+
+  <!-- luna y sol en los hombros -->
+  <!-- filigrana que baja de la gema por los dos hombros -->
+  <g id="fili" fill="none" stroke="url(#oroV)" stroke-width="1.1" stroke-linecap="round">
+    <path d="M121 46 C110 54 100 56 92 64 C86 70 89 78 95 77 C100 76 99 70 95 70"/>
+    <path d="M108 53 C105 46 97 43 93 47 C90 50 93 54 96 52"/>
+    <path d="M92 64 C86 62 82 60 80 56"/>
+    <ellipse cx="101" cy="57.5" rx="3.2" ry="1.3" transform="rotate(-28 101 57.5)" fill="url(#oro)" stroke="none"/>
+    <ellipse cx="85" cy="59" rx="2.6" ry="1.1" transform="rotate(-60 85 59)" fill="url(#oro)" stroke="none"/>
+    <circle cx="80" cy="55.5" r="1.2" fill="#fff3c4" stroke="none"/>
+  </g>
+  <use href="#fili" transform="matrix(-1 0 0 1 300 0)"/>
+  <!-- guirnalda fina por los laterales -->
+  <path d="M26 172 V328 M274 172 V328" stroke="url(#oroV)" stroke-width=".6" opacity=".55" stroke-dasharray="1 3" stroke-linecap="round"/>
+
+  <path d="M64 69 A11.5 11.5 0 0 0 64 91 A14 14 0 0 1 64 69 Z" fill="url(#oro)" stroke="#3a2408" stroke-width=".5"/>
+  <circle cx="56" cy="80" r="11" fill="#fff0b0" opacity=".12" filter="url(#brilla)"/>
+  <g transform="translate(232 80)">
+    <circle r="9" fill="#ffe9a0" opacity=".35" filter="url(#brilla)"/>
+    <use href="#est" transform="scale(1.9)" fill="url(#oro)"/>
+    <use href="#est" transform="rotate(45) scale(1.15)" fill="url(#oro)"/>
+    <circle r="3.2" fill="#fff6d0"/>
+  </g>
+  <g fill="url(#oroV)">
+    <use href="#est" transform="translate(52 112) scale(.45)"/>
+    <use href="#est" transform="translate(248 112) scale(.45)"/>
+  </g>
+
+  <!-- estrellas por los laterales -->
+  <g fill="url(#oroV)">
+    <use href="#est" transform="translate(26 196) scale(.5)"/><use href="#est" transform="translate(26 238) scale(.38)"/>
+    <use href="#est" transform="translate(26 280) scale(.5)"/><use href="#est" transform="translate(26 316) scale(.32)"/>
+    <use href="#est" transform="translate(274 196) scale(.5)"/><use href="#est" transform="translate(274 238) scale(.38)"/>
+    <use href="#est" transform="translate(274 280) scale(.5)"/><use href="#est" transform="translate(274 316) scale(.32)"/>
+  </g>
+
+  <!-- placa del nombre -->
+  <path d="M34 343 H266 L278 368 L266 393 H34 L22 368 Z" fill="url(#placa)" stroke="url(#oro)" stroke-width="3"/>
+  <path d="M38 347.5 H262 L272 368 L262 388.5 H38 L28 368 Z" fill="none" stroke="url(#oroV)" stroke-width=".8" opacity=".9"/>
+  <path d="M100 372.5 H200" stroke="url(#oroV)" stroke-width=".6" opacity=".55"/>
+  <path d="M150 369.5 L153 372.5 L150 375.5 L147 372.5 Z" fill="url(#oro)"/>
+  <path d="M22 361 L29 368 L22 375 L15 368 Z" fill="url(#oro)"/><path d="M278 361 L285 368 L278 375 L271 368 Z" fill="url(#oro)"/>
+
+  <!-- gema con el número, en la punta -->
+  <path d="M150 10 L180 40 L150 70 L120 40 Z" fill="url(#oro)" stroke="#3a2408" stroke-width=".8"/>
+  <path d="M150 16 L174 40 L150 64 L126 40 Z" fill="url(#gema)"/>
+  <path d="M150 16 L150 64 M126 40 L174 40" stroke="#eafff3" stroke-width=".5" opacity=".35"/>
+  <path d="M150 29 L161 40 L150 51 L139 40 Z" fill="#fff" opacity=".14"/>
+  <path d="M150 16 L162 28 L150 24 L138 28 Z" fill="#fff" opacity=".35"/>
+</svg>
