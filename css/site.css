@@ -1703,3 +1703,8 @@ body[data-page="carta"] .foot { display: none; }
   .casa-lore { padding: 0 16px 12px; }
 }
 .oscuridad .story--dark p, .casa-lore p { text-align: left; hyphens: manual; }
+/* índice del lore: cada número en su columna y cada título alineado a la izquierda */
+.lore-indice ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 4px 34px; columns: auto; padding: 0; list-style: none; counter-reset: lore; text-align: left; }
+.lore-indice li { display: grid; grid-template-columns: 2.4em 1fr; align-items: baseline; margin: 0; counter-increment: lore; text-align: left; }
+.lore-indice li::before { content: counter(lore, upper-roman) "."; text-align: right; padding-right: .45em; }
+@media (max-width: 520px) { .lore-indice ol { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } }
