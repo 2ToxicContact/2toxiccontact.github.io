@@ -1649,3 +1649,57 @@ body[data-page="carta"] .foot { display: none; }
 .rules__conseq b { font: 400 19px/1.2 var(--f-fell); }
 .rules ol.rules__lista > li { padding-left: 62px; }
 @media (max-width: 600px) { .rules ol.rules__lista > li { padding-left: 54px; } }
+
+/* =========================================================
+   El mundo · lore completo (índice, recuadros, casas, rumores, preguntas)
+   ========================================================= */
+.lore-ancla { scroll-margin-top: 90px; }
+.lore-indice { max-width: 680px; margin: 6px auto 34px; padding: 18px 24px 16px; border: 1px solid rgba(30,24,16,.45); outline: 1px solid rgba(30,24,16,.2); outline-offset: 4px; }
+.lore-indice__t { margin: 0 0 10px; text-align: center; font: 400 15px/1 var(--f-fellsc); letter-spacing: .22em; text-transform: uppercase; }
+.lore-indice ol { margin: 0; padding-left: 26px; columns: 2 220px; column-gap: 30px; list-style: upper-roman; }
+.lore-indice li { margin: 0 0 5px; break-inside: avoid; font: 400 18px/1.3 var(--f-fell); }
+.lore-indice a { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(30,24,16,.5); }
+.lore-indice a:hover { color: #7d1a28; border-bottom-color: #7d1a28; }
+.lore-indice__nota { margin: 12px 0 0; text-align: center; font-style: italic; font-size: 15.5px; }
+.rumor { display: inline-block; padding: 2px 7px 1px; border: 1px solid #7d1a28; color: #7d1a28; font: 400 12px/1.2 var(--f-fellsc); font-style: normal; letter-spacing: .12em; text-transform: uppercase; vertical-align: 2px; }
+.story--dark .rumor { border-color: #d9b45f; color: #d9b45f; }
+.lore-entrada { max-width: 64ch; margin: 0 auto 18px; text-align: center; font-style: italic; font-size: 18.5px; }
+.lore .cols .col-title { font-size: 21px; }
+.lore-recuadro { max-width: 720px; margin: 22px auto 8px; padding: 16px 22px 8px; border-left: 4px double #1e1810; background: rgba(120,90,40,.07); }
+.lore-recuadro__t { margin: 0 0 8px; font: 400 15px/1.2 var(--f-fellsc); letter-spacing: .16em; text-transform: uppercase; }
+.lore-recuadro p { margin: 0 0 10px; }
+.lore-recuadro--rumor { border-left-color: #7d1a28; background: rgba(125,26,40,.06); }
+.lore-ooc { max-width: 64ch; margin: 14px auto 0; padding: 8px 14px; text-align: center; font-size: 15.5px; border: 1px dashed rgba(30,24,16,.4); }
+
+.casas-lore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 22px 0 26px; }
+.casa-lore { --c: #7d1a28; padding: 0 20px 14px; border: 1px solid rgba(30,24,16,.35); border-top: 6px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 140px); }
+.casa-lore--gryffindor { --c: #8a1c22; }
+.casa-lore--slytherin { --c: #1f5a3a; }
+.casa-lore--ravenclaw { --c: #1f3a6b; }
+.casa-lore--hufflepuff { --c: #a77a12; }
+.casa-lore header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 14px 0 6px; padding-bottom: 8px; border-bottom: 1px solid rgba(30,24,16,.3); }
+.casa-lore h4 { margin: 0; font: 400 28px/1 var(--f-fell); color: var(--c); }
+.casa-lore__apodo { margin: 0; font: italic 400 18px/1 var(--f-fell); }
+.casa-lore p { margin: 0 0 10px; font-size: 16.5px; }
+.casa-lore__antes { font-style: italic; opacity: .85; }
+.casa-lore__lema { margin: 4px 0 0 !important; text-align: center; font: italic 400 19px/1.2 var(--f-fell) !important; color: var(--c); }
+
+.oscuridad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 18px 0 10px; }
+.oscuridad .story--dark h4 { margin: 2px 0 8px; font: 400 24px/1.1 var(--f-fell); color: #f1e6c8; }
+.oscuridad .story--dark p { margin: 0 0 9px; font-size: 16px; }
+.oscuridad .story--dark:last-child { grid-column: 1 / -1; }
+
+.lore-faq { max-width: 760px; margin: 0 auto 28px; border-top: 1px solid #1e1810; }
+.lore-faq details { border-bottom: 1px solid rgba(30,24,16,.35); }
+.lore-faq summary { cursor: pointer; padding: 12px 30px 12px 4px; position: relative; list-style: none; font: 400 20px/1.25 var(--f-fell); }
+.lore-faq summary::-webkit-details-marker { display: none; }
+.lore-faq summary::after { content: "+"; position: absolute; right: 6px; top: 10px; font: 400 24px/1 var(--f-fell); }
+.lore-faq details[open] summary::after { content: "−"; }
+.lore-faq details p { margin: 0 0 14px; padding: 0 4px; }
+.lore-misterios { max-width: 680px; margin: 10px auto 0; }
+
+@media (max-width: 700px) {
+  .casas-lore, .oscuridad { grid-template-columns: 1fr; }
+  .casa-lore { padding: 0 16px 12px; }
+}
+.oscuridad .story--dark p, .casa-lore p { text-align: left; hyphens: manual; }
