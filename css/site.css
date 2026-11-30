@@ -1628,3 +1628,24 @@ body[data-page="carta"] .foot { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .cromo__in { transform: none; }
 }
+
+/* =========================================================
+   Normativa completa (página 5 de la gaceta)
+   ========================================================= */
+.rules__intro { max-width: 62ch; margin: 0 auto 26px; text-align: center; }
+.rules__h { margin: 40px auto 22px; padding-top: 18px; border-top: 4px double #1e1810; text-align: center; font: 400 clamp(24px, 3vw, 32px)/1.1 var(--f-fell); }
+.rules .rule-now + .rules__h { margin-top: 34px; }
+.rules ol.rules__lista > li p { margin: 0 0 8px; }
+.rules ol.rules__lista > li > b { margin-bottom: 6px; }
+.rules ul li { counter-increment: none; break-inside: auto; margin: 0 0 6px; padding-left: 0; }
+.rules ul li::before { content: none; }
+.rules ul.ink-list { padding-left: 20px; list-style: disc; }
+.rules__comunidad { max-width: 62ch; margin: 0 auto; columns: 2 280px; column-gap: 40px; }
+.rules__comunidad li { break-inside: avoid; }
+.rules__tabla td:first-child small { display: block; margin-top: 3px; font: italic 400 13px/1.2 var(--f-book); color: #5a4a34; white-space: normal; }
+.rules__nota { max-width: 62ch; margin: 14px auto 0; font-style: italic; }
+.rules__conseq { columns: 2 300px; column-gap: 40px; column-rule: 1px solid rgba(30,24,16,.35); text-align: left; }
+.rules__conseq p { margin: 0 0 14px; break-inside: avoid; }
+.rules__conseq b { font: 400 19px/1.2 var(--f-fell); }
+.rules ol.rules__lista > li { padding-left: 62px; }
+@media (max-width: 600px) { .rules ol.rules__lista > li { padding-left: 54px; } }
