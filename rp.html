@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=949da0f4">
+  <link rel="stylesheet" href="css/site.css?v=2d32cf0d">
 </head>
 <body data-page="rp" data-wand="paper">
   <header class="nav" id="nav">
@@ -392,6 +392,7 @@
         <!-- ===== VI · Las casas (resumen; la historia completa está en la página «Las casas») ===== -->
         <h3 class="section-title lore-ancla" id="lore-casas">Las casas después de la guerra</h3>
         <p class="lore-entrada">Las cuatro casas conservan su nombre, sus colores y su emblema. Lo demás, la guerra lo cambió. Quien llegue esperando la Gryffindor rebelde o la Slytherin de sangre limpia de los libros de historia se va a llevar una sorpresa.</p>
+        <p class="lore-ooc"><b>Para jugadores, no para personajes:</b> aquí se cuenta la verdad de cada casa, también lo que las demás no saben. En la página «Las casas» se indica qué sabe todo el mundo y qué es secreto. Usar en el rol lo que su personaje no sabe es metagaming.</p>
         <div class="casas-lore">
           <article class="casa-lore casa-lore--gryffindor">
             <header><h4>Gryffindor</h4><p class="casa-lore__apodo">el Deber</p></header>
@@ -403,7 +404,7 @@
           <article class="casa-lore casa-lore--slytherin">
             <header><h4>Slytherin</h4><p class="casa-lore__apodo">los Puentes</p></header>
             <p class="casa-lore__antes"><b>Antes:</b> ambición, astucia, orgullo de sangre.</p>
-            <p><b>Hoy.</b> Lidera el movimiento de los Puentes y es la casa con más nacidos de muggles, acogidos con un contrato mágico de lealtad de por vida. Su discurso público es la reconciliación. Nadie que haya leído el Caso Pembroke se lo cree del todo, pero muchos lo necesitan: Slytherin paga bien y controla los permisos para cruzar el Velo.</p>
+            <p><b>Hoy.</b> Quiere abrir el Velo para dominar a los muggles; la reconciliación que predica es una fachada. Lidera los Puentes y es la casa con más nacidos de muggles, atados por contratos mágicos de lealtad. Fuera de la casa casi nadie conoce su plan, pero desde el Caso Pembroke pocos se creen su discurso.</p>
             <p class="casa-lore__lema">«Primero el puente; después, la corona»</p>
             <a class="casa-lore__mas" href="#casas" data-ir-casa="slytherin">Su historia completa →</a>
           </article>
@@ -607,6 +608,10 @@
 
         <!-- ===== Las cuatro casas: un apartado para cada una ===== -->
         <h3 class="section-title lore-ancla" id="casas-cuatro">Las cuatro casas</h3>
+        <div class="aviso-mg">
+          <p class="aviso-mg__t">Para jugadores, no para personajes</p>
+          <p>Aquí se cuenta toda la verdad de cada casa, también sus secretos, para que pueda interpretarla bien. Que usted lo lea no significa que su personaje lo sepa: al final de cada casa se indica <b>qué sabe todo el mundo</b>, <b>qué solo se sospecha</b> y <b>qué solo se sabe dentro de la casa</b>. Usar en el rol algo que su personaje no puede saber es metagaming (MG) y se sanciona.</p>
+        </div>
         <p class="center-note">Elija una casa para leer su historia completa.</p>
         <div class="casas-selector" role="tablist" aria-label="Casas">
           <button type="button" role="tab" class="casa-btn casa-btn--gryffindor" data-casa="gryffindor" aria-selected="true"><b>Gryffindor</b><i class="casa-btn__sep"> · </i><span>el Deber</span></button>
@@ -651,6 +656,14 @@
               <p>No es maldad, es rigidez. Para un Gryffindor, la ley es la ley aunque sea injusta, y una norma mala se cambia, pero mientras tanto se cumple. Eso les ha enfrentado más de una vez con quienes piden compasión antes que normas.</p>
               <h5>A quién admite y por qué</h5>
               <p>El Despertar envía a Gryffindor a quienes necesitan una estructura: personas con mucha rabia dentro y sin saber a dónde dirigirla, hijos de soldados, jóvenes que crecieron en el caos de los Años de Ceniza y buscan orden. También a quienes están dispuestos a sacrificarse por algo más grande que ellos. Lo que la casa valora no es la valentía del que se lanza solo, sino la del que se queda en la fila.</p>
+              <div class="casa-ap__saber">
+                <h5>Qué saben los demás</h5>
+                <div class="saber">
+                  <section class="saber__col saber__col--todos"><p class="saber__t">Lo sabe todo el mundo</p><ul><li>La Masacre de Brenmoor y que la provocaron brigadas de Gryffindor.</li><li>El Juramento y la Guardia de Brenmoor.</li><li>Los Juicios de la Ceniza, que fueron públicos, y el Sello de Stroud, hecho en la plaza del Ministerio delante de todos.</li><li>Que fue la Guardia quien llevó a juicio el Caso Pembroke.</li></ul></section>
+                  <section class="saber__col saber__col--sospecha"><p class="saber__t">Se sospecha, sin pruebas</p><ul><li>Que algunos alumnos de la casa admiran en secreto a los Desobedientes.</li></ul></section>
+                  <section class="saber__col saber__col--dentro"><p class="saber__t">Solo lo sabe la casa</p><ul><li>Los debates internos: quién cree que la Guardia debería saltarse la ley por una vez, como con Pembroke, y quién piensa que eso sería volver a Brenmoor.</li></ul></section>
+                </div>
+              </div>
               <div class="casa-ap__tension">
                 <h5>Tensiones para el rol</h5>
                 <p>¿Qué hace un Gryffindor cuando la ley protege al culpable, como en el Caso Pembroke? Hay alumnos que creen que la Guardia debería saltarse las normas por una vez, y otros que piensan que eso sería volver a Brenmoor. Los Desobedientes siguen ahí fuera, y algunos alumnos los admiran en secreto. Y la Ley de Custodia obliga a sellar niños, aunque a muchos Gryffindor no les guste: ¿se cumple una ley que a uno le parece cruel?</p>
@@ -689,12 +702,31 @@
               <p>No es un rumor. <b>Lucan Pembroke</b>, alto cargo de la Custodia y miembro del consejo de Slytherin, fue detenido con un libro de cuentas: ubicaciones de niños mágicos detectados al otro lado del Velo, vendidas a un gobierno muggle a cambio de medicinas y tecnología. Las pruebas se hicieron públicas. El juicio se anuló por un defecto de forma. Pembroke sigue en el consejo de la casa, y Slytherin lo llama «un caso aislado».</p>
               <h5>Hoy</h5>
               <p>Slytherin quiere abrir el Velo para dominar a los muggles, tal y como soñaron siempre, pero con el método de Morrow: ser el único puente entre los dos mundos, hacer que los muggles dependan de la magia y colocar a sus ahijados en los gobiernos muggles. Su discurso público es la reconciliación. Nadie que haya leído el Caso Pembroke se lo cree del todo, pero muchos lo necesitan: Slytherin paga bien y controla los permisos para cruzar.</p>
+              <div class="casa-ap__secreto">
+                <h5>El plan <span class="saber-tag">Secreto de la casa</span></h5>
+                <p>Todo es fachada. Slytherin aprendió en la guerra que a los muggles no se les puede vencer por la fuerza, porque son demasiados y tienen supresores. Así que ha cambiado la conquista por el control: no quiere derrotarlos, quiere ser su dueña sin que se den cuenta. El plan, paso a paso:</p>
+                <ol class="ink-list ink-list--num">
+                  <li><b>Ser el único puente.</b> Que todo contacto entre los dos mundos (comercio, diplomacia, cartas, permisos) pase por manos de Slytherin.</li>
+                  <li><b>Crear dependencia.</b> Ofrecer a los muggles lo que su tecnología no puede darles (curas mágicas, protección, pociones, longevidad) hasta que no sepan vivir sin ello.</li>
+                  <li><b>Colocar a los suyos.</b> Situar a sus ahijados, los nacidos de muggles atados por contrato, como embajadores, consejeros y comerciantes en los gobiernos muggles.</li>
+                  <li><b>Gobernar desde dentro.</b> Cuando los muggles dependan de la magia y sus líderes escuchen a consejeros de Slytherin, el mundo muggle será suyo sin haber lanzado un solo hechizo de guerra.</li>
+                </ol>
+                <p>Por eso Slytherin es la casa que más defiende la apertura, y también la que más miedo debería dar.</p>
+              </div>
               <h5>Su lugar en el mundo</h5>
               <p>Slytherin controla la frontera. Diplomáticos, funcionarios de permisos, empleados del Correo del Velo y casi todo el comercio con el exterior son suyos. Si usted necesita cruzar el Velo, enviar una carta a su familia o conseguir algo que solo existe al otro lado, tarde o temprano le deberá un favor a Slytherin. Su representante en el Consejo de las Cuatro Casas es el único que habla con los gobiernos muggles.</p>
               <h5>Su defecto</h5>
               <p>No confían en nadie, ni siquiera entre ellos. Todo Slytherin sabe que su vecino de mesa lo vendería si el plan lo pidiera, y eso los vuelve fuertes hacia fuera y frágiles hacia dentro. Su mayor debilidad es que necesitan que el plan salga bien: si el Velo nunca se abre, todo lo que han hecho no habrá servido de nada.</p>
               <h5>A quién admite y por qué</h5>
               <p>El Despertar envía a Slytherin a quienes ven a las personas como piezas: los que saben qué quiere cada uno, los que esconden lo que piensan y los que sacrificarían a otro sin pestañear si el plan lo pide. Y, además, a los ahijados. El contrato de lealtad marca la magia de quien lo lleva, así que casi todos los nacidos de muggles acogidos por Slytherin despiertan en verde. Por eso es la casa con más nacidos de muggles. No es inclusión: es inventario.</p>
+              <div class="casa-ap__saber">
+                <h5>Qué saben los demás</h5>
+                <div class="saber">
+                  <section class="saber__col saber__col--todos"><p class="saber__t">Lo sabe todo el mundo</p><ul><li>Que gran parte de la casa luchó con los Dominadores y cayó en Crowhurst.</li><li>Que Morrow entregó a los líderes Dominadores a cambio de la amnistía. Casa Varnell no lo olvida.</li><li>Que existen los contratos de lealtad, legales desde 2279, y que marcan la magia de quien los firma.</li><li>El Caso Pembroke: las pruebas se hicieron públicas y el juicio se anuló.</li></ul></section>
+                  <section class="saber__col saber__col--sospecha"><p class="saber__t">Se sospecha, sin pruebas</p><ul><li>Que la reconciliación es una fachada y que Slytherin quiere dominar a los muggles. Nadie que haya leído el Caso Pembroke se lo cree del todo, pero nadie puede probarlo.</li></ul></section>
+                  <section class="saber__col saber__col--dentro"><p class="saber__t">Solo lo sabe la casa</p><ul><li>El plan en cuatro pasos y la Doctrina Morrow como objetivo real.</li></ul><p class="saber__nota">Ni siquiera toda la casa: hay Slytherin que creen de verdad en los Puentes y no saben para quién trabajan, y muchos ahijados no saben que tienen un contrato.</p></section>
+                </div>
+              </div>
               <div class="casa-ap__tension">
                 <h5>Tensiones para el rol</h5>
                 <p>Hay ahijados que no saben que tienen un contrato, y otros que lo han descubierto y buscan cómo romperlo. Hay Slytherin que creen de verdad en los Puentes y no saben para quién trabajan. Casa Varnell quiere venganza. Y la familia Morrow sigue mandando en la casa.</p>
@@ -734,7 +766,7 @@
               <h5>Hoy</h5>
               <p>Ravenclaw no ha dejado de buscar conocimiento: ha dejado de compartirlo. De cara al mundo, es la casa que decide qué está prohibido. De puertas adentro, todo lo que prohíbe acaba en sus manos. Sus alumnos buscan saber en ruinas, en libros olvidados y en las zonas de Ceniza, y lo guardan para sí: lo que un Ravenclaw descubre solo lo conoce Ravenclaw. Sus miembros de mayor rango llevan el Voto y hay temas de los que no pueden hablar ni con los suyos. Sus alumnos hablan poco, lo apuntan todo y responden a las preguntas con otras preguntas. El símbolo del ojo cerrado de los Silentes se parece demasiado al sello de la Magistra Vey.</p>
               <div class="casa-ap__lugares">
-                <h5>Los lugares secretos</h5>
+                <h5>Los lugares secretos <span class="saber-tag">Secreto de la casa</span></h5>
                 <p>Ravenclaw tiene acceso a lugares que nadie más puede ni tocar. Sus puertas solo se abren ante la luz azul del Despertar de un Ravenclaw:</p>
                 <ul class="ink-list">
                   <li><b>La Biblioteca Cerrada</b>, bajo la torre: todo lo que el Índice prohíbe, ordenado y anotado.</li>
@@ -749,6 +781,14 @@
               <p>La avaricia del saber. Ravenclaw acumula conocimiento como Hufflepuff acumula oro, y no lo suelta ni cuando podría salvar vidas. Hay quien cree que la cura de la Ceniza ya existe en algún estante de la Biblioteca Cerrada, y que Ravenclaw prefiere guardarla a perder su ventaja.</p>
               <h5>A quién admite y por qué</h5>
               <p>El Despertar envía a Ravenclaw a los que no pueden dejar de preguntarse cosas, a quienes saben guardar un secreto y a los que disfrutan sabiendo algo que los demás ignoran. También a los que más recuerdan: alumnos cuyos recuerdos de la magia sobrevivieron al Sello mucho mejor que los de los demás. Para la casa, una mente así fuera de la torre es un peligro; dentro, es un tesoro.</p>
+              <div class="casa-ap__saber">
+                <h5>Qué saben los demás</h5>
+                <div class="saber">
+                  <section class="saber__col saber__col--todos"><p class="saber__t">Lo sabe todo el mundo</p><ul><li>El Cónclave Azul y sus inventos de guerra.</li><li>Que Ravenclaw quemó sus propios archivos en 2281.</li><li>Que controla el Índice de Saberes Prohibidos y la Biblioteca Cerrada.</li><li>Que los Fugitivos de la Torre están perseguidos y que en 2296 desaparecieron tres alumnos con textos prohibidos.</li></ul></section>
+                  <section class="saber__col saber__col--sospecha"><p class="saber__t">Se sospecha, sin pruebas</p><ul><li>Que el Cónclave creó la Ceniza: nunca se ha confirmado ni negado.</li><li>Que el ojo cerrado de los Silentes se parece demasiado al sello de la Magistra Vey.</li><li>Que todo lo que Ravenclaw prohíbe acaba en sus manos, y que la cura de la Ceniza ya está en algún estante de la Biblioteca Cerrada.</li><li>Que los tres fugados están con los Fugitivos de la Torre.</li></ul></section>
+                  <section class="saber__col saber__col--dentro"><p class="saber__t">Solo lo sabe la casa</p><ul><li>El Voto de Silencio y lo que obliga a callar (lo saben también los Fugitivos, que se negaron a hacerlo).</li><li>Las Salas Mudas, el Observatorio Ciego y la entrada a las ruinas del Cónclave.</li><li>Qué textos se llevaron los tres fugados.</li></ul><p class="saber__nota">Lo que juró callar la Magistra Vey no lo sabe nadie, ni dentro de la casa.</p></section>
+                </div>
+              </div>
               <div class="casa-ap__tension">
                 <h5>Tensiones para el rol</h5>
                 <p>Hay alumnos que entraron con hambre de saber y se ahogan entre normas de silencio. Hay quien busca a los Fugitivos para aprender lo que la casa esconde. Hay quien quiere estudiar la Ceniza para repararla. Y nadie sabe qué juró callar la Magistra Vey.</p>
@@ -793,6 +833,14 @@
               <p>La memoria. Hufflepuff no olvida una deuda ni una ofensa, y lo cobra todo, aunque hayan pasado generaciones. Eso la hace fiable, pero también incapaz de perdonar. Media sociedad le debe algo, y la otra media la odia por ello.</p>
               <h5>A quién admite y por qué</h5>
               <p>El Despertar envía a Hufflepuff a quienes cumplen su palabra cueste lo que cueste, a los que anteponen a su familia a todo y a quienes valoran el trabajo, la propiedad y lo que se gana con las manos. Y, sobre todo, a quienes han pasado hambre o la han visto de cerca. La casa dice que el hambre enseña lo que vale cada cosa.</p>
+              <div class="casa-ap__saber">
+                <h5>Qué saben los demás</h5>
+                <div class="saber">
+                  <section class="saber__col saber__col--todos"><p class="saber__t">Lo sabe todo el mundo</p><ul><li>El Saqueo de Hollowmere y la regla de la Mesa de la Cosecha: nada es gratis.</li><li>El Invierno Negro y lo que le pasó a Kettleby.</li><li>Que el Ministerio le debe dinero y que Hufflepuff defiende el Velo.</li><li>Que existen los Desheredados, expulsados por negarse a cobrar el pan.</li></ul></section>
+                  <section class="saber__col saber__col--sospecha"><p class="saber__t">Se sospecha, sin pruebas</p><ul><li>Que la guerra contra Slytherin por el futuro del Velo es cada vez menos económica.</li></ul></section>
+                  <section class="saber__col saber__col--dentro"><p class="saber__t">Solo lo sabe la casa</p><ul><li>Lo que hay escrito en el Libro de Deudas: quién debe qué y a quién.</li><li>Que los Desheredados siguen dando de comer en secreto y reclutan a quien aún cree en la vieja Hufflepuff. Fuera de la casa, solo lo saben quienes reciben su ayuda.</li></ul></section>
+                </div>
+              </div>
               <div class="casa-ap__tension">
                 <h5>Tensiones para el rol</h5>
                 <p>Hay alumnos que entran en la universidad con deudas heredadas que no eligieron. Los descendientes de Kettleby no olvidan. Los Desheredados reclutan en secreto a quien aún cree en la vieja Hufflepuff. Y la guerra económica contra Slytherin por el futuro del Velo es cada vez menos económica.</p>
