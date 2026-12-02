@@ -19,6 +19,7 @@
     ['casas', 'Casas (por preferencia)'], ['casa_asignada', 'Casa asignada'], ['familia', 'Su familia en la Gran Fractura'], ['fisica', 'Descripción física'], ['psicologica', 'Descripción psicológica'],
     ['historia', 'Historia'], ['objetivos', 'Qué quiere conseguir'], ['debilidades', 'Miedos y debilidades'], ['imagen', 'Imagen de referencia']];
   let tab = 'alpha';
+  let aviso = '';   // mensaje que se enseña una vez tras una acción (Cuentas Alpha)
 
   async function arrancar() {
     const perfil = await Datos.sesion();
@@ -36,7 +37,7 @@
 
   async function pintar() {
     root.innerHTML = `${Datos.conectado ? '' : '<p class="admin__demo">Modo demostración: datos de ejemplo guardados solo en este navegador.</p>'}
-      <nav class="admin__tabs" role="tablist">${[['alpha', 'Alpha'], ['solicitudes', 'Fichas y solicitudes'], ['examenes', 'Exámenes'], ['convocatorias', 'Convocatorias y casas']]
+      <nav class="admin__tabs" role="tablist">${[['alpha', 'Alpha'], ['cuentas', 'Cuentas Alpha'], ['solicitudes', 'Fichas y solicitudes'], ['examenes', 'Exámenes'], ['convocatorias', 'Convocatorias y casas']]
         .map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('')}</nav>
       <section id="panel"></section>`;
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; pintar(); }));
@@ -167,6 +168,111 @@
         const txt = l.filter((x) => x.tanda === ultima).map((x) => x.discord).join('\n');
         try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copiada'; } catch (x) { prompt('Copie la lista:', txt); }
       });
+    },
+
+    /* ---------------- Cuentas de la Alpha: buscar, reiniciar, denegar, traspasar ---------------- */
+    async cuentas(el) {
+      const [l, bloqueos, registro] = await Promise.all([Datos.alpha.lista(), Datos.alpha.bloqueos(), Datos.alpha.registro()]);
+      l.sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+      const nombrePorCodigo = Object.fromEntries(l.map((x) => [x.codigo, x.discord]));
+      const ACC = { reiniciar: 'Reiniciada', denegar: 'Denegada y bloqueada', traspasar: 'Traspasada', desbloquear: 'Desbloqueada' };
+      let q = '';
+
+      el.innerHTML = `<div class="howto"><b>Cuentas de la Alpha</b><ol>
+          <li><b>Traspasar</b> (se apuntó con la cuenta equivocada): la persona entra primero en 2toxic.com con la cuenta buena. Usted busca esa cuenta y la inscripción pasa a ella con su código, sus papeletas y su tanda. La cuenta antigua queda <b>bloqueada</b>, así no hay dos plazas. La cuenta nueva tiene que estar en el servidor de Discord.</li>
+          <li><b>Reiniciar</b>: borra la inscripción y le quita los roles. Puede volver a apuntarse con la misma cuenta y conserva su enlace de invitación.</li>
+          <li><b>Denegar</b>: borra la inscripción, le quita los roles y <b>bloquea</b> esa cuenta para que no pueda volver a apuntarse (multicuentas, trampas con invitaciones…).</li>
+          <li>Abajo están las <b>cuentas bloqueadas</b> (se pueden desbloquear) y el <b>historial</b> de todo lo que se ha hecho y quién lo hizo.</li>
+        </ol></div>
+        ${aviso ? `<p class="cuentas__aviso" role="status">${esc(aviso)}</p>` : ''}
+        <div class="filters"><input id="q" type="search" class="cuentas__buscar" placeholder="Buscar por nombre, ID de Discord o código" aria-label="Buscar inscripción"><span class="filters__count" id="cuenta"></span></div>
+        <div id="accion"></div>
+        <table class="tbl"><thead><tr><th>Discord</th><th>ID de Discord</th><th>Código</th><th>Invitado por</th><th>Papeletas</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody id="filas"></tbody></table>
+        <h3 class="cuentas__h">Cuentas bloqueadas <small>${bloqueos.length}</small></h3>
+        <table class="tbl"><thead><tr><th>Cuenta</th><th>ID de Discord</th><th>Motivo</th><th>Por</th><th>Fecha</th><th></th></tr></thead><tbody>
+          ${bloqueos.map((b) => `<tr><td>${esc(b.usuario || '—')}</td><td><code>${esc(b.discord_id)}</code></td><td>${esc(b.motivo || '—')}</td><td>${esc(b.por || '—')}</td><td>${fecha(b.creado)}</td>
+            <td><button class="btn btn--line btn--sm" data-desbloquear="${esc(b.discord_id)}">Desbloquear</button></td></tr>`).join('') || '<tr><td colspan="6">No hay cuentas bloqueadas.</td></tr>'}
+        </tbody></table>
+        <h3 class="cuentas__h">Historial</h3>
+        <table class="tbl"><thead><tr><th>Fecha</th><th>Acción</th><th>Cuenta</th><th>Detalle</th><th>Por</th></tr></thead><tbody>
+          ${registro.map((r) => `<tr><td>${fecha(r.creado)}</td><td>${esc(ACC[r.accion] || r.accion)}</td><td>${esc(r.usuario || '—')} <small><code>${esc(r.discord_id || '')}</code></small></td><td>${esc(r.detalle || '—')}</td><td>${esc(r.por || '—')}</td></tr>`).join('') || '<tr><td colspan="5">Todavía no se ha hecho nada.</td></tr>'}
+        </tbody></table>`;
+      aviso = '';
+
+      const filas = el.querySelector('#filas'), panel = el.querySelector('#accion'), cuenta = el.querySelector('#cuenta');
+      const coincide = (x) => !q || [x.discord, x.discord_id, x.codigo].some((v) => String(v || '').toLowerCase().includes(q));
+      function pintarFilas() {
+        const todas = l.filter(coincide), vista = todas.slice(0, 100);
+        cuenta.textContent = `${todas.length} de ${l.length} inscripciones${todas.length > 100 ? ' · se muestran las 100 más recientes: afine la búsqueda' : ''}`;
+        filas.innerHTML = vista.map((x) => `<tr class="${x.tanda ? 'is-in' : ''}"><td>${esc(x.discord)}</td><td><code>${esc(x.discord_id || '—')}</code></td><td><code>${esc(x.codigo)}</code></td>
+          <td>${esc(nombrePorCodigo[x.invitado_por] || x.invitado_por || '—')}</td><td>${x.papeletas || 1}</td><td>${x.tanda ? `Invitado · tanda ${x.tanda}` : 'Esperando'}</td><td>${fecha(x.creado)}</td>
+          <td class="cuentas__acc"><button class="btn btn--line btn--sm" data-acc="traspasar" data-cod="${esc(x.codigo)}">Traspasar</button><button class="btn btn--line btn--sm" data-acc="reiniciar" data-cod="${esc(x.codigo)}">Reiniciar</button><button class="btn btn--danger btn--sm" data-acc="denegar" data-cod="${esc(x.codigo)}">Denegar</button></td></tr>`).join('')
+          || `<tr><td colspan="8">${l.length ? 'Ninguna inscripción coincide con la búsqueda.' : 'Todavía no se ha apuntado nadie.'}</td></tr>`;
+      }
+      pintarFilas();
+      el.querySelector('#q').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); pintarFilas(); });
+
+      async function hacer(boton, fn, okTexto) {
+        boton.disabled = true;
+        const errEl = panel.querySelector('.cuentas__err');
+        try { await fn(); aviso = okTexto; pintar(); }
+        catch (x) { boton.disabled = false; if (errEl) errEl.textContent = String(x.message || x).replace(/^ALPHA_BLOQUEADA:\s*/, ''); }
+      }
+
+      function abrir(acc, cod) {
+        const x = l.find((y) => y.codigo === cod); if (!x) return;
+        const quien = `<b>${esc(x.discord)}</b> <small>(ID <code>${esc(x.discord_id || '—')}</code> · código <code>${esc(x.codigo)}</code> · ${x.papeletas || 1} papeleta(s)${x.tanda ? ` · tanda ${x.tanda}` : ''})</small>`;
+        const cerrar = '<button class="btn btn--line" data-cerrar>Cancelar</button>';
+        if (acc === 'traspasar') {
+          panel.innerHTML = `<div class="cuentas__panel"><p class="cuentas__t">Traspasar la inscripción de ${quien}</p>
+            <p class="admin__help">Pídale que entre antes en 2toxic.com con la cuenta buena. Escriba su <b>ID de Discord</b> (o su nombre exacto) y pulse Buscar.</p>
+            <div class="sorteo__fila"><input id="nueva" placeholder="ID de Discord o nombre de la cuenta nueva" aria-label="Cuenta nueva"><button class="btn btn--line" id="buscar">Buscar</button></div>
+            <div id="encontradas"></div>
+            <label class="cuentas__motivo">Motivo (opcional) <input id="motivo" maxlength="200" placeholder="Ej.: se apuntó con su cuenta secundaria por error"></label>
+            <p class="cuentas__err" role="alert"></p><div class="sorteo__fila">${cerrar}</div></div>`;
+          const enc = panel.querySelector('#encontradas');
+          const buscar = async () => {
+            const v = panel.querySelector('#nueva').value.trim(); if (!v) return;
+            enc.innerHTML = '<p class="admin__help">Buscando…</p>';
+            let r = [];
+            try { r = await Datos.alpha.buscarCuenta(v); } catch (e) { enc.innerHTML = `<p class="cuentas__err">${esc(e.message)}</p>`; return; }
+            if (!r.length) { enc.innerHTML = '<p class="cuentas__err">No hay ninguna cuenta así en la web. Pídale que entre en 2toxic.com con esa cuenta de Discord y vuelva a buscar.</p>'; return; }
+            enc.innerHTML = `<ul class="cuentas__lista">${r.map((c) => {
+              const motivoNo = c.discord_id === x.discord_id ? 'Es la misma cuenta' : c.apuntada ? 'Ya está apuntada: reinicie o deniegue antes esa inscripción' : c.bloqueada ? 'Está bloqueada: desbloquéela antes si es la buena' : '';
+              return `<li><b>${esc(c.usuario || '—')}</b> <code>${esc(c.discord_id)}</code> ${motivoNo ? `<span class="cuentas__no">${esc(motivoNo)}</span>` : `<button class="btn" data-a="${esc(c.discord_id)}">Traspasar a esta cuenta</button>`}</li>`;
+            }).join('')}</ul>`;
+            enc.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => {
+              if (!confirm(`¿Traspasar la inscripción de ${x.discord} a la cuenta ${b.dataset.a}?\n\nConserva el código, las papeletas y la tanda. La cuenta antigua quedará bloqueada y perderá los roles de la Alpha.`)) return;
+              hacer(b, () => Datos.alpha.traspasar(x.codigo, b.dataset.a, panel.querySelector('#motivo').value.trim()), `Inscripción de ${x.discord} traspasada. Los roles se actualizan en Discord en un minuto.`);
+            }));
+          };
+          panel.querySelector('#buscar').addEventListener('click', buscar);
+          panel.querySelector('#nueva').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); buscar(); } });
+        } else {
+          const denegar = acc === 'denegar';
+          panel.innerHTML = `<div class="cuentas__panel ${denegar ? 'is-peligro' : ''}"><p class="cuentas__t">${denegar ? 'Denegar y bloquear' : 'Reiniciar'} la inscripción de ${quien}</p>
+            <p class="admin__help">${denegar ? 'Se borra la inscripción, pierde los roles de la Alpha y <b>esa cuenta no podrá volver a apuntarse</b> (se puede desbloquear después).' : 'Se borra la inscripción y pierde los roles de la Alpha. <b>Puede volver a apuntarse</b> con la misma cuenta y conserva su enlace de invitación.'}${x.tanda ? ' <b>Ya estaba invitado</b>: perderá su plaza.' : ''}</p>
+            <label class="cuentas__motivo">Motivo ${denegar ? '(obligatorio)' : '(opcional)'} <input id="motivo" maxlength="200" placeholder="${denegar ? 'Ej.: multicuenta de …' : 'Ej.: lo pidió por ticket'}"></label>
+            <p class="cuentas__err" role="alert"></p>
+            <div class="sorteo__fila"><button class="btn ${denegar ? 'btn--danger' : ''}" id="confirmar">${denegar ? 'Denegar y bloquear' : 'Reiniciar inscripción'}</button>${cerrar}</div></div>`;
+          panel.querySelector('#confirmar').addEventListener('click', (e) => {
+            const motivo = panel.querySelector('#motivo').value.trim();
+            if (denegar && !motivo) { panel.querySelector('.cuentas__err').textContent = 'Escriba el motivo: quedará en el historial.'; return; }
+            hacer(e.target, () => (denegar ? Datos.alpha.denegar(x.codigo, motivo) : Datos.alpha.reiniciar(x.codigo, motivo)),
+              denegar ? `${x.discord}: inscripción denegada y cuenta bloqueada.` : `${x.discord}: inscripción reiniciada. Ya puede volver a apuntarse.`);
+          });
+        }
+        panel.querySelector('[data-cerrar]').addEventListener('click', () => { panel.innerHTML = ''; });
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const foco = panel.querySelector('input'); if (foco) foco.focus({ preventScroll: true });
+      }
+      filas.addEventListener('click', (e) => { const b = e.target.closest('[data-acc]'); if (b) abrir(b.dataset.acc, b.dataset.cod); });
+      el.querySelectorAll('[data-desbloquear]').forEach((b) => b.addEventListener('click', () => {
+        if (!confirm(`¿Desbloquear la cuenta ${b.dataset.desbloquear}? Podrá volver a apuntarse a la Alpha.`)) return;
+        b.disabled = true;
+        Datos.alpha.desbloquear(b.dataset.desbloquear).then(() => { aviso = 'Cuenta desbloqueada.'; pintar(); }).catch((x) => { b.disabled = false; alert(x.message); });
+      }));
     },
 
     /* ---------------- Fichas y solicitudes ---------------- */

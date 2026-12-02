@@ -285,7 +285,7 @@ const Datos = (() => {
         const ficha = cargar().solicitudes.filter((x) => x.tipo === 'ficha' && x.perfil === yo.usuario).sort((a, b) => b.creado.localeCompare(a.creado))[0] || null;
         const pjA = miPj(), fichaOk = !!(pjA && pjA.estado === 'aprobada');
         return {
-          alpha: { apuntado: !!mia, tanda: mia ? (cargar().alpha.find((x) => x.discord === mia.codigo) || {}).tanda : null },
+          alpha: { apuntado: !!mia, tanda: mia ? (cargar().alpha.find((x) => (x.codigo || x.discord) === mia.codigo) || {}).tanda : null },
           examen: { abierto: !!conv('whitelist').abierta, aprobado, ultimo, esperaHasta: espera && espera > new Date() ? espera.toISOString() : null },
           ficha: { abierta: !!conv('ficha').abierta, estado: fichaOk ? 'aprobada' : ficha ? ficha.estado : 'sin', nota: ficha ? ficha.nota : '', datos: ficha ? ficha.datos : (pjA && pjA.ficha) || null }
         };
@@ -338,22 +338,76 @@ const Datos = (() => {
       async mia() {
         let u = null; try { u = localStorage.getItem('2toxic-alpha-user'); } catch (e) { /* nada */ }
         const l = cargar().alpha, f = u && l.find((x) => x.discord === u);
-        return f ? { codigo: f.discord, discord: f.discord, papeletas: papeletas(l, f.discord), tanda: f.tanda || null } : null;
+        const cod = f && (f.codigo || f.discord);
+        return f ? { codigo: cod, discord: f.discord, papeletas: papeletas(l, cod), tanda: f.tanda || null } : null;
       },
       async apuntar({ discord, invitado_por }) {
-        const l = cargar().alpha;
-        if (invitado_por === discord || !l.some((x) => x.discord === invitado_por)) invitado_por = '';
+        const d = cargar(), l = d.alpha;
+        if ((d.alphaBloqueos || []).some((b) => b.discord_id === discord)) throw new Error('ALPHA_BLOQUEADA: Esta cuenta de Discord no puede inscribirse en la Alpha. Si cree que es un error, abra un ticket en nuestro Discord.');
+        if (invitado_por === discord || !l.some((x) => (x.codigo || x.discord) === invitado_por)) invitado_por = '';
         if (!l.some((x) => x.discord === discord)) l.push({ discord, invitado_por: invitado_por || '', creado: ahora(), tanda: null });
         guardar(); try { localStorage.setItem('2toxic-alpha-user', discord); } catch (e) { /* nada */ }
         return { codigo: discord };
       },
-      async invitador(codigo) { return cargar().alpha.some((x) => x.discord === codigo) ? codigo : null; },
-      async papeletas(codigo) { const l = cargar().alpha; return l.some((x) => x.discord === codigo) ? papeletas(l, codigo) : 0; },
+      async invitador(codigo) { const f = cargar().alpha.find((x) => (x.codigo || x.discord) === codigo); return f ? f.discord : null; },
+      async papeletas(codigo) { const l = cargar().alpha; return l.some((x) => (x.codigo || x.discord) === codigo) ? papeletas(l, codigo) : 0; },
       async olvidar() { try { localStorage.removeItem('2toxic-alpha-user'); } catch (e) { /* nada */ } },
-      async lista() { const l = cargar().alpha; return l.map((x) => ({ ...x, codigo: x.discord, papeletas: papeletas(l, x.discord) })); },
-      async marcarTanda(codigos, tanda) { cargar().alpha.forEach((x) => { if (codigos.includes(x.discord)) x.tanda = tanda; }); guardar(); }
+      async lista() { const l = cargar().alpha; return l.map((x) => ({ ...x, codigo: x.codigo || x.discord, discord_id: x.discord_id || x.discord, papeletas: papeletas(l, x.codigo || x.discord) })); },
+      async marcarTanda(codigos, tanda) { cargar().alpha.forEach((x) => { if (codigos.includes(x.codigo || x.discord)) x.tanda = tanda; }); guardar(); },
+
+      /* ---- cuentas: reiniciar, denegar, traspasar (en la demo, el «ID» es el nombre) ---- */
+      async bloqueada() {
+        let u = null; try { u = localStorage.getItem('2toxic-alpha-user'); } catch (e) { /* nada */ }
+        return !!u && (cargar().alphaBloqueos || []).some((b) => b.discord_id === u);
+      },
+      async bloqueos() { return [...(cargar().alphaBloqueos || [])].sort((a, b) => b.creado.localeCompare(a.creado)); },
+      async registro() { return [...(cargar().alphaRegistro || [])].sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 100); },
+      async buscarCuenta(q) {
+        const n = clean(q); if (!n) return [];
+        const d = cargar();
+        return [{ usuario: n, discord_id: n, apuntada: d.alpha.some((x) => x.discord === n), bloqueada: (d.alphaBloqueos || []).some((b) => b.discord_id === n) }];
+      },
+      async reiniciar(codigo, motivo) { quitarDemo(codigo, 'reiniciar', motivo, false); },
+      async denegar(codigo, motivo) { quitarDemo(codigo, 'denegar', motivo, true); },
+      async traspasar(codigo, nueva, motivo) {
+        const d = cargar(), n = clean(nueva), a = d.alpha.find((x) => (x.codigo || x.discord) === codigo);
+        if (!a) throw new Error('Esa inscripción ya no existe');
+        if (!n) throw new Error('Escriba la cuenta nueva');
+        if (n === a.discord) throw new Error('Es la misma cuenta.');
+        if (d.alpha.some((x) => x.discord === n)) throw new Error('La cuenta nueva ya está apuntada. Reinicie o deniegue primero esa inscripción y vuelva a traspasar.');
+        if ((d.alphaBloqueos || []).some((b) => b.discord_id === n)) throw new Error('La cuenta nueva está bloqueada. Desbloquéela primero si de verdad es la buena.');
+        const antes = a.discord;
+        a.codigo = a.codigo || a.discord;   // el código (y las papeletas) se conservan
+        a.discord = n; a.discord_id = n;
+        bloquearDemo(antes, 'Inscripción traspasada a ' + n);
+        registrarDemo('traspasar', antes, 'A ' + n + (motivo ? ' · ' + motivo : ''));
+        guardar(); return n;
+      },
+      async desbloquear(did) {
+        const d = cargar(); const b = (d.alphaBloqueos || []).find((x) => x.discord_id === did);
+        if (!b) throw new Error('Esa cuenta no estaba bloqueada');
+        d.alphaBloqueos = d.alphaBloqueos.filter((x) => x !== b);
+        registrarDemo('desbloquear', did, '—'); guardar();
+      }
     }
   };
+  function clean(s) { return String(s || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9._]/g, '').slice(0, 32); }
+  function registrarDemo(accion, did, detalle) {
+    const d = cargar(); d.alphaRegistro = d.alphaRegistro || [];
+    d.alphaRegistro.push({ accion, discord_id: did, usuario: did, detalle: detalle || '—', por: 'Usted (demo)', creado: ahora() });
+  }
+  function bloquearDemo(did, motivo) {
+    const d = cargar(); d.alphaBloqueos = (d.alphaBloqueos || []).filter((x) => x.discord_id !== did);
+    d.alphaBloqueos.push({ discord_id: did, usuario: did, motivo: motivo || null, por: 'Usted (demo)', creado: ahora() });
+  }
+  function quitarDemo(codigo, accion, motivo, bloquear) {
+    const d = cargar(), a = d.alpha.find((x) => (x.codigo || x.discord) === codigo);
+    if (!a) throw new Error('Esa inscripción ya no existe');
+    d.alpha = d.alpha.filter((x) => x !== a);
+    if (bloquear) bloquearDemo(a.discord, motivo);
+    registrarDemo(accion, a.discord, motivo || '—');
+    guardar();
+  }
 
   /* =======================================================
      MODO SUPABASE (sin probar: necesita tu proyecto)
@@ -548,7 +602,17 @@ const Datos = (() => {
       async papeletas(codigo) { return ok(await (await cliente()).rpc('papeletas_de', { cod: codigo })) || 0; },
       async olvidar() { await supa.salir(); },
       async lista() { return ok(await (await cliente()).from('alpha_papeletas').select('*')); },
-      async marcarTanda(codigos, tanda) { ok(await (await cliente()).from('alpha').update({ tanda }).in('codigo', codigos)); }
+      async marcarTanda(codigos, tanda) { ok(await (await cliente()).from('alpha').update({ tanda }).in('codigo', codigos)); },
+
+      /* ---- cuentas: reiniciar, denegar, traspasar (actualizacion-10.sql) ---- */
+      async bloqueada() { const p = await perfil(); if (!p) return false; return !!ok(await (await cliente()).rpc('alpha_bloqueada')); },
+      async bloqueos() { return ok(await (await cliente()).from('alpha_bloqueos').select('*').order('creado', { ascending: false })); },
+      async registro() { return ok(await (await cliente()).from('alpha_registro').select('*').order('creado', { ascending: false }).limit(100)); },
+      async buscarCuenta(q) { return ok(await (await cliente()).rpc('alpha_buscar_cuenta', { q })) || []; },
+      async reiniciar(codigo, motivo) { ok(await (await cliente()).rpc('alpha_reiniciar', { cod: codigo, motivo: motivo || '' })); },
+      async denegar(codigo, motivo) { ok(await (await cliente()).rpc('alpha_denegar', { cod: codigo, motivo: motivo || '' })); },
+      async traspasar(codigo, nueva, motivo) { return ok(await (await cliente()).rpc('alpha_traspasar', { cod: codigo, nueva, motivo: motivo || '' })); },
+      async desbloquear(did) { ok(await (await cliente()).rpc('alpha_desbloquear', { did })); }
     }
   };
 

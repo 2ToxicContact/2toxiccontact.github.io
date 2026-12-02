@@ -1796,3 +1796,23 @@ body[data-page="carta"] .foot { display: none; }
 .saber__col li { margin: 0 0 6px; font-size: 15px; line-height: 1.35; }
 .saber__nota { margin: 6px 0 6px !important; font-style: italic; font-size: 14.5px; }
 @media (max-width: 900px) { .saber { grid-template-columns: 1fr; } }
+
+/* Gestión · Cuentas Alpha */
+.btn--sm { padding: 6px 10px; font-size: 12.5px; }
+.cuentas__buscar { flex: 1 1 280px; min-width: 0; padding: 10px 12px; }
+.cuentas__acc { white-space: nowrap; }
+.cuentas__acc .btn + .btn { margin-left: 6px; }
+.cuentas__panel { margin: 0 0 16px; padding: 16px 18px; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid var(--venom); background: rgba(255,255,255,.04); }
+.cuentas__panel.is-peligro { border-left-color: #ff6b7d; }
+.cuentas__t { margin: 0 0 6px; font-size: 16px; }
+.cuentas__motivo { display: grid; gap: 6px; margin: 10px 0 4px; font-size: 14px; }
+.cuentas__motivo input, .cuentas__panel #nueva { padding: 9px 11px; min-width: 0; }
+.cuentas__panel #nueva { flex: 1 1 260px; }
+.cuentas__err { min-height: 1em; margin: 6px 0; color: #ff8a98; }
+.cuentas__lista { margin: 10px 0; padding: 0; list-style: none; }
+.cuentas__lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.cuentas__no { color: #ffb4bd; font-size: 13.5px; }
+.cuentas__aviso { margin: 0 0 14px; padding: 10px 14px; border-left: 4px solid var(--venom); background: rgba(160,255,80,.08); }
+.cuentas__h { margin: 30px 0 10px; font-size: 18px; }
+.cuentas__h small { opacity: .6; font-weight: 400; }
+#formError.is-bloqueada { padding: 10px 12px; border: 1px solid #7d1a28; background: rgba(125,26,40,.08); color: #5a1220; }

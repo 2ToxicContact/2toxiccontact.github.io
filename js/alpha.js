@@ -51,6 +51,7 @@
     }
     const mia = await Datos.alpha.mia().catch(() => null);
     if (mia) mostrarHecho(mia, true);
+    else if (await Datos.alpha.bloqueada().catch(() => false)) mostrarBloqueada();
     letter.classList.remove('is-cargando');
     $('#otherUser').hidden = Datos.conectado;   // una cuenta de Discord = una plaza
   }
@@ -67,9 +68,18 @@
       const mia = await Datos.alpha.mia() || { codigo: r.codigo, discord: nombre, papeletas: 1 };
       mostrarHecho(mia, false);
     } catch (x) {
+      if (/ALPHA_BLOQUEADA/.test(x.message)) { mostrarBloqueada(); return; }
       err.textContent = /duplicate|unique/i.test(x.message) ? 'Ya estaba apuntado con esta cuenta.' : 'No se ha podido guardar: ' + x.message;
     }
   });
+
+  /* cuenta bloqueada por el staff (denegada, o inscripción traspasada a otra cuenta) */
+  function mostrarBloqueada() {
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    err.innerHTML = '<b>Esta cuenta de Discord no puede inscribirse en la Alpha.</b> Si se apuntó con otra cuenta por error, el staff ya pudo pasar su inscripción a la cuenta buena: entre con ella. Si cree que es un error, abra un ticket en nuestro Discord.';
+    err.classList.add('is-bloqueada');
+  }
 
   /* ya invitado: qué le toca ahora (examen de whitelist y ficha) */
   async function pintarSiguientes(mia) {
