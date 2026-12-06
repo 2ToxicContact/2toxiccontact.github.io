@@ -29,6 +29,8 @@
     tramites: '<path d="M9 5h11l5 5v17H9z"/><path d="M20 5v5h5M12 15h9M12 19h9M12 23h6"/>',
     gaceta: '<path d="M6 8h16v18H8a2 2 0 0 1-2-2z"/><path d="M22 12h4v12a2 2 0 0 1-4 0M10 12h8M10 16h8M10 20h5"/>',
     perfil: '<circle cx="16" cy="12" r="5"/><path d="M8 26c1-5 15-5 16 0"/><path d="M4 16a12 12 0 0 1 24 0" stroke-dasharray="2 3"/>',
+    charla: '<path d="M4 7h16v11h-9l-4 4v-4H4z"/><path d="M20 11h8v10h-3v4l-4-4h-6v-3"/>',
+    mascota: '<circle cx="9" cy="12" r="2.6"/><circle cx="15" cy="8" r="2.6"/><circle cx="21" cy="8" r="2.6"/><circle cx="26" cy="13" r="2.4"/><path d="M17 15c-5 0-9 5-8 9s5 2 8 2 7 2 8-2-3-9-8-9z"/>',
     tablon: '<rect x="6" y="6" width="20" height="18" rx="1"/><path d="M10 11h6M10 15h12M10 19h9"/><circle cx="22" cy="10" r="1.6"/>',
     grupos: '<circle cx="11" cy="12" r="3.5"/><circle cx="21" cy="12" r="3.5"/><path d="M4 24c1-4 13-4 14 0M14 24c1-4 13-4 14 0"/>',
     llamadas: '<path d="M10 6l3 5-2 2c1 3 4 6 7 7l2-2 5 3-2 4C13 25 7 19 6 8z"/>',
@@ -43,24 +45,25 @@
   const ponerHora = () => { if (hora) { const d = new Date(); hora.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; } };
   ponerHora(); setInterval(ponerHora, 20000);
   /* apps fijas en el dock de abajo */
-  const DOCK = ['lechuzas', 'tablon', 'retratos', 'ajustes'];
+  const DOCK = ['charla', 'lechuzas', 'contactos', 'ajustes'];
 
-  let perfil = null, yo = null, estilo = null;
+  let perfil = null, yo = null, estilo = null, mascotaAbierta = false;
 
   /* Qué apps hay y cuándo se abren:
      social → cerradas antes de la Alpha (el staff puede verlas)
      juego  → solo funcionan con el Espejo del personaje dentro del juego */
   const APPS = [
-    { k: 'perfil', n: 'Perfil' }, { k: 'tablon', n: 'Tablón' }, { k: 'tramites', n: 'Trámites' }, { k: 'gaceta', n: 'Gaceta', link: 'rp.html' },
-    { k: 'lechuzas', n: 'Lechuzas', social: true }, { k: 'grupos', n: 'Grupos', social: true }, { k: 'retratos', n: 'Retratos', social: true }, { k: 'amortentia', n: 'Amortentia', social: true },
-    { k: 'contactos', n: 'Contactos', social: true }, { k: 'llamadas', n: 'Llamadas', juego: true }, { k: 'emergencias', n: 'Emergencias', juego: true },
+    { k: 'perfil', n: 'Perfil' }, { k: 'tablon', n: 'Tablón', pronto: true }, { k: 'tramites', n: 'Trámites' }, { k: 'gaceta', n: 'Gaceta', link: 'rp.html', pronto: true },
+    { k: 'charla', n: 'Futuros alumnos' }, { k: 'lechuzas', n: 'Lechuzas' }, { k: 'contactos', n: 'Contactos' }, { k: 'grupos', n: 'Grupos', social: true },
+    { k: 'retratos', n: 'Retratos', pronto: 'muypronto' }, { k: 'mascota', n: 'Mascota', pronto: 'muypronto' }, { k: 'amortentia', n: 'Amortentia', social: true }, { k: 'llamadas', n: 'Llamadas', juego: true }, { k: 'emergencias', n: 'Emergencias', juego: true },
     { k: 'gestion', n: 'Gestión', staff: true, link: 'gestion.html' }, { k: 'ajustes', n: 'Ajustes' }
   ];
   const VISTA = '2toxic-vista-jugador';
   const vistaJugador = () => { try { return sessionStorage.getItem(VISTA) === '1'; } catch (e) { return false; } };
   const soyStaff = () => !!(perfil && perfil.rol === 'staff');      // el rol de verdad
   const esStaff = () => soyStaff() && !vistaJugador();               // lo que ve ahora mismo
-  const abierta = (a) => !a.social || Datos.fase !== 'antes' || esStaff();
+  // pronto → se abre cuando salga el juego · social → cerrada antes de la Alpha (el staff puede verlas)
+  const abierta = (a) => esStaff() || (a.k === 'mascota' && mascotaAbierta) || (!a.pronto && (!a.social || Datos.fase !== 'antes'));
   const cos = (id) => COSMETICOS.find((c) => c.id === id) || {};
 
   /* ---------- medallas de las insignias ----------
@@ -106,7 +109,8 @@
 
   function pintar(html, { titulo, atras = true, clase = '' } = {}) {
     screen.className = 'screen ' + clase;
-    screen.innerHTML = (titulo ? `<header class="mbar">${atras ? '<button class="mbar__back" data-back aria-label="Volver">‹</button>' : '<span></span>'}<h2>${esc(titulo)}</h2><span></span></header>` : '') + `<div class="view">${html}</div>`;
+    const ic = /is-welcome/.test(clase) ? '' : '<p class="ic-aviso">✦ Todo en el Espejo es IC: lo hace y lo dice su personaje ✦</p>';
+    screen.innerHTML = (titulo ? `<header class="mbar">${atras ? '<button class="mbar__back" data-back aria-label="Volver">‹</button>' : '<span></span>'}<h2>${esc(titulo)}</h2><span></span></header>` : '') + `<div class="view">${ic}${html}</div>`;
     const b = screen.querySelector('[data-back]'); if (b) b.addEventListener('click', atrasPantalla);
   }
   function tostada(txt) {
@@ -149,6 +153,57 @@
     });
   }
 
+  /* aviso al abrir «Futuros alumnos» */
+  function avisoIC() {
+    const capa = document.createElement('div'); capa.className = 'maviso'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Antes de entrar');
+    capa.innerHTML = `<div class="maviso__caja"><p class="maviso__t">Antes de entrar</p>
+      <p>Esta charla es <b>IC</b>: aquí escribe su personaje, no usted.</p>
+      <p>Su personaje <b>todavía no sabe nada</b> de la escuela ni de lo que va a ocurrir. Aún tiene el <b>Sello</b>: no tiene magia y nunca ha lanzado un hechizo. Solo sabe que le ha llegado una carta.</p>
+      <p>Si congenia con alguien, pueden darse el contacto y seguir hablando por <b>Lechuzas</b>, también IC. Pulse el nombre de un personaje para escribirle.</p>
+      <button class="mbtn mbtn--wide" data-ok>Entendido</button></div>`;
+    screen.parentElement.appendChild(capa);
+    const ok = capa.querySelector('[data-ok]'); ok.focus();
+    ok.addEventListener('click', () => capa.remove());
+  }
+  /* la mascota con el tiempo pasado: baja lo que toca y cambia las tareas si es otro día */
+  function mascotaAlDia(m) {
+    const C = Datos.mascotaCatalogo, e = m.estado = (m.estado && typeof m.estado === 'object') ? m.estado : {};
+    const s = e.stats = e.stats || { comida: 80, bebida: 80, limpieza: 80, carino: 60 };
+    const h = e.t ? Math.max(0, (Date.now() - new Date(e.t).getTime()) / 36e5) : 0;
+    Object.entries(C.baja).forEach(([k, v]) => { s[k] = Math.max(0, Math.min(100, (Number(s[k]) || 0) - v * h)); });
+    e.t = new Date().toISOString();
+    const hoy = Datos.hoyMadrid();
+    if (!e.tareas || e.tareas.fecha !== hoy) e.tareas = { fecha: hoy, comer: 0, beber: 0, limpiar: false, acariciar: false, jugar: 0, caricias: 0 };
+    e.ropa = e.ropa || {}; m.inventario = m.inventario || {}; m.inventario.ropa = m.inventario.ropa || [];
+    return m;
+  }
+
+  /* un retrato del feed: autor, foto o texto, me gusta, comentarios */
+  function postHtml(r, abierto) {
+    const nombre = (r.autor && r.autor.nombre) || '';
+    const n = r.nComentarios || 0;
+    return `<article class="post">
+        <header><button class="post__autor" data-perfil="${esc(r.id)}">${avatar(r.autor, 32)}<b>${esc(nombre)}</b></button><small>${hace(r.creado)}</small>
+          ${r.mio || esStaff() ? `<button class="post__borrar" data-borrar-post="${esc(r.id)}" aria-label="Borrar retrato">Borrar</button>` : ''}</header>
+        ${r.imagen ? `<img src="${esc(r.imagen)}" alt="" loading="lazy" data-doble="${esc(r.id)}">` : `<div class="post__texto">${esc(r.texto)}</div>`}
+        <div class="post__acc"><button class="like ${r.meGusta ? 'is-on' : ''}" data-like="${esc(r.id)}" aria-pressed="${r.meGusta}" aria-label="Me gusta">♥ ${r.total}</button>
+          <button class="like" data-ver="${esc(r.id)}" aria-label="Comentarios">💬 ${n}</button></div>
+        ${r.imagen && r.texto ? `<p><b>${esc(nombre)}</b> ${esc(r.texto)}</p>` : ''}
+        ${abierto ? '' : `<button class="post__vercom" data-ver="${esc(r.id)}">${n ? (n === 1 ? 'Ver el comentario' : `Ver los ${n} comentarios`) : 'Añadir un comentario…'}</button>`}
+      </article>`;
+  }
+  function enlazarPosts(lista, recargar, abierto) {
+    const like = async (id) => { await Datos.retratos.meGusta(id); recargar(); };
+    $$('[data-like]').forEach((b) => b.addEventListener('click', () => like(b.dataset.like)));
+    $$('[data-doble]').forEach((img) => img.addEventListener('dblclick', () => { const r = lista.find((x) => x.id === img.dataset.doble); if (r && !r.meGusta) like(r.id); }));
+    if (!abierto) $$('[data-ver]').forEach((b) => b.addEventListener('click', () => ir('retrato', b.dataset.ver)));
+    $$('[data-perfil]').forEach((b) => b.addEventListener('click', () => { const r = lista.find((x) => x.id === b.dataset.perfil); if (r && r.autor) ir('perfilRetratos', r.autor); }));
+    $$('[data-borrar-post]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('¿Borrar este retrato? Se borran también sus comentarios.')) return;
+      try { await Datos.retratos.borrar(b.dataset.borrarPost); if (abierto) atrasPantalla(); else recargar(); } catch (x) { tostada('No se ha podido borrar: ' + x.message); }
+    }));
+  }
+
   /* visor de historias: barras de progreso, 5 s por foto, toque a izquierda o derecha */
   function verHistorias(grupos, gi) {
     let g = gi, i = 0, t = null;
@@ -161,8 +216,8 @@
       capa.innerHTML = `<div class="hvisor__barras">${grupo.items.map((_, k) => `<span class="${k < i ? 'is-vista' : k === i ? 'is-ahora' : ''}"><i></i></span>`).join('')}</div>
         <header class="hvisor__cab">${avatar(grupo.autor, 32)}<b>${esc(grupo.mia ? 'Usted' : (grupo.autor && grupo.autor.nombre) || '')}</b><small>${hace(h.creado)}</small>
           ${grupo.mia ? '<button class="hvisor__borrar" data-borrar>Borrar</button>' : ''}<button class="hvisor__x" aria-label="Cerrar">✕</button></header>
-        ${fotoOk(h.imagen) ? `<img class="hvisor__img" src="${h.imagen}" alt="">` : ''}
-        ${h.texto ? `<p class="hvisor__txt">${esc(h.texto)}</p>` : ''}
+        ${fotoOk(h.imagen) ? `<img class="hvisor__img" src="${h.imagen}" alt="">${h.texto ? `<p class="hvisor__txt">${esc(h.texto)}</p>` : ''}`
+          : `<div class="hvisor__solo" style="--fondo:${/^#[0-9a-f]{6}$/i.test(h.fondo || '') ? h.fondo : '#3a1a2c'}"><p>${esc(h.texto)}</p></div>`}
         <button class="hvisor__zona hvisor__zona--atras" aria-label="Anterior"></button><button class="hvisor__zona hvisor__zona--sig" aria-label="Siguiente"></button>`;
       capa.querySelector('.hvisor__x').addEventListener('click', cerrar);
       capa.querySelector('.hvisor__zona--sig').addEventListener('click', () => { i++; mostrar(); });
@@ -247,6 +302,7 @@
 
     /* ---------------- inicio ---------------- */
     async inicio() {
+      mascotaAbierta = await Datos.mascota.abierta().catch(() => false);
       const sinLeer = abierta(APPS.find((x) => x.k === 'lechuzas')) ? await Datos.lechuzas.sinLeer() : 0;
       estilo = await Datos.estilo.get();
       const h = new Date();
@@ -255,7 +311,7 @@
         const cerrada = !abierta(a);
         const badge = a.k === 'lechuzas' && sinLeer ? `<b class="badge">${sinLeer}</b>` : '';
         const marca = cerrada ? '<i class="lock" aria-hidden="true"><svg viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7.5" rx="2"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></i>' : a.juego ? '<i class="tag-juego">juego</i>' : '';
-        return `<button class="app ${cerrada ? 'is-locked' : ''} ${a.juego ? 'is-game' : ''}" data-app="${a.k}" aria-label="${a.n}${cerrada ? ' (cerrada hasta la Alpha)' : a.juego ? ' (solo en el juego)' : ''}">${icon(a.k)}<span>${a.n}</span>${badge}${marca}</button>`;
+        return `<button class="app ${cerrada ? 'is-locked' : ''} ${a.juego ? 'is-game' : ''}" data-app="${a.k}" aria-label="${a.n}${cerrada ? (a.pronto === 'muypronto' ? ' (llegará muy pronto)' : a.pronto ? ' (se abrirá cuando salga el juego)' : ' (cerrada hasta la Alpha)') : a.juego ? ' (solo en el juego)' : ''}">${icon(a.k)}<span>${a.n}</span>${badge}${marca}</button>`;
       };
       const fecha = h.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
       pintar(`<div class="mhome">
@@ -268,18 +324,28 @@
         </div>`, { clase: 'is-home' });
       $$('[data-app]').forEach((b) => b.addEventListener('click', () => {
         const a = APPS.find((x) => x.k === b.dataset.app);
+        if (!abierta(a)) { ir(a.pronto ? 'pronto' : 'cerrada', a); return; }
         if (a.link) { location.href = a.link; return; }
         if (a.juego) { ir('solojuego', a); return; }
-        if (!abierta(a)) { ir('cerrada', a); return; }
         ir(a.k);
       }));
     },
 
     cerrada(a) {
       pintar(`<div class="closed"><span class="closed__lock">🔒</span><p class="lead-s">${esc(a.n)} se abre con la Alpha.</p>
-        <p class="hint">Mientras tanto, puedes preparar tu perfil, mirar el tablón y enviar tu ficha de personaje en Trámites.</p>
+        <p class="hint">Mientras tanto, puedes preparar tu perfil y enviar tu ficha de personaje en Trámites.</p>
         <button class="mbtn" id="pf">Preparar mi perfil</button></div>`, { titulo: a.n });
       $('#pf').addEventListener('click', () => ir('perfil'));
+    },
+    pronto(a) {
+      const textos = {
+        tablon: 'Aquí se anunciarán los eventos del castillo: clases especiales, partidos, fiestas y quedadas.',
+        gaceta: 'La Gaceta del castillo, con las noticias de lo que pase en el servidor.',
+        retratos: 'Fotos, historias y estados de los personajes, con comentarios y «me gusta».',
+        mascota: 'Su propia mascota: darle de comer, bañarla, mimarla, jugar con ella y vestirla. Cuidarla cada día da un galeón.'
+      };
+      pintar(`<div class="closed">${icon(a.k)}<p class="lead-s">${esc(a.n)} ${a.pronto === 'muypronto' ? 'llegará muy pronto' : 'se abrirá cuando salga el juego'}.</p>
+        <p class="hint">${esc(textos[a.k] || '')}</p></div>`, { titulo: a.n });
     },
     solojuego(a) {
       const textos = {
@@ -440,64 +506,293 @@
       });
     },
 
-    /* ---------------- retratos ---------------- */
+    /* ---------------- Futuros alumnos: charla global IC ---------------- */
+    async charla() {
+      const lista = await Datos.charla.listar();
+      const burbuja = (m) => `<div class="msg ${m.mio ? 'msg--me' : ''}" data-id="${esc(m.id)}">${m.mio ? '' : `<button class="msg__who" data-quien="${esc(m.personaje_id)}">${esc((m.autor && m.autor.nombre) || '…')}</button>`}${esc(m.texto)}
+          <small>${hace(m.creado)}${esStaff() || m.mio ? ` · <button class="msg__borrar" data-borrar-msg="${esc(m.id)}">Borrar</button>` : ''}</small></div>`;
+      pintar(`<div class="chat" id="charlaLista">${lista.map(burbuja).join('') || '<p class="empty">Nadie ha escrito todavía. ¡Salude!</p>'}</div>
+        <form class="composer" id="f"><input name="t" placeholder="Escriba como su personaje…" autocomplete="off" maxlength="300" aria-label="Mensaje"><button aria-label="Enviar">➤</button></form>`, { titulo: 'Futuros alumnos', clase: 'is-chat' });
+      const caja = $('#charlaLista'); caja.scrollTop = caja.scrollHeight;
+      let ultimos = lista;
+      const enlazar = () => {
+        caja.querySelectorAll('[data-quien]').forEach((b) => b.addEventListener('click', () => {
+          const m = ultimos.find((x) => x.personaje_id === b.dataset.quien);
+          if (m && confirm(`¿Escribir a ${(m.autor && m.autor.nombre) || 'este personaje'} por lechuza? Es IC: le escribe su personaje.`)) ir('chat', m.personaje_id);
+        }));
+        caja.querySelectorAll('[data-borrar-msg]').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('¿Borrar este mensaje?')) return;
+          try { await Datos.charla.borrar(b.dataset.borrarMsg); await refrescar(true); } catch (x) { tostada('No se ha podido borrar: ' + x.message); }
+        }));
+      };
+      async function refrescar(abajo) {
+        if (!caja.isConnected) return;
+        const nueva = await Datos.charla.listar().catch(() => null); if (!nueva || !caja.isConnected) return;
+        const alFinal = abajo || caja.scrollHeight - caja.scrollTop - caja.clientHeight < 60;
+        if (nueva.map((m) => m.id).join() !== ultimos.map((m) => m.id).join()) { ultimos = nueva; caja.innerHTML = nueva.map(burbuja).join('') || '<p class="empty">Nadie ha escrito todavía. ¡Salude!</p>'; enlazar(); }
+        if (alFinal) caja.scrollTop = caja.scrollHeight;
+      }
+      enlazar();
+      const reloj = setInterval(() => { if (!caja.isConnected) { clearInterval(reloj); return; } if (!document.hidden) refrescar(); }, 6000);
+      $('#f').addEventListener('submit', async (ev) => {
+        ev.preventDefault(); const t = ev.target.t.value.trim(); if (!t) return;
+        const b = ev.target.querySelector('button'); b.disabled = true;
+        try { await Datos.charla.enviar(t); ev.target.t.value = ''; await refrescar(true); } catch (x) { tostada(x.message); }
+        b.disabled = false; ev.target.t.focus();
+      });
+      avisoIC();
+    },
+
+    /* ---------------- Mascota (de momento, solo el staff) ---------------- */
+    async mascota() {
+      let m = await Datos.mascota.get();
+      if (!m) return PANTALLAS.mascotaAdoptar();
+      const C = Datos.mascotaCatalogo;
+      mascotaAlDia(m);
+      const e = m.estado, s = e.stats;
+      let modo = 'acariciar', tGuardar = null, tMov = 0;
+      const guardarPronto = () => { clearTimeout(tGuardar); tGuardar = setTimeout(() => Datos.mascota.guardar(e).catch(() => {}), 700); };
+      const TAREAS = [['comer', 'Darle de comer dos veces', () => `${Math.min(2, e.tareas.comer)}/2`, () => e.tareas.comer >= 2],
+        ['beber', 'Darle de beber', () => `${Math.min(1, e.tareas.beber)}/1`, () => e.tareas.beber >= 1],
+        ['limpiar', 'Bañarle hasta que brille', () => '', () => e.tareas.limpiar],
+        ['acariciar', 'Acariciarle un buen rato', () => '', () => e.tareas.acariciar],
+        ['jugar', 'Jugar con él', () => `${Math.min(1, e.tareas.jugar)}/1`, () => e.tareas.jugar >= 1]];
+      const STATS = [['comida', '🍖', 'Comida'], ['bebida', '💧', 'Bebida'], ['limpieza', '🫧', 'Limpieza'], ['carino', '❤', 'Cariño']];
+      const frase = () => s.comida < 30 ? '¡Tengo hambre!' : s.bebida < 30 ? '¡Qué sed…!' : s.limpieza < 30 ? 'Necesito un baño…' : s.carino < 30 ? 'Hazme caso…' : (s.comida + s.bebida + s.limpieza + s.carino) / 4 > 75 ? '¡Qué feliz estoy!' : '…';
+      const animo = () => { const p = (s.comida + s.bebida + s.limpieza + s.carino) / 4; return p >= 70 ? 'is-feliz' : p >= 35 ? '' : 'is-triste'; };
+      const ropa = (sitio) => { const id = e.ropa[sitio]; return id && C.ropa[id] ? `<span class="pet__ropa pet__ropa--${sitio}">${C.ropa[id].e}</span>` : ''; };
+
+      pintar(`<div class="pet">
+          <div class="pet__top"><b>${esc(m.nombre)}</b><span class="pet__gal" title="Galeones">🪙 <b id="gal">${m.galeones}</b></span></div>
+          <div class="pet__stats">${STATS.map(([k, i, n]) => `<div class="pet__stat" title="${n}"><span>${i}</span><div class="pet__bar"><i data-bar="${k}"></i></div></div>`).join('')}</div>
+          <div class="pet__escena" id="escena" data-modo="acariciar">
+            <p class="pet__bocadillo" id="bocadillo"></p>
+            <div class="pet__cuerpo" id="cuerpo"><span class="pet__emoji">${C.especies[m.especie].e}</span>${ropa('cabeza')}${ropa('cara')}${ropa('cuello')}<span class="pet__suciedad" id="sucio"></span></div>
+            <div class="pet__efectos" id="efectos" aria-hidden="true"></div>
+          </div>
+          <p class="hint pet__modo" id="modoTxt"></p>
+          <div class="pet__acc">
+            <button data-acc="comer">🍖<span>Comer</span></button><button data-acc="beber">💧<span>Beber</span></button><button data-acc="limpiar">🧽<span>Bañar</span></button>
+            <button data-acc="acariciar" class="is-on">✋<span>Mimar</span></button><button data-acc="jugar">🎾<span>Jugar</span></button>
+          </div>
+          <div class="pet__bandeja" id="bandeja" hidden></div>
+          <section class="pet__tareas"><h3 class="sub">Tareas de hoy</h3><ul id="tareas"></ul><div id="premio"></div></section>
+          <div class="rbarra"><button class="mbtn" id="tienda">🛍 Tienda</button><button class="mbtn mbtn--ghost" id="armario">👗 Armario</button></div>
+        </div>`, { titulo: 'Mascota' });
+
+      const escena = $('#escena'), efectos = $('#efectos');
+      function pintarTodo() {
+        STATS.forEach(([k]) => { const b = $(`[data-bar="${k}"]`); b.style.width = `${Math.round(s[k])}%`; b.classList.toggle('is-bajo', s[k] < 30); });
+        $('#bocadillo').textContent = frase();
+        $('#cuerpo').className = `pet__cuerpo ${animo()}`;
+        $('#sucio').style.opacity = String(Math.max(0, (55 - s.limpieza) / 55));
+        $('#tareas').innerHTML = TAREAS.map(([k, n, c, ok]) => `<li class="${ok() ? 'is-ok' : ''}"><span>${ok() ? '✓' : '○'}</span>${n}<small>${c()}</small></li>`).join('');
+        const todas = TAREAS.every(([, , , ok]) => ok()), hoy = Datos.hoyMadrid();
+        $('#premio').innerHTML = m.premio === hoy ? '<p class="hint">✓ Galeón de hoy cobrado. Vuelva mañana.</p>'
+          : `<button class="mbtn mbtn--wide" id="cobrar" ${todas ? '' : 'disabled'}>${todas ? '🪙 Cobrar el galeón de hoy' : 'Complete las tareas para ganar 1 galeón'}</button>`;
+        const cb = $('#cobrar'); if (cb) cb.addEventListener('click', cobrar);
+        $('#modoTxt').textContent = modo === 'limpiar' ? 'Frote con el ratón (o el dedo) por encima para bañarle.' : 'Pase el ratón (o el dedo) por encima para acariciarle.';
+      }
+      const tope = (v) => Math.max(0, Math.min(100, v));
+      function efecto(txt, x, y) {
+        const r = escena.getBoundingClientRect(), f = document.createElement('span');
+        f.className = 'pet__fx'; f.textContent = txt;
+        f.style.left = `${(x == null ? r.width / 2 + (Math.random() - .5) * 80 : x - r.left)}px`; f.style.top = `${(y == null ? r.height / 2 : y - r.top)}px`;
+        efectos.appendChild(f); setTimeout(() => f.remove(), 1100);
+      }
+      function saltito(clase) { const c = $('#cuerpo'); c.classList.remove('is-come', 'is-salta'); void c.offsetWidth; c.classList.add(clase); }
+      async function cobrar() {
+        try { await Datos.mascota.guardar(e); const r = await Datos.mascota.premio(); m.galeones = r.galeones; m.premio = r.premio; $('#gal').textContent = m.galeones; efecto('🪙'); tostada('¡Ha ganado 1 galeón!'); pintarTodo(); }
+        catch (x) { tostada(x.message); }
+      }
+      // acariciar y bañar con el ratón o el dedo
+      escena.addEventListener('pointermove', (ev) => {
+        const ahora = Date.now(); if (ahora - tMov < 90) return; tMov = ahora;
+        if (modo === 'limpiar') {
+          s.limpieza = tope(s.limpieza + 2); if (Math.random() < .5) efecto('🫧', ev.clientX, ev.clientY);
+          if (s.limpieza >= 100 && !e.tareas.limpiar) { e.tareas.limpiar = true; tostada('¡Reluciente!'); }
+          if (s.limpieza >= 100) { modo = 'acariciar'; marcarModo(); }
+        } else {
+          s.carino = tope(s.carino + 1.5); e.tareas.caricias = (e.tareas.caricias || 0) + 1; if (Math.random() < .35) efecto('❤', ev.clientX, ev.clientY);
+          if (e.tareas.caricias >= 30 && !e.tareas.acariciar) { e.tareas.acariciar = true; tostada('¡Le encanta que le mimen!'); }
+        }
+        pintarTodo(); guardarPronto();
+      });
+      function marcarModo() { escena.dataset.modo = modo; $$('[data-acc]').forEach((b) => b.classList.toggle('is-on', b.dataset.acc === modo)); }
+      function bandeja(tipo) {
+        const lista = Object.entries(C[tipo]).filter(([id, it]) => it.gratis || (m.inventario[id] || 0) > 0);
+        const b = $('#bandeja'); b.hidden = false;
+        b.innerHTML = `${lista.map(([id, it]) => `<button data-dar="${id}">${it.e}<span>${esc(it.n)}</span><small>${it.gratis ? 'gratis' : `quedan ${m.inventario[id]}`}</small></button>`).join('')}
+          <button class="pet__bandeja-x" data-cerrar aria-label="Cerrar">✕</button>`;
+        b.querySelector('[data-cerrar]').addEventListener('click', () => { b.hidden = true; });
+        b.querySelectorAll('[data-dar]').forEach((x) => x.addEventListener('click', async () => {
+          const id = x.dataset.dar, it = C[tipo][id];
+          if (!it.gratis) { try { const r = await Datos.mascota.usar(id); m.inventario = r.inventario; } catch (y) { tostada(y.message); return; } }
+          if (tipo === 'comida') { s.comida = tope(s.comida + it.comida); e.tareas.comer++; efecto('😋'); }
+          else { s.bebida = tope(s.bebida + it.bebida); e.tareas.beber++; efecto('💦'); }
+          if (it.carino) s.carino = tope(s.carino + it.carino);
+          saltito('is-come'); b.hidden = true; pintarTodo(); guardarPronto();
+        }));
+      }
+      $$('[data-acc]').forEach((b) => b.addEventListener('click', () => {
+        const a = b.dataset.acc;
+        if (a === 'comer') return bandeja('comida');
+        if (a === 'beber') return bandeja('bebida');
+        if (a === 'jugar') {
+          s.carino = tope(s.carino + 15); s.comida = tope(s.comida - 5); s.bebida = tope(s.bebida - 6); s.limpieza = tope(s.limpieza - 5);
+          e.tareas.jugar++; saltito('is-salta'); efecto('🎾'); setTimeout(() => efecto('✨'), 300); pintarTodo(); guardarPronto(); return;
+        }
+        modo = a; marcarModo(); pintarTodo();
+      }));
+      $('#tienda').addEventListener('click', () => { Datos.mascota.guardar(e).catch(() => {}); ir('mascotaTienda'); });
+      $('#armario').addEventListener('click', () => { Datos.mascota.guardar(e).catch(() => {}); ir('mascotaArmario'); });
+      pintarTodo(); guardarPronto();
+    },
+    mascotaAdoptar() {
+      const C = Datos.mascotaCatalogo;
+      let especie = 'gato';
+      pintar(`<form class="form" id="f">
+          <p class="lead-s">Elija su compañero. Tendrá que darle de comer, de beber, bañarle y mimarle cada día.</p>
+          <div class="pet__elegir">${Object.entries(C.especies).map(([k, x], i) => `<button type="button" class="${i ? '' : 'is-on'}" data-especie="${k}"><span>${x.e}</span>${x.n}</button>`).join('')}</div>
+          <label>Su nombre<input name="nombre" maxlength="20" required autocomplete="off"></label>
+          <p class="hint">Empieza con 3 galeones para la tienda. Cuidarle cada día le da 1 galeón más.</p>
+          <button class="mbtn">Adoptar</button></form>`, { titulo: 'Nueva mascota' });
+      $$('[data-especie]').forEach((b) => b.addEventListener('click', () => { especie = b.dataset.especie; $$('[data-especie]').forEach((x) => x.classList.toggle('is-on', x === b)); }));
+      $('#f').addEventListener('submit', async (ev) => {
+        ev.preventDefault(); const n = ev.target.nombre.value.trim(); if (!n) return;
+        try { await Datos.mascota.adoptar(especie, n); PANTALLAS.mascota(); } catch (x) { tostada('No se ha podido adoptar: ' + x.message); }
+      });
+    },
+    async mascotaTienda() {
+      const C = Datos.mascotaCatalogo, m = await Datos.mascota.get(); if (!m) return PANTALLAS.mascotaAdoptar();
+      const tiene = (id) => (m.inventario.ropa || []).includes(id);
+      const fila = (id, it, ropa) => `<li class="tienda__it"><span class="tienda__e">${it.e}</span><span class="row__main"><b>${esc(it.n)}</b><small>${ropa ? `Para ${{ cabeza: 'la cabeza', cara: 'la cara', cuello: 'el cuello' }[it.sitio]}` : `Pack de ${it.pack} · tiene ${m.inventario[id] || 0}`}</small></span>
+          ${ropa && tiene(id) ? '<span class="pill">Ya es suyo</span>' : `<button class="mbtn mbtn--s" data-comprar="${id}" ${m.galeones < it.precio ? 'disabled' : ''}>🪙 ${it.precio}</button>`}</li>`;
+      pintar(`<p class="pet__gal pet__gal--grande">🪙 ${m.galeones} ${m.galeones === 1 ? 'galeón' : 'galeones'}</p>
+        <h3 class="sub">Comida y bebida</h3><ul class="list">${[...Object.entries(C.comida), ...Object.entries(C.bebida)].filter(([, it]) => !it.gratis).map(([id, it]) => fila(id, it)).join('')}</ul>
+        <h3 class="sub">Ropa</h3><ul class="list">${Object.entries(C.ropa).map(([id, it]) => fila(id, it, true)).join('')}</ul>
+        <p class="hint">El pienso del castillo y el agua son gratis. Lo especial le da más cariño.</p>`, { titulo: 'Tienda' });
+      $$('[data-comprar]').forEach((b) => b.addEventListener('click', async () => {
+        try { await Datos.mascota.comprar(b.dataset.comprar); tostada('¡Comprado!'); PANTALLAS.mascotaTienda(); } catch (x) { tostada(x.message); }
+      }));
+    },
+    async mascotaArmario() {
+      const C = Datos.mascotaCatalogo, m = await Datos.mascota.get(); if (!m) return PANTALLAS.mascotaAdoptar();
+      mascotaAlDia(m);
+      const e = m.estado, mias = (m.inventario.ropa || []).filter((id) => C.ropa[id]);
+      pintar(`<div class="pet__escena pet__escena--mini"><div class="pet__cuerpo"><span class="pet__emoji">${C.especies[m.especie].e}</span>${['cabeza', 'cara', 'cuello'].map((s) => e.ropa[s] && C.ropa[e.ropa[s]] ? `<span class="pet__ropa pet__ropa--${s}">${C.ropa[e.ropa[s]].e}</span>` : '').join('')}</div></div>
+        ${mias.length ? `<ul class="list">${mias.map((id) => { const it = C.ropa[id], puesto = e.ropa[it.sitio] === id; return `<li class="tienda__it"><span class="tienda__e">${it.e}</span><span class="row__main"><b>${esc(it.n)}</b></span><button class="mbtn mbtn--s ${puesto ? 'mbtn--ghost' : ''}" data-poner="${id}">${puesto ? 'Quitar' : 'Ponérselo'}</button></li>`; }).join('')}</ul>`
+          : '<p class="empty">Aún no tiene ropa. Cómprela en la tienda.</p>'}`, { titulo: 'Armario' });
+      $$('[data-poner]').forEach((b) => b.addEventListener('click', async () => {
+        const it = C.ropa[b.dataset.poner]; e.ropa[it.sitio] = e.ropa[it.sitio] === b.dataset.poner ? null : b.dataset.poner;
+        await Datos.mascota.guardar(e).catch(() => {}); PANTALLAS.mascotaArmario();
+      }));
+    },
+
+    /* ---------------- retratos (el «Instagram» del Espejo) ---------------- */
     async retratos() {
       const [lista, hist] = await Promise.all([Datos.retratos.listar(), Datos.historias.listar().catch(() => [])]);
       const porAutor = [];
       hist.forEach((h) => { const g = porAutor.find((x) => x.id === h.personaje_id); if (g) g.items.push(h); else porAutor.push({ id: h.personaje_id, autor: h.autor, mia: h.mia, items: [h] }); });
       porAutor.sort((a, b) => (b.mia - a.mia));
-      const mias = porAutor.find((g) => g.mia);
       pintar(`<div class="historias" aria-label="Historias">
           <button class="hist hist--nueva" id="nuevaHist">${avatar(yo, 56)}<i aria-hidden="true">＋</i><span>Su historia</span></button>
           ${porAutor.map((g, i) => `<button class="hist ${g.mia ? 'is-mia' : ''}" data-hist="${i}">${avatar(g.autor, 56)}<span>${esc(g.mia ? 'Usted' : ((g.autor && g.autor.nombre) || '').split(' ')[0])}</span></button>`).join('')}
         </div>
-        <button class="mbtn mbtn--wide" id="nuevo">＋ Nuevo retrato</button>
-        <div class="feed">${lista.map((r) => `<article class="post">
-            <header>${avatar(r.autor, 32)}<b>${esc(r.autor && r.autor.nombre)}</b><small>${hace(r.creado)}</small></header>
-            ${r.imagen ? `<img src="${esc(r.imagen)}" alt="" loading="lazy">` : ''}
-            <p>${esc(r.texto)}</p>
-            <button class="like ${r.meGusta ? 'is-on' : ''}" data-like="${esc(r.id)}" aria-pressed="${r.meGusta}">♥ ${r.total}</button>
-          </article>`).join('')}</div>`, { titulo: 'Retratos' });
+        <div class="rbarra"><button class="mbtn" id="nuevo">＋ Publicar</button><button class="mbtn mbtn--ghost" id="miPerfil">Mi perfil</button></div>
+        <div class="feed">${lista.map((r) => postHtml(r)).join('') || '<p class="empty">Todavía no hay retratos. ¡Sea el primero en publicar!</p>'}</div>`, { titulo: 'Retratos' });
       $('#nuevo').addEventListener('click', () => ir('publicar'));
-      $$('[data-like]').forEach((b) => b.addEventListener('click', async () => { await Datos.retratos.meGusta(b.dataset.like); PANTALLAS.retratos(); }));
+      $('#miPerfil').addEventListener('click', () => ir('perfilRetratos', yo));
       $('#nuevaHist').addEventListener('click', () => ir('nuevaHistoria'));
       $$('[data-hist]').forEach((b) => b.addEventListener('click', () => verHistorias(porAutor, +b.dataset.hist)));
+      enlazarPosts(lista, () => PANTALLAS.retratos());
+    },
+    /* un retrato con todos sus comentarios */
+    async retrato(id) {
+      const r = await Datos.retratos.ver(id);
+      pintar(`<div class="feed">${postHtml(r, true)}</div>
+        <ul class="coms">${r.comentarios.map((m) => `<li class="com">${avatar(m.autor, 30)}<div><p><button class="com__autor" data-perfil-com="${esc(m.personaje_id)}">${esc((m.autor && m.autor.nombre) || '')}</button> ${esc(m.texto)}</p>
+            <small>${hace(m.creado)}${m.mio || r.mio || esStaff() ? ` · <button class="com__borrar" data-borrar-com="${esc(m.id)}">Borrar</button>` : ''}</small></div></li>`).join('') || '<li class="empty">Nadie ha comentado todavía.</li>'}</ul>
+        <form class="composer composer--com" id="fc"><input name="t" placeholder="Añada un comentario…" autocomplete="off" maxlength="300" aria-label="Comentario"><button aria-label="Publicar comentario">➤</button></form>`, { titulo: 'Retrato' });
+      enlazarPosts([r], () => PANTALLAS.retrato(id), true);
+      $$('[data-perfil-com]').forEach((b) => b.addEventListener('click', () => { const m = r.comentarios.find((x) => x.personaje_id === b.dataset.perfilCom); if (m && m.autor) ir('perfilRetratos', m.autor); }));
+      $$('[data-borrar-com]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('¿Borrar este comentario?')) return;
+        try { await Datos.retratos.borrarComentario(b.dataset.borrarCom); PANTALLAS.retrato(id); } catch (x) { tostada('No se ha podido borrar: ' + x.message); }
+      }));
+      $('#fc').addEventListener('submit', async (ev) => {
+        ev.preventDefault(); const t = ev.target.t.value.trim(); if (!t) return;
+        ev.target.querySelector('button').disabled = true;
+        try { await Datos.retratos.comentar(id, t); PANTALLAS.retrato(id); } catch (x) { tostada('No se ha podido comentar: ' + x.message); ev.target.querySelector('button').disabled = false; }
+      });
+    },
+    /* el perfil de un personaje: su foto, su info y sus retratos en cuadrícula */
+    async perfilRetratos(autor) {
+      const mio = !!autor && !!yo && autor.id === yo.id;
+      const lista = await Datos.retratos.listar(autor.id);
+      const likes = lista.reduce((n, r) => n + r.total, 0);
+      pintar(`<div class="rperfil">${avatar(autor, 76)}<div><b>${esc(autor.nombre)}</b>${autor.casa ? `<small>${esc(autor.casa)}</small>` : ''}
+          <p class="rperfil__num"><span><b>${lista.length}</b> ${lista.length === 1 ? 'retrato' : 'retratos'}</span><span><b>${likes}</b> ♥</span></p></div></div>
+        ${autor.bio ? `<p class="rperfil__bio">${esc(autor.bio)}</p>` : ''}
+        ${mio ? '<button class="mbtn mbtn--wide" id="nuevo">＋ Publicar un retrato</button>' : ''}
+        <div class="rgrid">${lista.map((r) => `<button class="rgrid__it" data-ver="${esc(r.id)}" aria-label="Ver retrato">${r.imagen ? `<img src="${esc(r.imagen)}" alt="" loading="lazy">` : `<span>${esc(r.texto)}</span>`}</button>`).join('') || '<p class="empty">Aún no ha publicado nada.</p>'}</div>`, { titulo: mio ? 'Mi perfil' : autor.nombre });
+      const n = $('#nuevo'); if (n) n.addEventListener('click', () => ir('publicar'));
+      $$('[data-ver]').forEach((b) => b.addEventListener('click', () => ir('retrato', b.dataset.ver)));
     },
     nuevaHistoria() {
-      let foto = null;
-      pintar(`<form class="form" id="f">
-          <label class="pick pick--alta">Foto<input type="file" accept="image/*" id="file"><span id="prev" class="pick__box">Elegir una imagen</span></label>
-          <label>Texto (opcional)<input name="t" maxlength="120" autocomplete="off"></label>
+      const FONDOS = ['#3a1a2c', '#1f3a5f', '#1d4a2f', '#5a3a12', '#4a1520', '#2b2b2b'];
+      let foto = null, modo = 'foto', fondo = FONDOS[0];
+      pintar(`<div class="hmodo" role="tablist"><button type="button" class="is-on" data-modo="foto">Foto</button><button type="button" data-modo="texto">Solo texto</button></div>
+        <form class="form" id="f">
+          <label class="pick pick--alta" data-solo="foto">Foto<input type="file" accept="image/*" id="file"><span id="prev" class="pick__box">Elegir una imagen</span></label>
+          <div data-solo="texto" hidden><div class="hprev" id="hprev" style="--fondo:${fondo}"><p id="hprevTxt">Escriba algo…</p></div>
+            <div class="hfondos" role="radiogroup" aria-label="Color de fondo">${FONDOS.map((c, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-fondo="${c}" style="--fondo:${c}" aria-label="Fondo ${i + 1}"></button>`).join('')}</div></div>
+          <label><span id="tLabel">Texto (opcional)</span><textarea name="t" rows="2" maxlength="200"></textarea></label>
           <p class="hint">Desaparece a las 24 horas.</p>
-          <p class="hint hint--ic">Es IC: lo que publique es de su personaje. El contenido OOC se sanciona.</p>
           <button class="mbtn">Compartir historia</button>
         </form>`, { titulo: 'Nueva historia' });
-      $('#file').addEventListener('change', async (e) => {
-        const f = e.target.files[0]; if (!f) return;
+      const tx = $('#f').t;
+      $$('[data-modo]').forEach((b) => b.addEventListener('click', () => {
+        modo = b.dataset.modo;
+        $$('[data-modo]').forEach((x) => x.classList.toggle('is-on', x === b));
+        $$('[data-solo]').forEach((x) => { x.hidden = x.dataset.solo !== modo; });
+        $('#tLabel').textContent = modo === 'texto' ? 'Su estado' : 'Texto (opcional)';
+      }));
+      $$('[data-fondo]').forEach((b) => b.addEventListener('click', () => {
+        fondo = b.dataset.fondo; $('#hprev').style.setProperty('--fondo', fondo);
+        $$('[data-fondo]').forEach((x) => x.classList.toggle('is-on', x === b));
+      }));
+      tx.addEventListener('input', () => { $('#hprevTxt').textContent = tx.value.trim() || 'Escriba algo…'; });
+      $('#file').addEventListener('change', async (ev) => {
+        const f = ev.target.files[0]; if (!f) return;
         foto = await comprimir(f, 720, .75); $('#prev').innerHTML = `<img src="${foto}" alt="Vista previa">`;
       });
-      $('#f').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!foto) { tostada('Elija una foto para su historia.'); return; }
-        try { await Datos.historias.publicar({ imagen: foto, texto: e.target.t.value.trim() }); pila.pop(); PANTALLAS.retratos(); }
+      $('#f').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const texto = tx.value.trim();
+        if (modo === 'foto' && !foto) { tostada('Elija una foto para su historia.'); return; }
+        if (modo === 'texto' && !texto) { tostada('Escriba su estado.'); return; }
+        try { await Datos.historias.publicar(modo === 'foto' ? { imagen: foto, texto } : { texto, fondo }); pila.pop(); PANTALLAS.retratos(); }
         catch (x) { tostada('No se ha podido publicar: ' + x.message); }
       });
     },
     publicar() {
       let foto = null;
       pintar(`<form class="form" id="f">
-          <label class="pick">Foto<input type="file" accept="image/*" id="file"><span id="prev" class="pick__box">Elegir una imagen</span></label>
-          <label>Texto<textarea name="t" rows="3" maxlength="300" required></textarea></label>
-          <p class="hint hint--ic">Todo lo que publique es IC, de su personaje. El contenido OOC se sanciona.</p>
+          <label class="pick">Foto (opcional)<input type="file" accept="image/*" id="file"><span id="prev" class="pick__box">Elegir una imagen</span></label>
+          <label>Texto<textarea name="t" rows="3" maxlength="300"></textarea></label>
+          <p class="hint">Puede publicar una foto, un texto o las dos cosas.</p>
           <button class="mbtn">Publicar</button>
         </form>`, { titulo: 'Nuevo retrato' });
-      $('#file').addEventListener('change', async (e) => {
-        const f = e.target.files[0]; if (!f) return;
+      $('#file').addEventListener('change', async (ev) => {
+        const f = ev.target.files[0]; if (!f) return;
         foto = await comprimir(f); $('#prev').innerHTML = `<img src="${foto}" alt="Vista previa">`;
       });
-      $('#f').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try { await Datos.retratos.publicar({ texto: e.target.t.value.trim(), imagen: foto }); pila.pop(); PANTALLAS.retratos(); }
+      $('#f').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const texto = ev.target.t.value.trim();
+        if (!foto && !texto) { tostada('Ponga una foto o escriba algo.'); return; }
+        try { await Datos.retratos.publicar({ texto, imagen: foto }); pila.pop(); PANTALLAS.retratos(); }
         catch (x) { alert('No se pudo publicar. ' + (Datos.conectado ? x.message : 'En la demostración caben pocas fotos; borra datos en Ajustes.')); }
       });
     },
@@ -607,11 +902,12 @@
     }
   };
 
-  const TITULOS = { ficha: 'Ficha de personaje', negocio: 'Solicitud de negocio', whitelist: 'Whitelist', alpha: 'Alpha' };
+  const TITULOS = { ficha: 'Ficha de personaje', negocio: 'Solicitud de negocio', empleo: 'Solicitud de empleo', whitelist: 'Whitelist', alpha: 'Alpha' };
   /* CAMBIA: preguntas de cada solicitud: [nombre, etiqueta, tipo ('area' = texto largo), atributos] */
   const FORMULARIOS = {
     ficha: [['nombre', 'Nombre del personaje'], ['edad', 'Edad', 'number', 'min="11" max="200"'], ['origen', 'De dónde viene'], ['historia', 'Su historia', 'area', 'minlength="80"'], ['rasgos', 'Cómo es (carácter, manías, miedos)', 'area']],
     negocio: [['negocio', 'Nombre del negocio'], ['tipo', 'Qué vende o qué ofrece'], ['descripcion', 'Cómo lo llevarías', 'area'], ['horario', 'Cuándo podrías atenderlo']],
+    empleo: [['puesto', 'Dónde le gustaría trabajar'], ['motivo', 'Por qué encaja su personaje en ese puesto', 'area'], ['horario', 'Cuándo suele conectarse']],
     whitelist: [['discord', 'Usuario de Discord'], ['experiencia', 'Tu experiencia en rol', 'area'], ['motivo', 'Por qué quieres entrar', 'area']]
   };
 

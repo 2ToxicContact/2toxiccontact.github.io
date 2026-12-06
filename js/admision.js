@@ -35,12 +35,12 @@
     { n: 'despertar', l: 'Su Despertar', t: 'chips', op: DESPERTARES, ayuda: 'Si tiene más de 18 años, su Despertar es tardío. Lo explica «El Despertar tardío», en El mundo de la Gaceta.' },
     { n: 'nacionalidad', l: 'Nacionalidad (país)', t: 'pais', ayuda: 'Escribe y elige su país. Llegan alumnos de todo el mundo: muchas escuelas mágicas fueron destruidas en la guerra.' },
     { n: 'sangre', l: 'Linaje', t: 'chips', op: ['Sangre limpia', 'Mestiza', 'Nacida de muggles'], ayuda: 'Quien nace de muggles cruzó el Velo al despertar su magia y dejó a su familia al otro lado.' },
-    { n: 'velo', l: '¿Qué piensa del Velo?', t: 'chips', op: ['Veladora: el Velo debe ser eterno', 'Puente: hay que volver a convivir con los muggles', 'Neutral', 'Lo guarda en secreto'] },
+    { n: 'velo', l: '¿Qué piensa del Velo?', t: 'chips', op: ['Veladora: el Velo debe ser eterno', 'Puente: hay que volver a convivir con los muggles', 'Neutral', 'Otro'], otro: '¿Qué piensa?', otroMax: 160 },
     { n: 'familia', l: '¿Qué hizo su familia en la Gran Fractura?', t: 'area', filas: 3 },
     { n: 'fisica', l: 'Descripción física', t: 'area', filas: 3, ayuda: 'Lo básico: cómo es, cómo viste, algo que llame la atención.' },
     { n: 'psicologica', l: 'Descripción psicológica', t: 'area', filas: 3, ayuda: 'Cómo es por dentro: carácter, manías, cómo trata a los demás.' },
     { n: 'historia', l: 'Historia', t: 'historia', filas: 14, ayuda: 'Cuenta su vida hasta el día en que le llega la carta: a los 18 años o, si despertó tarde, cuando su magia por fin despertó.' },
-    { n: 'historia_enlace', l: 'Historia completa en Google Drive (si es larga)', t: 'url', ayuda: 'Pega el enlace a un documento de Google Docs o Drive con permiso de lectura («Cualquier persona con el enlace»). Solo enlaces, nunca archivos.' },
+    { n: 'historia_enlace', l: 'Enlace a su historia en Google Drive', t: 'drive', ayuda: 'Un documento de Google Docs o Drive. Solo enlaces, nunca archivos.' },
     { n: 'objetivos', l: '¿Qué quiere conseguir?', t: 'area', filas: 3 },
     { n: 'debilidades', l: 'Miedos, defectos y debilidades', t: 'area', filas: 3, ayuda: 'Puedes ponerlos por puntos. Un personaje sin defectos no es creíble.' },
     { n: 'imagen', l: 'Imagen de referencia (opcional)', t: 'url', ayuda: 'Enlace de Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation). Solo enlaces, nunca archivos.' }
@@ -193,7 +193,7 @@
 
     // la casa: si tiene plaza se le reserva mientras escribe; si está llena, hay que escoger otra
     const caja = form.querySelector('#casaLlena');
-    const hastaTxt = (iso) => new Date(iso).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const hastaTxt = (iso) => { const f = new Date(iso), h = f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); return f.toDateString() === new Date().toDateString() ? `las ${h}` : `mañana a las ${h}`; };
     function pintarEstados() {
       form.querySelectorAll('.casa-op').forEach((l) => {
         const n = l.querySelector('input').value, e = estadoCasa(n), s = l.querySelector('.casa-op__est');
@@ -212,7 +212,10 @@
       if (!elegida) { caja.innerHTML = ''; return; }
       if (!llena(elegida)) {
         if (!mia(elegida)) { caja.innerHTML = '<p class="adm-help">Reservando tu plaza…</p>'; reservar(elegida); return; }
-        caja.innerHTML = `<p class="adm-note adm-reserva">✓ <b>Plaza reservada en ${esc(elegida)}</b> hasta el ${esc(hastaTxt(reserva.hasta))}, para que nadie te la quite mientras escribes. Si no envías la ficha antes, la plaza se libera.</p>`;
+        caja.innerHTML = `<div class="adm-note adm-reserva"><p>✓ <b>Plaza reservada en ${esc(elegida)} durante 2 horas</b>, hasta ${esc(hastaTxt(reserva.hasta))}, para que nadie te la quite mientras escribes.</p>
+          <p>Si no envías la ficha antes, la plaza se libera y, si la casa se llena, tendrás que elegir otra. Consejo: escribe la historia antes en un documento y pégala aquí.</p>
+          <button type="button" class="btn-ink btn-ink--line" data-renovar>Necesito más tiempo: renovar 2 horas</button></div>`;
+        caja.querySelector('[data-renovar]').addEventListener('click', () => { caja.innerHTML = '<p class="adm-help">Renovando tu plaza…</p>'; reservar(elegida); });
         return;
       }
       const libres = casas.filter((c) => !llena(c.nombre)).map((c) => c.nombre);
@@ -232,29 +235,44 @@
     }));
     pintarCasa();
 
+    // historia larga: solo el enlace de Drive, sin mínimo de palabras
+    const drive = form.elements.historia_drive;
+    const ponDrive = () => {
+      form.querySelector('[data-campo="historia"]').hidden = drive.checked;
+      form.querySelector('[data-campo="historia_enlace"]').hidden = !drive.checked;
+    };
+    drive.checked = !!previos.historia_drive || (!!previos.historia_enlace && !previos.historia);
+    drive.addEventListener('change', ponDrive); ponDrive();
+
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const err = document.getElementById('err'); err.textContent = '';
       const fallo = (msg, el) => { err.textContent = msg; if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) el.focus({ preventScroll: true }); } };
       if (!form.elements.c1.checked) return fallo('Lee el aviso del principio y marca que tu personaje lo cumple.', form.querySelector('.adm-aviso'));
-      const d = Object.fromEntries(new FormData(form)); ['c1', 'c2', 'c3'].forEach((k) => delete d[k]);
+      const d = Object.fromEntries(new FormData(form)); ['c1', 'c2', 'c3', 'historia_drive'].forEach((k) => delete d[k]);
+      const enDrive = drive.checked;
       if (!d.casa) return fallo('Elige la casa de tu personaje.', form.querySelector('.adm-casa'));
       if (vetada(d.casa)) return fallo(`El staff te ha pedido otra casa que no sea ${d.casa}: elige otra.`, form.querySelector('.adm-casa'));
       if (llena(d.casa)) return fallo(`${d.casa} está llena: elige otra casa con plaza.`, form.querySelector('.adm-casa'));
       for (const c of CAMPOS) {
         const v = String(d[c.n] || '').trim(); d[c.n] = v;
         const el = form.elements[c.n] && (form.elements[c.n].length ? form.elements[c.n][0] : form.elements[c.n]);
-        if (!/^(imagen|historia_enlace)$/.test(c.n) && !v) return fallo(`Falta: ${c.l}.`, el);
+        if (c.n === 'historia' && enDrive) { d.historia = ''; continue; }
+        if (c.n === 'historia_enlace' && !enDrive) { d.historia_enlace = ''; continue; }
+        if (c.n === 'historia_enlace' && !v) return fallo('Has marcado que tu historia está en Google Drive: pega el enlace.', el);
+        if (c.n !== 'imagen' && !v) return fallo(`Falta: ${c.l}.`, el);
         if (MIN[c.n] && v.length < MIN[c.n]) return fallo(`«${c.l}» necesita al menos ${MIN[c.n]} caracteres.`, el);
       }
-      if (d.genero === 'Otro') {
-        const cual = String(d.genero_otro || '').trim();
-        if (!cual) return fallo('Has elegido «Otro» en género: escribe cuál.', form.elements.genero_otro);
-        d.genero = 'Otro: ' + cual;
+      for (const c of CAMPOS.filter((x) => x.otro)) {
+        if (d[c.n] === 'Otro') {
+          const cual = String(d[c.n + '_otro'] || '').trim();
+          if (!cual) return fallo(`Has elegido «Otro» en «${c.l}»: escribe ${c.n === 'genero' ? 'cuál' : 'qué piensa'}.`, form.elements[c.n + '_otro']);
+          d[c.n] = 'Otro: ' + cual;
+        }
+        delete d[c.n + '_otro'];
       }
-      delete d.genero_otro;
-      if (palabras(d.historia) < MIN_PALABRAS) return fallo(`La historia necesita al menos ${MIN_PALABRAS} palabras (lleva ${palabras(d.historia)}).`, form.elements.historia);
-      if (d.historia_enlace && !DRIVE_OK.test(d.historia_enlace)) return fallo('El enlace de la historia tiene que ser de Google Drive o Google Docs (empieza por https://drive.google.com o https://docs.google.com).', form.elements.historia_enlace);
+      if (!enDrive && palabras(d.historia) < MIN_PALABRAS) return fallo(`La historia necesita al menos ${MIN_PALABRAS} palabras (lleva ${palabras(d.historia)}). Si es muy larga, marca «La tengo en Google Drive».`, form.elements.historia);
+      if (enDrive && !DRIVE_OK.test(d.historia_enlace)) return fallo('El enlace de la historia tiene que ser de Google Drive o Google Docs (empieza por https://drive.google.com o https://docs.google.com).', form.elements.historia_enlace);
       if (d.imagen && !IMAGEN_OK.test(d.imagen)) return fallo('La imagen tiene que ser un enlace de Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation).', form.elements.imagen);
       if (!PAISES.includes(d.nacionalidad)) return fallo('Elige su país de la lista (empieza a escribir y selecciónalo).', form.elements.nacionalidad);
       const palabrasNombre = d.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[\s-]+/);
@@ -266,7 +284,7 @@
       if (anos > 18 && !/^Tardío/.test(d.despertar)) return fallo('Con más de 18 años, su Despertar tiene que ser tardío: elige uno de los dos tipos.', form.querySelector('[data-grupo="despertar"]'));
       if (anos === 18 && /^Tardío/.test(d.despertar)) return fallo('Con 18 años despierta como la mayoría: elige «A los 18 años» o pon su edad real.', form.querySelector('[data-grupo="despertar"]'));
       if (!['c2', 'c3'].every((k) => form.elements[k].checked)) return fallo('Faltan las casillas del final.', form.querySelector('.adm-checks'));
-      d.edad = anos;
+      d.edad = anos; d.historia_drive = enDrive;
       try {
         await Datos.admision.enviarFicha(d);
         est = await Datos.admision.estado(); pintarPasos(); abrir('ficha');
@@ -278,7 +296,7 @@
   function campoCasa(valor, estadoCasa) {
     const LEMA = { Gryffindor: 'el Deber', Slytherin: 'los Puentes', Ravenclaw: 'el Silencio', Hufflepuff: 'la Cosecha' };
     return `<fieldset class="adm-casa"><legend>Su casa</legend>
-      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>. Solo se pueden elegir casas con plaza: al elegir una, te la guardamos 48 horas mientras escribes. Las plazas van por orden de llegada.</p>
+      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>. Solo se pueden elegir casas con plaza. Al elegir una, <b>te la guardamos 2 horas</b> mientras escribes la ficha; si necesitas más, la puedes renovar. Las plazas van por orden de llegada.</p>
       <div class="adm-casa__ops">${['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].map((n) => `<label class="casa-op casa-op--${n.toLowerCase()} ${valor === n ? 'is-on' : ''}">
         <input type="radio" name="casa" value="${n}" ${valor === n ? 'checked' : ''}><b>${n}</b><i>${LEMA[n]}</i><span class="casa-op__est ${estadoCasa(n).k}">${estadoCasa(n).t}</span></label>`).join('')}</div>
       <div id="casaLlena"></div></fieldset>`;
@@ -290,15 +308,18 @@
       // «Otro: …» guardado → marca «Otro» y rellena el texto
       const otroTxt = c.otro && /^Otro: /.test(String(valor || '')) ? String(valor).slice(6) : '';
       const sel = otroTxt ? 'Otro' : valor;
-      const otro = c.otro ? `<label class="adm-chips__otro" ${sel === 'Otro' ? '' : 'hidden'}>${esc(c.otro)}<input name="${c.n}_otro" maxlength="40" value="${esc(otroTxt)}" autocomplete="off"></label>` : '';
+      const otro = c.otro ? `<label class="adm-chips__otro" ${sel === 'Otro' ? '' : 'hidden'}>${esc(c.otro)}<input name="${c.n}_otro" maxlength="${c.otroMax || 40}" value="${esc(otroTxt)}" autocomplete="off"></label>` : '';
       return `<fieldset class="adm-chips" data-grupo="${c.n}"><legend>${esc(c.l)}</legend><div class="adm-chips__ops">${c.op.map((o) => `<label class="${o === sel ? 'is-on' : ''}"><input type="radio" name="${c.n}" value="${esc(o)}" ${o === sel ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>${otro}${ayuda}</fieldset>`;
     }
     if (c.t === 'numero') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="number" inputmode="numeric" min="${c.min}" max="${c.max}" step="1" value="${v}" required>${ayuda}</label>`;
     if (c.t === 'pais') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="text" list="paises" value="${v}" autocomplete="off" placeholder="Empieza a escribir: España, Reino Unido, México…">${ayuda}</label>`;
     if (c.t === 'historia') return `<div class="adm-hist" role="note"><p class="adm-hist__t">Antes de escribir la historia</p><ul>
         <li><b>Termina cuando recibe la carta de invitación a la Ceremonia del Sello en Hogwarts.</b> Ni un día más: lo que pase después se vive rolando en el servidor.</li>
-        <li><b>¿Es larga?</b> Pon aquí un resumen de al menos ${MIN_PALABRAS} palabras y la historia completa en un enlace de Google Drive o Docs, en el campo de debajo.</li></ul></div>
-      <label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="20000">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
+        <li><b>¿Es muy larga?</b> No la resumas: marca «La tengo en Google Drive» y pega solo el enlace. Así no hace falta el mínimo de ${MIN_PALABRAS} palabras.</li></ul></div>
+      <label class="adm-drive"><input type="checkbox" name="historia_drive"> Mi historia es larga: la tengo en Google Drive</label>
+      <div data-campo="${c.n}"><label for="${id}">${esc(c.l)} <small>(mínimo ${MIN_PALABRAS} palabras)</small><textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="20000">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label></div>`;
+    if (c.t === 'drive') return `<div data-campo="${c.n}" hidden><label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="url" maxlength="300" value="${v}" autocomplete="off" placeholder="https://docs.google.com/document/d/…">${ayuda}</label>
+      <p class="adm-note adm-drive__aviso"><b>Comprueba que el staff puede abrirlo.</b> En Google Drive: <i>Compartir → Acceso general → «Cualquier persona con el enlace»</i>, como Lector. Después ábrelo en una ventana de incógnito: si te pide «Solicitar acceso», nadie más puede verlo y la ficha se rechazará.</p></div>`;
     if (c.t === 'area') return `<label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="1500">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
     return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="${c.t === 'url' ? 'url' : 'text'}" maxlength="${c.max || 300}" value="${v}" autocomplete="off" ${c.t === 'url' ? 'placeholder="https://…"' : ''}>${ayuda}</label>`;
   }

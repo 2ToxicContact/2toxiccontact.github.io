@@ -20,6 +20,32 @@ const ESPEJO_CONFIG = {
 /* CAMBIA: fase del servidor. 'antes' = antes de la Alpha · 'alpha' · 'abierto'.
    Antes de la Alpha, las apps sociales del Espejo están cerradas (el staff puede verlas). */
 const ESPEJO_FASE = 'antes';
+/* Mascota del Espejo: lo que hay en la tienda. Los precios mandan en Supabase
+   (función mascota_comprar): si cambias uno aquí, cámbialo también allí. */
+const MASCOTA_CATALOGO = {
+  especies: { gato: { n: 'Gato', e: '🐈' }, lechuza: { n: 'Lechuza', e: '🦉' }, sapo: { n: 'Sapo', e: '🐸' } },
+  comida: {
+    pienso: { n: 'Pienso del castillo', e: '🥣', gratis: true, comida: 15 },
+    golosinas: { n: 'Golosinas', e: '🍬', precio: 1, pack: 3, comida: 25, carino: 10 },
+    pescado: { n: 'Pescado fresco', e: '🐟', precio: 2, pack: 3, comida: 40, carino: 5 },
+    pastel: { n: 'Pastelito de calabaza', e: '🥧', precio: 2, pack: 2, comida: 30, carino: 20 }
+  },
+  bebida: {
+    agua: { n: 'Agua fresca', e: '💧', gratis: true, bebida: 30 },
+    leche: { n: 'Leche templada', e: '🥛', precio: 1, pack: 3, bebida: 45, carino: 5 }
+  },
+  ropa: {
+    bufanda: { n: 'Bufanda', e: '🧣', precio: 4, sitio: 'cuello' },
+    lazo: { n: 'Lazo de gala', e: '🎀', precio: 3, sitio: 'cuello' },
+    copa: { n: 'Sombrero de copa', e: '🎩', precio: 6, sitio: 'cabeza' },
+    corona: { n: 'Corona de papel', e: '👑', precio: 5, sitio: 'cabeza' },
+    birrete: { n: 'Birrete', e: '🎓', precio: 5, sitio: 'cabeza' },
+    gafas: { n: 'Gafas redondas', e: '👓', precio: 4, sitio: 'cara' }
+  },
+  baja: { comida: 4, bebida: 6, limpieza: 3, carino: 5 }     // puntos que pierde cada hora
+};
+const hoyMadrid = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+
 
 /* Personalización del perfil. origen: gratis · apoyo (donaciones) · juego (se consigue jugando) · evento */
 const COSMETICOS = [
@@ -70,7 +96,7 @@ const CASAS = ['Gryffindor', 'Hufflepuff', 'Ravenclaw', 'Slytherin'];
 
 /* Casas equilibradas: una casa está «llena» cuando tiene «margen» alumnos más que la más vacía
    (alumnos = fichas aprobadas + fichas en revisión que ya tienen esa casa prevista).
-   El margen es el mayor entre el ajuste del staff (3 por defecto) y el 10 % de la media. */
+   El margen es el mayor entre el ajuste del staff (10 por defecto) y el 10 % de la media. */
 function equilibrar(base, margenAjuste) {
   const totales = base.map((c) => c.aprobadas + c.en_revision);
   const minimo = Math.min(...totales), media = totales.reduce((s, x) => s + x, 0) / (totales.length || 1);
@@ -114,7 +140,7 @@ const Datos = (() => {
         p('c5', 'Nora Vale', 19, 'Herbología, música y cero paciencia para los duelos.', '#5a2b6b')
       ],
       retratos: [
-        { id: 'r1', personaje_id: 'c2', texto: 'Primer entrenamiento de la temporada. Nadie se ha caído (casi).', imagen: 'assets/img/quidditch.webp', creado: hace(40), likes: ['c1', 'c3'] },
+        { id: 'r1', personaje_id: 'c2', texto: 'Primer entrenamiento de la temporada. Nadie se ha caído (casi).', imagen: 'assets/img/quidditch.webp', creado: hace(40), likes: ['c1', 'c3'], comentarios: [{ id: 'm1', personaje_id: 'c1', texto: '¿Casi? Yo vi a alguien abrazado a la escoba boca abajo.', creado: hace(30) }, { id: 'm2', personaje_id: 'c2', texto: 'Eso era una maniobra avanzada.', creado: hace(25) }] },
         { id: 'r2', personaje_id: 'c1', texto: 'El callejón de noche tiene otro encanto.', imagen: 'assets/img/zonas.webp', creado: hace(180), likes: ['c5'] },
         { id: 'r3', personaje_id: 'c4', texto: 'Recién llegado. ¿Alguien sabe dónde se compran túnicas decentes?', imagen: 'assets/img/personaje.webp', creado: hace(600), likes: [] }
       ],
@@ -126,7 +152,8 @@ const Datos = (() => {
         { id: 'k1', tipo: 'alpha', titulo: 'Alpha · primera tanda', texto: 'Solicitudes abiertas. Entran por tandas.', abierta: true, cupo: null },
         { id: 'k2', tipo: 'ficha', titulo: 'Fichas de personaje', texto: 'Se abrirá después del examen de whitelist.', abierta: false, cupo: null },
         { id: 'k3', tipo: 'whitelist', titulo: 'Examen de whitelist', texto: 'Preguntas sobre la normativa. Se abrirá más adelante.', abierta: false, cupo: null },
-        { id: 'k4', tipo: 'negocio', titulo: 'Negocios', texto: 'Locales disponibles en el pueblo.', abierta: false, cupo: 3 }
+        { id: 'k4', tipo: 'negocio', titulo: 'Negocios', texto: 'Locales disponibles en el pueblo.', abierta: false, cupo: 3 },
+        { id: 'k5', tipo: 'empleo', titulo: 'Empleos', texto: 'Trabajos en tiendas, el castillo y el ministerio.', abierta: false, cupo: null }
       ],
       solicitudes: [
         { id: 's1', tipo: 'ficha', perfil: 'owen_pryce', personaje: 'Owen Pryce', datos: { nombre: 'Owen Pryce', edad: 22, origen: 'Gales', historia: 'Hijo de un fabricante de escobas que quiere abrir su propia tienda.' }, estado: 'pendiente', nota: '', creado: hace(300) },
@@ -167,7 +194,7 @@ const Datos = (() => {
       en_espera: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && s.datos.en_espera).length,
       reservadas: reservaDemo() && reservaDemo().casa === nombre ? 1 : 0
     }));
-    return equilibrar(base, d.margenCasas || 3);
+    return equilibrar(base, d.margenCasas || 10);
   }
   function cargar() {
     if (db) return db;
@@ -205,26 +232,83 @@ const Datos = (() => {
         return (cargar().historias || []).filter((h) => new Date(h.creado).getTime() > dia)
           .sort((a, b) => a.creado.localeCompare(b.creado)).map((h) => ({ ...h, autor: pj(h.personaje_id), mia: h.personaje_id === yoId() }));
       },
-      async publicar({ imagen, texto }) {
+      async publicar({ imagen, texto, fondo }) {
         if (!miPj()) throw new Error('Primero necesita un personaje');
-        (cargar().historias = cargar().historias || []).push({ id: uid(), personaje_id: yoId(), imagen, texto, creado: ahora() }); guardar();
+        (cargar().historias = cargar().historias || []).push({ id: uid(), personaje_id: yoId(), imagen: imagen || null, texto, fondo: fondo || null, creado: ahora() }); guardar();
       },
       async borrar(id) { cargar().historias = (cargar().historias || []).filter((h) => h.id !== id); guardar(); }
     },
     async personajes() { return cargar().personajes.filter((c) => c.id !== yoId()); },
 
     retratos: {
-      async listar() {
-        return cargar().retratos.slice().sort((a, b) => b.creado.localeCompare(a.creado))
-          .map((r) => ({ ...r, autor: pj(r.personaje_id), meGusta: r.likes.includes(yoId()), total: r.likes.length }));
+      async listar(de) {
+        return cargar().retratos.filter((r) => !de || r.personaje_id === de).sort((a, b) => b.creado.localeCompare(a.creado))
+          .map((r) => ({ ...r, autor: pj(r.personaje_id), mio: r.personaje_id === yoId(), meGusta: r.likes.includes(yoId()), total: r.likes.length, nComentarios: (r.comentarios || []).length }));
+      },
+      async ver(id) {
+        const r = (await demo.retratos.listar()).find((x) => x.id === id); if (!r) throw new Error('Este retrato ya no existe');
+        return { ...r, comentarios: (r.comentarios || []).map((m) => ({ ...m, autor: pj(m.personaje_id), mio: m.personaje_id === yoId() })) };
       },
       async publicar({ texto, imagen }) {
-        cargar().retratos.push({ id: uid(), personaje_id: yoId(), texto, imagen, creado: ahora(), likes: [] }); guardar();
+        cargar().retratos.push({ id: uid(), personaje_id: yoId(), texto: texto || '', imagen, creado: ahora(), likes: [], comentarios: [] }); guardar();
       },
+      async borrar(id) { cargar().retratos = cargar().retratos.filter((r) => r.id !== id); guardar(); },
+      async comentar(id, texto) {
+        const r = cargar().retratos.find((x) => x.id === id); if (!r) throw new Error('Este retrato ya no existe');
+        (r.comentarios = r.comentarios || []).push({ id: uid(), personaje_id: yoId(), texto, creado: ahora() }); guardar();
+      },
+      async borrarComentario(id) { cargar().retratos.forEach((r) => { r.comentarios = (r.comentarios || []).filter((m) => m.id !== id); }); guardar(); },
       async meGusta(id) {
         const r = cargar().retratos.find((x) => x.id === id); if (!r) return;
         const i = r.likes.indexOf(yoId()); if (i >= 0) r.likes.splice(i, 1); else r.likes.push(yoId()); guardar();
       }
+    },
+
+    /* mascota (en la demo, en este navegador) */
+    mascota: {
+      async abierta() { return !!cargar().mascotaAbierta; },
+      async get() { return cargar().mascota ? JSON.parse(JSON.stringify(cargar().mascota)) : null; },
+      async adoptar(especie, nombre) {
+        if (!MASCOTA_CATALOGO.especies[especie]) throw new Error('Esa mascota no existe');
+        cargar().mascota = { especie, nombre, estado: {}, inventario: { ropa: [] }, galeones: 3, premio: null }; guardar();
+        return demo.mascota.get();
+      },
+      async guardar(estado) { const m = cargar().mascota; if (m) { m.estado = estado; guardar(); } },
+      async comprar(item) {
+        const m = cargar().mascota, c = MASCOTA_CATALOGO, it = c.comida[item] || c.bebida[item] || c.ropa[item];
+        if (!m || !it || it.gratis) throw new Error('Eso no se vende');
+        if (m.galeones < it.precio) throw new Error('No tiene galeones suficientes');
+        m.inventario.ropa = m.inventario.ropa || [];
+        if (c.ropa[item]) { if (m.inventario.ropa.includes(item)) throw new Error('Ya lo tiene'); m.inventario.ropa.push(item); }
+        else m.inventario[item] = (m.inventario[item] || 0) + it.pack;
+        m.galeones -= it.precio; guardar(); return demo.mascota.get();
+      },
+      async usar(item) {
+        const m = cargar().mascota; if (!m || !(m.inventario[item] > 0)) throw new Error('No le queda');
+        m.inventario[item]--; guardar(); return demo.mascota.get();
+      },
+      async premio() {
+        const m = cargar().mascota, t = (m.estado || {}).tareas || {}, hoy = hoyMadrid();
+        if (m.premio === hoy) throw new Error('Ya ha cobrado el galeón de hoy');
+        if (!(t.fecha === hoy && t.comer >= 2 && t.beber >= 1 && t.limpiar && t.acariciar && t.jugar >= 1)) throw new Error('Aún faltan tareas de hoy');
+        m.galeones++; m.premio = hoy; guardar(); return demo.mascota.get();
+      }
+    },
+    /* chat global de futuros alumnos */
+    charla: {
+      async listar() {
+        const l = cargar().charla = cargar().charla || [
+          { id: 'q1', personaje_id: 'c3', texto: '¿Alguien más ha recibido una carta muy rara esta mañana? Una lechuza casi me rompe la ventana.', creado: new Date(Date.now() - 50 * 60000).toISOString() },
+          { id: 'q2', personaje_id: 'c1', texto: 'Yo también. Pone que me esperan en una ceremonia… No sé ni dónde está ese sitio.', creado: new Date(Date.now() - 42 * 60000).toISOString() },
+          { id: 'q3', personaje_id: 'c4', texto: 'Mi madre dice que es una broma. Yo voy a ir igualmente.', creado: new Date(Date.now() - 30 * 60000).toISOString() }
+        ];
+        return l.slice(-80).map((m) => ({ ...m, autor: pj(m.personaje_id), mio: m.personaje_id === yoId() }));
+      },
+      async enviar(texto) {
+        if (!miPj()) throw new Error('Primero necesita un personaje');
+        (cargar().charla = cargar().charla || []).push({ id: uid(), personaje_id: yoId(), texto, creado: ahora() }); guardar();
+      },
+      async borrar(id) { cargar().charla = (cargar().charla || []).filter((m) => m.id !== id); guardar(); }
     },
 
     amortentia: {
@@ -277,7 +361,9 @@ const Datos = (() => {
       async guardarConvocatoria(id, cambios) { Object.assign(cargar().convocatorias.find((k) => k.id === id), cambios); guardar(); },
       async solicitudes() { return cargar().solicitudes.slice().sort((a, b) => b.creado.localeCompare(a.creado)); },
       async casas() { return casasDemo(); },
-      async guardarMargen(n) { cargar().margenCasas = Math.max(1, Number(n) || 3); guardar(); },
+      async guardarMargen(n) { cargar().margenCasas = Math.max(1, Number(n) || 10); guardar(); },
+      async guardarFase(f) { cargar().fase = f; demo.fase = f; guardar(); },
+      async guardarMascota(si) { cargar().mascotaAbierta = !!si; guardar(); },
       async resolver(id, estado, nota, extra) {
         const s = cargar().solicitudes.find((x) => x.id === id); s.estado = estado; s.nota = nota || '';
         if (extra && extra.casa) s.datos = { ...s.datos, casa_asignada: extra.casa };
@@ -330,7 +416,7 @@ const Datos = (() => {
           delete d.reservaCasa;
           if ((casasDemo().find((x) => x.nombre === c) || {}).llena) throw new Error(`${c} acaba de llenarse: espera plaza en ella o elige otra casa`);
         }
-        d.reservaCasa = { casa: c, hasta: new Date(Date.now() + 48 * 3600000).toISOString() }; guardar();
+        d.reservaCasa = { casa: c, hasta: new Date(Date.now() + 2 * 3600000).toISOString() }; guardar();
         return d.reservaCasa;
       },
       async enviarFicha(datos) {
@@ -341,7 +427,7 @@ const Datos = (() => {
         const anos = Number(datos.edad);
         if (!Number.isInteger(anos) || anos < 18 || anos > 120) throw new Error('El personaje tiene que tener 18 años o más');
         if (anos > 18 && !/^Tardío/.test(datos.despertar || '')) throw new Error('Con más de 18 años, su Despertar tiene que ser tardío');
-        if (String(datos.historia || '').trim().split(/\s+/).filter(Boolean).length < 350) throw new Error('La historia necesita al menos 350 palabras');
+        if (datos.historia_drive ? !/^https:\/\/(drive|docs)\.google\.com\//i.test(datos.historia_enlace || '') : String(datos.historia || '').trim().split(/\s+/).filter(Boolean).length < 350) throw new Error(datos.historia_drive ? 'Pega el enlace de Google Drive o Google Docs de la historia' : 'La historia necesita al menos 350 palabras');
         if (!CASAS.includes(datos.casa)) throw new Error('Elige la casa de tu personaje');
         const casas = casasDemo();
         const llena = !!(casas.find((c) => c.nombre === datos.casa) || {}).llena;
@@ -520,20 +606,38 @@ const Datos = (() => {
         const rows = ok(await c.from('historias').select('*, autor:personajes(*)').gt('creado', desde).order('creado', { ascending: true }).limit(200));
         return rows.map((h) => ({ ...h, mia: !!yo && h.personaje_id === yo.id }));
       },
-      async publicar({ imagen, texto }) {
+      async publicar({ imagen, texto, fondo }) {
         const yo = await miPersonajeSb(); if (!yo) throw new Error('Primero necesita un personaje');
-        ok(await (await cliente()).from('historias').insert({ personaje_id: yo.id, imagen, texto }));
+        ok(await (await cliente()).from('historias').insert({ personaje_id: yo.id, imagen: imagen || null, texto: texto || null, fondo: fondo || null }));
       },
       async borrar(id) { ok(await (await cliente()).from('historias').delete().eq('id', id)); }
     },
     async personajes() { const c = await miPersonajeSb(); return ok(await (await cliente()).from('personajes').select('*').neq('id', c ? c.id : '00000000-0000-0000-0000-000000000000')); },
 
     retratos: {
-      async listar() {
+      // retratos y personajes tienen varias relaciones (autor, me gusta, comentarios): se dice cuál usar
+      async listar(de) {
         const c = await cliente(), yo = await miPersonajeSb();
-        const rows = ok(await c.from('retratos').select('*, autor:personajes(*), likes:retrato_likes(personaje_id)').order('creado', { ascending: false }).limit(50));
-        return rows.map((r) => ({ ...r, imagen: r.imagen_url, total: r.likes.length, meGusta: !!yo && r.likes.some((l) => l.personaje_id === yo.id) }));
+        let q = c.from('retratos').select('*, autor:personajes!retratos_personaje_id_fkey(*), likes:retrato_likes(personaje_id), comentarios:retrato_comentarios(count)');
+        if (de) q = q.eq('personaje_id', de);
+        const rows = ok(await q.order('creado', { ascending: false }).limit(de ? 60 : 50));
+        return rows.map((r) => ({ ...r, imagen: r.imagen_url, mio: !!yo && r.personaje_id === yo.id, total: r.likes.length, meGusta: !!yo && r.likes.some((l) => l.personaje_id === yo.id),
+          nComentarios: (r.comentarios && r.comentarios[0] && r.comentarios[0].count) || 0 }));
       },
+      async ver(id) {
+        const c = await cliente(), yo = await miPersonajeSb();
+        const r = ok(await c.from('retratos').select('*, autor:personajes!retratos_personaje_id_fkey(*), likes:retrato_likes(personaje_id)').eq('id', id).maybeSingle());
+        if (!r) throw new Error('Este retrato ya no existe');
+        const com = ok(await c.from('retrato_comentarios').select('*, autor:personajes!retrato_comentarios_personaje_id_fkey(id, nombre, color, foto)').eq('retrato_id', id).order('creado').limit(200));
+        return { ...r, imagen: r.imagen_url, mio: !!yo && r.personaje_id === yo.id, total: r.likes.length, meGusta: !!yo && r.likes.some((l) => l.personaje_id === yo.id),
+          nComentarios: com.length, comentarios: com.map((m) => ({ ...m, mio: !!yo && m.personaje_id === yo.id })) };
+      },
+      async borrar(id) { ok(await (await cliente()).from('retratos').delete().eq('id', id)); },
+      async comentar(id, texto) {
+        const yo = await miPersonajeSb(); if (!yo) throw new Error('Primero necesita un personaje');
+        ok(await (await cliente()).from('retrato_comentarios').insert({ retrato_id: id, personaje_id: yo.id, texto }));
+      },
+      async borrarComentario(id) { ok(await (await cliente()).from('retrato_comentarios').delete().eq('id', id)); },
       async publicar({ texto, imagen }) {
         const c = await cliente(), yo = await miPersonajeSb();
         let url = null;
@@ -543,7 +647,7 @@ const Datos = (() => {
           ok(await c.storage.from('retratos').upload(ruta, blob, { contentType: 'image/jpeg' }));
           url = c.storage.from('retratos').getPublicUrl(ruta).data.publicUrl;
         }
-        ok(await c.from('retratos').insert({ personaje_id: yo.id, texto, imagen_url: url }));
+        ok(await c.from('retratos').insert({ personaje_id: yo.id, texto: texto || '', imagen_url: url }));
       },
       async meGusta(id) {
         const c = await cliente(), yo = await miPersonajeSb();
@@ -551,6 +655,33 @@ const Datos = (() => {
         if (ya.length) ok(await c.from('retrato_likes').delete().eq('retrato_id', id).eq('personaje_id', yo.id));
         else ok(await c.from('retrato_likes').insert({ retrato_id: id, personaje_id: yo.id }));
       }
+    },
+
+    /* mascota: los galeones y lo comprado solo cambian con las funciones de Supabase */
+    mascota: {
+      async abierta() { try { const f = ok(await (await cliente()).from('ajustes_web').select('valor').eq('clave', 'mascota_abierta').maybeSingle()); return !!f && f.valor === 'true'; } catch (e) { return false; } },
+      async get() {
+        const yo = await miPersonajeSb(); if (!yo) return null;
+        const r = ok(await (await cliente()).from('mascotas').select('*').eq('personaje_id', yo.id).maybeSingle());
+        return r ? { ...r, premio: r.ultimo_premio } : null;
+      },
+      async adoptar(especie, nombre) { const r = ok(await (await cliente()).rpc('mascota_adoptar', { especie, nombre })); return { ...r, premio: r.ultimo_premio }; },
+      async guardar(estado) { ok(await (await cliente()).rpc('mascota_guardar', { e: estado })); },
+      async comprar(item) { const r = ok(await (await cliente()).rpc('mascota_comprar', { item })); return { ...r, premio: r.ultimo_premio }; },
+      async usar(item) { const r = ok(await (await cliente()).rpc('mascota_usar', { item })); return { ...r, premio: r.ultimo_premio }; },
+      async premio() { const r = ok(await (await cliente()).rpc('mascota_premio')); return { ...r, premio: r.ultimo_premio }; }
+    },
+    charla: {
+      async listar() {
+        const c = await cliente(), yo = await miPersonajeSb();
+        const rows = ok(await c.from('charla').select('*, autor:personajes!charla_personaje_id_fkey(id, nombre, color, foto, bio)').order('creado', { ascending: false }).limit(80));
+        return rows.reverse().map((m) => ({ ...m, mio: !!yo && m.personaje_id === yo.id }));
+      },
+      async enviar(texto) {
+        const yo = await miPersonajeSb(); if (!yo) throw new Error('Primero necesita un personaje');
+        ok(await (await cliente()).from('charla').insert({ personaje_id: yo.id, texto }));
+      },
+      async borrar(id) { ok(await (await cliente()).from('charla').delete().eq('id', id)); }
     },
 
     amortentia: {
@@ -587,7 +718,9 @@ const Datos = (() => {
         return rows.map((s) => ({ ...s, perfil: s.perfil ? s.perfil.usuario : '', personaje: s.pj ? s.pj.nombre : '' }));
       },
       async casas() { return ok(await (await cliente()).rpc('casas_estado')); },
-      async guardarMargen(n) { ok(await (await cliente()).from('ajustes_web').update({ valor: String(Math.max(1, Number(n) || 3)) }).eq('clave', 'casas_margen')); },
+      async guardarMargen(n) { ok(await (await cliente()).from('ajustes_web').update({ valor: String(Math.max(1, Number(n) || 10)) }).eq('clave', 'casas_margen')); },
+      async guardarFase(f) { ok(await (await cliente()).from('ajustes_web').update({ valor: f }).eq('clave', 'fase')); supa.fase = f; },
+      async guardarMascota(si) { ok(await (await cliente()).from('ajustes_web').update({ valor: si ? 'true' : 'false' }).eq('clave', 'mascota_abierta')); },
       async resolver(id, estado, nota, extra) {
         const p = await perfil(), c = await cliente(), cambios = { estado, nota, revisado_por: p.id };
         if (extra && (extra.casa || extra.rehacer)) {
@@ -667,5 +800,6 @@ const Datos = (() => {
     }
   };
 
-  return Object.assign(conectado ? supa : demo, { conectado, fase: ESPEJO_FASE, examen: EXAMEN, apellidosCanon: APELLIDOS_CANON, casasNombres: CASAS, casaSugerida });
+  let faseDemo = null; if (!conectado) { try { faseDemo = (JSON.parse(localStorage.getItem(KEY)) || {}).fase || null; } catch (e) { faseDemo = null; } }
+  return Object.assign(conectado ? supa : demo, { conectado, fase: faseDemo || ESPEJO_FASE, examen: EXAMEN, apellidosCanon: APELLIDOS_CANON, casasNombres: CASAS, casaSugerida, mascotaCatalogo: MASCOTA_CATALOGO, hoyMadrid });
 })();

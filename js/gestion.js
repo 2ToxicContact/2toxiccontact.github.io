@@ -1,24 +1,28 @@
 /* =========================================================
    Panel de gestión del staff
-   - Alpha: lista por papeletas y marcar la siguiente tanda.
-   - Solicitudes: fichas de personaje (con casa sugerida),
-     aprobar / pedir cambios / rechazar, exportar a PDF,
-     copia de seguridad y borrar las ya resueltas.
+   - Panel: abrir y cerrar cada proceso (Alpha, examen, fichas,
+     negocios, empleos), sus textos, la fase del Espejo y un resumen.
+   - Alpha: sorteo de tandas. Cuentas Alpha: traspasos y bloqueos.
    - Exámenes: resultados del examen de whitelist.
-   - Convocatorias y casas: abrir y cerrar procesos y ver el equilibrio de las casas.
+   - Fichas: por orden de llegada, con su casa; aprobar, pedir cambios,
+     rehacer en otra casa o rechazar; PDF y copias.
+   - Negocios y empleos: el resto de solicitudes del Espejo.
+   - Casas: equilibrio automático y su margen.
    ========================================================= */
 (function () {
   const root = document.getElementById('admin');
   const who = document.getElementById('adminUser');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fecha = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const TIPOS = { alpha: 'Alpha', ficha: 'Ficha de personaje', whitelist: 'Examen de whitelist', negocio: 'Negocio' };
+  const TIPOS = { alpha: 'Alpha', ficha: 'Ficha de personaje', whitelist: 'Examen de whitelist', negocio: 'Negocio', empleo: 'Empleo' };
+  const PROCESOS = { alpha: 'Alpha', whitelist: 'Examen de whitelist', ficha: 'Fichas de personaje', negocio: 'Negocios', empleo: 'Empleos' };
+  const ORDEN = ['alpha', 'whitelist', 'ficha', 'negocio', 'empleo'];
   const ESTADOS = { pendiente: 'Pendiente', cambios: 'Cambios pedidos', aprobada: 'Aprobada', rechazada: 'Rechazada' };
   /* nombres bonitos para los campos de la ficha (en este orden) */
   const CAMPOS_FICHA = [['nombre', 'Nombre y apellidos'], ['edad', 'Edad'], ['genero', 'Género'], ['nacionalidad', 'Nacionalidad'], ['sangre', 'Linaje'], ['velo', 'Ante el Velo'],
     ['casa', 'Casa elegida'], ['casa_prevista', 'Casa prevista'], ['casas', 'Casas (por preferencia)'], ['casa_asignada', 'Casa asignada'], ['despertar', 'Su Despertar'], ['familia', 'Su familia en la Gran Fractura'], ['fisica', 'Descripción física'], ['psicologica', 'Descripción psicológica'],
-    ['historia', 'Historia'], ['historia_enlace', 'Historia completa (Drive)'], ['objetivos', 'Qué quiere conseguir'], ['debilidades', 'Miedos y debilidades'], ['imagen', 'Imagen de referencia']];
-  let tab = 'alpha';
+    ['historia', 'Historia'], ['historia_drive', 'Historia en Google Drive'], ['historia_enlace', 'Enlace a la historia (Drive)'], ['objetivos', 'Qué quiere conseguir'], ['debilidades', 'Miedos y debilidades'], ['imagen', 'Imagen de referencia']];
+  let tab = 'panel';
   let aviso = '';   // mensaje que se enseña una vez tras una acción (Cuentas Alpha)
 
   async function arrancar() {
@@ -37,11 +41,13 @@
 
   async function pintar() {
     root.innerHTML = `${Datos.conectado ? '' : '<p class="admin__demo">Modo demostración: datos de ejemplo guardados solo en este navegador.</p>'}
-      <nav class="admin__tabs" role="tablist">${[['alpha', 'Alpha'], ['cuentas', 'Cuentas Alpha'], ['solicitudes', 'Fichas y solicitudes'], ['examenes', 'Exámenes'], ['convocatorias', 'Convocatorias y casas']]
+      <nav class="admin__tabs" role="tablist">${[['panel', 'Panel'], ['alpha', 'Alpha'], ['cuentas', 'Cuentas Alpha'], ['examenes', 'Exámenes'], ['fichas', 'Fichas'], ['solicitudes', 'Negocios y empleos'], ['casas', 'Casas']]
         .map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('')}</nav>
       <section id="panel"></section>`;
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; pintar(); }));
     await VISTAS[tab](document.getElementById('panel'));
+  }
+  function irA(t) { tab = t; pintar(); window.scrollTo(0, 0);
   }
 
   /* ---------- exportar a PDF: abre una página lista para imprimir o guardar como PDF ---------- */
@@ -76,8 +82,8 @@
   function filas(datos) {
     const d = datos || {}, usados = new Set();
     const out = [];
-    CAMPOS_FICHA.forEach(([k, l]) => { if (d[k] != null && d[k] !== '') { usados.add(k); out.push([l, Array.isArray(d[k]) ? d[k].map((x, i) => `${i + 1}. ${x}`).join('   ') : d[k]]); } });
-    Object.entries(d).forEach(([k, v]) => { if (!usados.has(k) && v !== '' && v != null) out.push([k, Array.isArray(v) ? v.join(', ') : v]); });
+    CAMPOS_FICHA.forEach(([k, l]) => { if (d[k] != null && d[k] !== '' && d[k] !== false) { usados.add(k); out.push([l, d[k] === true ? 'Sí' : Array.isArray(d[k]) ? d[k].map((x, i) => `${i + 1}. ${x}`).join('   ') : d[k]]); } });
+    Object.entries(d).forEach(([k, v]) => { if (!usados.has(k) && v !== '' && v != null && v !== false && !['en_espera', 'rehacer_casa'].includes(k)) out.push([k, v === true ? 'Sí' : Array.isArray(v) ? v.join(', ') : v]); });
     return out;
   }
   function descargar(nombre, texto) {
@@ -87,6 +93,79 @@
   }
 
   const VISTAS = {
+    /* ---------------- Panel: abrir y cerrar cada proceso ---------------- */
+    async panel(el) {
+      const mascotaTodos = await Datos.mascota.abierta().catch(() => false);
+      const [conv, alpha, exs, sols, casas] = await Promise.all([
+        Datos.gestion.convocatorias(), Datos.alpha.lista().catch(() => []), Datos.gestion.examenes().catch(() => []),
+        Datos.gestion.solicitudes().catch(() => []), Datos.gestion.casas().catch(() => [])]);
+      const cuenta = (tipo, estado) => sols.filter((s) => s.tipo === tipo && (!estado || s.estado === estado)).length;
+      const DATOS = {
+        alpha: { ir: 'alpha', txt: `${alpha.length} apuntados · ${alpha.filter((x) => x.tanda).length} invitados en tandas`, ayuda: 'Si está abierta, la gente puede apuntarse a la Alpha desde la web.' },
+        whitelist: { ir: 'examenes', txt: `${exs.length} intentos · ${exs.filter((x) => x.aprobado).length} aprobados`, ayuda: `Si está abierto, quien tenga la Alpha puede hacer el examen. Hace falta el ${Datos.examen.aprobado} % y se repite a la ${Datos.examen.esperaHoras} h. Aprobar da el rol Whitelist.` },
+        ficha: { ir: 'fichas', txt: `${cuenta('ficha', 'pendiente')} en la cola · ${cuenta('ficha', 'cambios')} con cambios pedidos · ${cuenta('ficha', 'aprobada')} aprobadas`, ayuda: 'Si está abierta, quien aprobó el examen puede enviar su ficha. Aprobarla da el rol Alumn@, el de su casa y activa su Espejo.' },
+        negocio: { ir: 'solicitudes', txt: `${cuenta('negocio', 'pendiente')} pendientes · ${cuenta('negocio', 'aprobada')} aprobados`, ayuda: 'Si está abierta, los alumnos pueden pedir un local desde Trámites, en el Espejo.' },
+        empleo: { ir: 'solicitudes', txt: `${cuenta('empleo', 'pendiente')} pendientes · ${cuenta('empleo', 'aprobada')} aprobados`, ayuda: 'Si está abierta, los alumnos pueden pedir trabajo (tiendas, castillo, ministerio…) desde Trámites, en el Espejo.' }
+      };
+      const lista = conv.slice().sort((a, b) => ORDEN.indexOf(a.tipo) - ORDEN.indexOf(b.tipo));
+      const llenas = casas.filter((c) => c.llena).map((c) => c.nombre);
+      el.innerHTML = `<p class="admin__help">Abre o cierra cada proceso con su interruptor: el cambio es inmediato. Orden para los jugadores: <b>Alpha → Examen de whitelist → Ficha de personaje → Espejo activo</b>.</p>
+        <div class="convs">${lista.map((k) => { const x = DATOS[k.tipo] || { txt: '', ayuda: '' }; return `<form class="conv-card ${k.abierta ? 'is-open' : ''}" data-id="${esc(k.id)}" data-tipo="${esc(k.tipo)}">
+          <header><b class="conv-card__t">${esc(PROCESOS[k.tipo] || k.tipo)}</b>
+            <label class="switch"><input type="checkbox" name="abierta" data-switch ${k.abierta ? 'checked' : ''}><span></span>${k.abierta ? 'Abierta' : 'Cerrada'}</label></header>
+          <p class="conv-card__num">${esc(x.txt)}</p>
+          <p class="admin__help">${esc(x.ayuda)}</p>
+          <details><summary>Textos para los jugadores</summary>
+            <label>Título<input name="titulo" value="${esc(k.titulo)}"></label>
+            <label>Texto<textarea name="texto" rows="2">${esc(k.texto)}</textarea></label>
+            ${['negocio', 'empleo'].includes(k.tipo) ? `<label>Plazas (vacío = sin límite)<input name="cupo" type="number" min="1" value="${k.cupo == null ? '' : esc(k.cupo)}"></label>` : ''}
+            <button class="btn btn--line">Guardar textos</button></details>
+          ${x.ir ? `<button type="button" class="btn" data-ir="${x.ir}">Gestionar →</button>` : ''}
+        </form>`; }).join('')}
+          <div class="conv-card">
+            <header><b class="conv-card__t">Fase del Espejo</b></header>
+            <p class="admin__help">Decide si los alumnos pueden usar Grupos y Amortentia. Futuros alumnos, Lechuzas y Contactos están siempre abiertos. Retratos llegará muy pronto; el Tablón y la Gaceta, cuando salga el juego.</p>
+            <label class="fase">Fase <select id="fase">${[['antes', 'Antes de la Alpha: apps sociales cerradas'], ['alpha', 'Alpha: apps abiertas'], ['abierto', 'Servidor abierto: apps abiertas']].map(([v, n]) => `<option value="${v}" ${Datos.fase === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+            <button type="button" class="btn btn--line" id="guardarFase">Guardar fase</button>
+          </div>
+          <div class="conv-card ${mascotaTodos ? 'is-open' : ''}">
+            <header><b class="conv-card__t">Mascota del Espejo</b>
+              <label class="switch"><input type="checkbox" id="mascotaSw" ${mascotaTodos ? 'checked' : ''}><span></span>${mascotaTodos ? 'Para todos' : 'Solo staff'}</label></header>
+            <p class="admin__help">La app tipo Tamagotchi. Ahora ${mascotaTodos ? 'la pueden usar todos los alumnos' : 'solo la ve el staff, para probarla; los alumnos ven «Llegará muy pronto»'}. Cuidarla cada día da 1 galeón (como mucho, uno al día).</p>
+          </div>
+          <div class="conv-card">
+            <header><b class="conv-card__t">Casas</b></header>
+            <p class="conv-card__num">${casas.map((c) => `${esc(c.nombre)} ${c.total}`).join(' · ')}</p>
+            <p class="admin__help">${llenas.length ? `Ahora no admiten fichas nuevas: <b>${esc(llenas.join(', '))}</b>.` : 'Todas las casas tienen plaza.'} Margen: ${casas[0] ? casas[0].margen : '—'} alumnos.</p>
+            <button type="button" class="btn" data-ir="casas">Ver las casas →</button>
+          </div>
+        </div>`;
+      el.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
+      el.querySelectorAll('[data-switch]').forEach((sw) => sw.addEventListener('change', async () => {
+        const f = sw.closest('form'), nombre = PROCESOS[f.dataset.tipo] || f.dataset.tipo;
+        if (!confirm(sw.checked ? `¿ABRIR «${nombre}»? Los jugadores podrán usarlo desde ahora mismo.` : `¿CERRAR «${nombre}»? Nadie más podrá usarlo hasta que lo vuelvas a abrir.`)) { sw.checked = !sw.checked; return; }
+        try { await Datos.gestion.guardarConvocatoria(f.dataset.id, { abierta: sw.checked }); } catch (x) { alert('No se ha podido cambiar: ' + x.message); }
+        pintar();
+      }));
+      el.querySelectorAll('.conv-card[data-id]').forEach((f) => f.addEventListener('submit', async (e) => {
+        e.preventDefault(); const d = new FormData(f), cambios = { titulo: d.get('titulo'), texto: d.get('texto') };
+        if (d.has('cupo')) cambios.cupo = d.get('cupo') ? +d.get('cupo') : null;
+        await Datos.gestion.guardarConvocatoria(f.dataset.id, cambios); pintar();
+      }));
+      el.querySelector('#mascotaSw').addEventListener('change', async (ev) => {
+        const si = ev.target.checked;
+        if (!confirm(si ? '¿Abrir la Mascota a todos los alumnos?' : '¿Dejar la Mascota solo para el staff?')) { ev.target.checked = !si; return; }
+        try { await Datos.gestion.guardarMascota(si); } catch (x) { alert('No se ha podido cambiar: ' + x.message); }
+        pintar();
+      });
+      el.querySelector('#guardarFase').addEventListener('click', async () => {
+        const v = el.querySelector('#fase').value;
+        if (!confirm(`¿Cambiar la fase del Espejo a «${el.querySelector('#fase').selectedOptions[0].textContent}»?`)) return;
+        try { await Datos.gestion.guardarFase(v); Datos.fase = v; alert('Fase guardada.'); } catch (x) { alert('No se ha podido guardar: ' + x.message); }
+        pintar();
+      });
+    },
+
     /* ---------------- Alpha ---------------- */
     async alpha(el) {
       const l = (await Datos.alpha.lista()).sort((a, b) => b.papeletas - a.papeletas || a.creado.localeCompare(b.creado));
@@ -276,8 +355,10 @@
     },
 
     /* ---------------- Fichas y solicitudes ---------------- */
-    async solicitudes(el) {
-      const [todas, casas] = await Promise.all([Datos.gestion.solicitudes(), Datos.gestion.casas()]);
+    fichas(el) { return VISTAS.solicitudes(el, true); },
+    async solicitudes(el, soloFichas) {
+      const [todasBase, casas] = await Promise.all([Datos.gestion.solicitudes(), Datos.gestion.casas()]);
+      const todas = todasBase.filter((s) => soloFichas ? s.tipo === 'ficha' : s.tipo !== 'ficha');
       let tipo = '', estado = 'pendiente';
       const filtradas = () => todas.filter((s) => (!tipo || s.tipo === tipo) && (!estado || s.estado === estado));
       // la casa que le toca: la que eligió (tenía plaza y quedó guardada al enviar)
@@ -327,8 +408,12 @@
         }));
         el.querySelectorAll('[data-pdf]').forEach((b) => b.addEventListener('click', () => { const s = todas.find((x) => x.id === b.dataset.pdf); exportarPDF([s], `${TIPOS[s.tipo] || s.tipo} · ${(s.datos && s.datos.nombre) || s.perfil}`); }));
       }
-      el.innerHTML = `<div class="filters">
-          <label>Tipo <select id="ft"><option value="">Todos</option>${['ficha', 'negocio'].map((k) => `<option value="${k}">${TIPOS[k]}</option>`).join('')}</select></label>
+      el.innerHTML = `${soloFichas ? `<p class="admin__help">Las fichas salen <b>por orden de llegada</b> (n.º 1 = la más antigua): revísalas en ese orden. Cada una ya tiene su plaza guardada en la casa que eligió.
+          <b>Aprobar</b> crea el personaje, le da el rol Alumn@ y el de su casa y activa su Espejo. <b>Pedir cambios</b> se la devuelve con tu nota y mantiene la casa.
+          <b>Rehacer en otra casa</b> se la devuelve, libera su plaza y le obliga a elegir otra casa con plaza. <b>Rechazar</b> la cierra (puede enviar otra).</p>`
+          : '<p class="admin__help">Solicitudes de negocios y empleos que los alumnos envían desde Trámites, en el Espejo.</p>'}
+        <div class="filters">
+          ${soloFichas ? '' : `<label>Tipo <select id="ft"><option value="">Todos</option>${['negocio', 'empleo'].map((k) => `<option value="${k}">${TIPOS[k]}</option>`).join('')}</select></label>`}
           <label>Estado <select id="fe"><option value="pendiente">Pendientes</option><option value="cambios">Cambios pedidos</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option><option value="">Todas</option></select></label>
           <span class="filters__count">${todas.filter((s) => s.estado === 'pendiente').length} pendientes</span>
         </div>
@@ -338,10 +423,10 @@
           <button class="btn btn--line btn--danger" id="borrar">Borrar las resueltas…</button>
         </div>
         <div id="lista"></div>`;
-      el.querySelector('#ft').addEventListener('change', (e) => { tipo = e.target.value; lista(); });
+      const ft = el.querySelector('#ft'); if (ft) ft.addEventListener('change', (e) => { tipo = e.target.value; lista(); });
       el.querySelector('#fe').addEventListener('change', (e) => { estado = e.target.value; lista(); });
-      el.querySelector('#pdfTodo').addEventListener('click', () => { const l = filtradas(); if (!l.length) { alert('No hay nada que exportar con estos filtros.'); return; } exportarPDF(l, `Solicitudes · ${new Date().toLocaleDateString('es-ES')}`); });
-      el.querySelector('#json').addEventListener('click', () => descargar(`2toxic-solicitudes-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(todas, null, 2)));
+      el.querySelector('#pdfTodo').addEventListener('click', () => { const l = filtradas(); if (!l.length) { alert('No hay nada que exportar con estos filtros.'); return; } exportarPDF(l, `${soloFichas ? 'Fichas' : 'Solicitudes'} · ${new Date().toLocaleDateString('es-ES')}`); });
+      el.querySelector('#json').addEventListener('click', () => descargar(`2toxic-${soloFichas ? 'fichas' : 'solicitudes'}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(todas, null, 2)));
       el.querySelector('#borrar').addEventListener('click', async () => {
         const resueltas = todas.filter((s) => s.estado === 'aprobada' || s.estado === 'rechazada');
         if (!resueltas.length) { alert('No hay solicitudes resueltas.'); return; }
@@ -374,35 +459,20 @@
       });
     },
 
-    /* ---------------- Convocatorias y casas ---------------- */
-    async convocatorias(el) {
-      const [l, casas] = await Promise.all([Datos.gestion.convocatorias(), Datos.gestion.casas()]);
-      el.innerHTML = `<p class="admin__help">Abre o cierra cada proceso. Orden para los jugadores: Alpha → Examen de whitelist → Ficha de personaje → Espejo activo (al aprobar la ficha).</p>
-        <div class="convs">${l.map((k) => `<form class="conv-card ${k.abierta ? 'is-open' : ''}" data-id="${esc(k.id)}">
-          <header><span class="tag-s">${esc(TIPOS[k.tipo] || k.tipo)}</span>
-            <label class="switch"><input type="checkbox" name="abierta" ${k.abierta ? 'checked' : ''}><span></span>${k.abierta ? 'Abierta' : 'Cerrada'}</label></header>
-          <label>Título<input name="titulo" value="${esc(k.titulo)}"></label>
-          <label>Texto para los jugadores<textarea name="texto" rows="2">${esc(k.texto)}</textarea></label>
-          <label>Plazas (vacío = sin límite)<input name="cupo" type="number" min="1" value="${k.cupo == null ? '' : esc(k.cupo)}"></label>
-          <button class="btn">Guardar</button>
-        </form>`).join('')}</div>
-        <h2 class="admin__h2">Casas · equilibrio automático</h2>
-        <p class="admin__help">Ya no hay plazas fijas: las casas se equilibran solas. Una casa está <b>llena</b> cuando tiene ${casas[0] ? casas[0].margen : 3} alumnos más que la más vacía (cuentan las fichas aprobadas, las que están en revisión y las plazas reservadas mientras alguien escribe su ficha, 48 horas). Al enviar la ficha, a cada jugador le toca la primera casa de su orden que no esté llena; si su primera opción lo está, puede esperar plaza en ella o aceptar otra. Al aprobar, la casa que le toca sale ya elegida, y siempre puedes cambiarla.</p>
-        <div class="casas">${casas.map((c) => {
-          const max = Math.max(1, ...casas.map((x) => x.total));
-          return `<div class="casa casa--${esc(c.nombre.toLowerCase())} ${c.llena ? 'is-llena' : ''}"><b>${esc(c.nombre)}</b> <span class="casa__estado">${c.llena ? 'Llena ahora' : 'Con plaza'}</span>
+    /* ---------------- Casas · equilibrio automático ---------------- */
+    async casas(el) {
+      const casas = await Datos.gestion.casas();
+      const m = casas[0] ? casas[0].margen : 10, max = Math.max(1, ...casas.map((x) => x.total));
+      el.innerHTML = `<p class="admin__help"><b>Cómo funciona.</b> No hay plazas fijas: las casas se equilibran solas. Cada casa cuenta sus <b>fichas aprobadas</b>, las que están <b>en revisión</b> y las <b>plazas reservadas</b> (2 horas mientras alguien escribe su ficha).
+          Una casa está <b>llena</b> cuando tiene <b>${m} o más</b> que la casa con menos: entonces no admite fichas ni reservas nuevas hasta que las demás la alcancen. La casa con menos alumnos siempre tiene plaza, así que nunca se atasca.</p>
+        <div class="casas">${casas.map((c) => `<div class="casa casa--${esc(c.nombre.toLowerCase())} ${c.llena ? 'is-llena' : ''}"><b>${esc(c.nombre)}</b> <span class="casa__estado">${c.llena ? 'Llena ahora' : 'Con plaza'}</span>
             <div class="casa__bar"><i style="width:${Math.round(c.total / max * 100)}%"></i></div>
-            <small>${c.aprobadas} aprobados · ${c.en_revision} en revisión${c.reservadas ? ` · ${c.reservadas} con plaza reservada` : ''}</small></div>`;
-        }).join('')}</div>
-        <form class="casas-margen" id="margen"><label>Margen de equilibrio <input name="m" type="number" min="1" max="50" value="${casas[0] ? casas[0].margen : 3}"></label>
-          <button class="btn btn--line">Guardar</button><small class="admin__help">Cuántos alumnos más que la casa más vacía puede tener una casa antes de cerrarse. Con muchos alumnos sube solo (10 % de la media).</small></form>`;
-      el.querySelectorAll('.conv-card').forEach((f) => f.addEventListener('submit', async (e) => {
-        e.preventDefault(); const d = new FormData(f);
-        await Datos.gestion.guardarConvocatoria(f.dataset.id, { titulo: d.get('titulo'), texto: d.get('texto'), abierta: d.get('abierta') === 'on', cupo: d.get('cupo') ? +d.get('cupo') : null });
-        pintar();
-      }));
+            <small>${c.total} en total: ${c.aprobadas} aprobados · ${c.en_revision} en revisión · ${c.reservadas} reservadas</small></div>`).join('')}</div>
+        <form class="casas-margen" id="margen"><label>Margen mínimo <input name="m" type="number" min="1" max="50" value="${esc(m)}"></label>
+          <button class="btn btn--line">Guardar</button></form>
+        <p class="admin__help">El margen real es el mayor entre este número y el 10 % de la media de alumnos por casa. Con los ~600 de la Alpha (unos 150 por casa) sube solo a 15. Más bajo = casas más iguales pero más gente redirigida; más alto = más libertad para elegir pero casas más desiguales.</p>`;
       el.querySelector('#margen').addEventListener('submit', async (e) => {
-        e.preventDefault(); await Datos.gestion.guardarMargen(+new FormData(e.target).get('m') || 3); pintar();
+        e.preventDefault(); await Datos.gestion.guardarMargen(+new FormData(e.target).get('m') || 10); pintar();
       });
     }
   };
