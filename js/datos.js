@@ -281,6 +281,7 @@ const Datos = (() => {
       async resolver(id, estado, nota, extra) {
         const s = cargar().solicitudes.find((x) => x.id === id); s.estado = estado; s.nota = nota || '';
         if (extra && extra.casa) s.datos = { ...s.datos, casa_asignada: extra.casa };
+        if (extra && extra.rehacer) s.datos = { ...s.datos, rehacer_casa: true };
         // ficha aprobada → el personaje existe y su Espejo se activa
         if (s.tipo === 'ficha' && estado === 'aprobada' && s.perfil === (cargar().yo || {}).usuario) {
           let c = miPj();
@@ -342,13 +343,13 @@ const Datos = (() => {
         if (anos > 18 && !/^Tardío/.test(datos.despertar || '')) throw new Error('Con más de 18 años, su Despertar tiene que ser tardío');
         if (String(datos.historia || '').trim().split(/\s+/).filter(Boolean).length < 350) throw new Error('La historia necesita al menos 350 palabras');
         if (!CASAS.includes(datos.casa)) throw new Error('Elige la casa de tu personaje');
-        const casas = casasDemo(), esperar = !!datos.esperar;
+        const casas = casasDemo();
         const llena = !!(casas.find((c) => c.nombre === datos.casa) || {}).llena;
         const reservada = !!(reservaDemo() && reservaDemo().casa === datos.casa);
-        if (llena && !reservada && !esperar) throw new Error(`${datos.casa} está llena ahora mismo: espera plaza en ella o elige otra casa`);
+        if (llena && !reservada) throw new Error(`${datos.casa} está llena ahora mismo: elige otra casa con plaza`);
         delete cargar().reservaCasa;
-        const d = { ...datos, edad: anos, casa_prevista: datos.casa, en_espera: esperar && !reservada && llena };
-        delete d.esperar; delete d.casa_asignada; delete d.casas;
+        const d = { ...datos, edad: anos, casa_prevista: datos.casa, en_espera: false };
+        delete d.esperar; delete d.casa_asignada; delete d.casas; delete d.rehacer_casa;
         cargar().solicitudes.push({ id: uid(), tipo: 'ficha', perfil: cargar().yo.usuario, personaje: datos.nombre, datos: d, estado: 'pendiente', nota: '', creado: ahora() }); guardar();
       }
     },
@@ -589,7 +590,10 @@ const Datos = (() => {
       async guardarMargen(n) { ok(await (await cliente()).from('ajustes_web').update({ valor: String(Math.max(1, Number(n) || 3)) }).eq('clave', 'casas_margen')); },
       async resolver(id, estado, nota, extra) {
         const p = await perfil(), c = await cliente(), cambios = { estado, nota, revisado_por: p.id };
-        if (extra && extra.casa) { const s = ok(await c.from('solicitudes').select('datos').eq('id', id).single()); cambios.datos = { ...s.datos, casa_asignada: extra.casa }; }
+        if (extra && (extra.casa || extra.rehacer)) {
+          const s = ok(await c.from('solicitudes').select('datos').eq('id', id).single());
+          cambios.datos = { ...s.datos, ...(extra.casa ? { casa_asignada: extra.casa } : {}), ...(extra.rehacer ? { rehacer_casa: true } : {}) };
+        }
         ok(await c.from('solicitudes').update(cambios).eq('id', id));
       },
       async examenes() {

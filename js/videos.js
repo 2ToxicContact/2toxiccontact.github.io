@@ -9,8 +9,8 @@
    - tiktok: el número largo del enlace (…/video/7312345678901234567)
    Si un vídeo no tiene ID, al pulsarlo se abre tu canal. */
 const VIDEOS = {
-  canalYoutube: 'https://www.youtube.com/',
-  perfilTiktok: 'https://www.tiktok.com/',
+  canalYoutube: 'https://www.youtube.com/@2ToxicOfi',
+  perfilTiktok: 'https://www.tiktok.com/@2toxicofi',
   lista: [
     { titulo: 'Día 1 · Spoilers', portada: 'assets/img/dia1.webp', youtube: '', tiktok: '' },
     { titulo: 'Día 2 · Nuevas zonas', portada: 'assets/img/dia2.webp', youtube: '', tiktok: '' },

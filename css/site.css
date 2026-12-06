@@ -847,21 +847,10 @@ nav.folio { display: grid; grid-template-columns: 1fr auto 1fr; align-items: cen
 .folder__name { font: 600 16px/1 var(--f-mono); color: #d8d4ca; }
 .folder__stamp { padding: 6px 12px; border: 2px solid #c41e2e; color: #e0485a; font: 600 14px/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; transform: rotate(-8deg); opacity: .9; }
 
-/* ideales */
-.values { padding: clamp(40px, 6vw, 70px) var(--pad); border-top: 1px solid rgba(255,255,255,.06); }
-.values ol { list-style: none; margin: 0 auto; padding: 0; max-width: 1180px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; counter-reset: v; }
-.values li { counter-increment: v; padding: 6px 18px; border-left: 1px solid rgba(255,255,255,.1); }
-.values li:first-child { border-left: 0; padding-left: 0; }
-.values li::before { content: counter(v, decimal-leading-zero); display: block; margin-bottom: 10px; font: 700 13px/1 var(--f-brand); letter-spacing: .16em; color: var(--venom); }
-.values b { display: block; margin-bottom: 6px; font: 800 18px/1.1 var(--f-brand); text-transform: uppercase; }
-.values span { color: #97a196; font-size: 14.5px; }
-
 @media (max-width: 960px) {
   .home__inner { grid-template-columns: 1fr; }
   .home__brand { text-align: center; display: grid; justify-items: center; }
   .home__ctas { justify-content: center; }
-  .values ol { grid-template-columns: 1fr 1fr; gap: 22px 0; }
-  .values li { border-left: 0; padding-left: 0; }
 }
 @media (max-width: 520px) {
   .objects { gap: 14px; }
@@ -869,7 +858,6 @@ nav.folio { display: grid; grid-template-columns: 1fr auto 1fr; align-items: cen
   .gm__head { font-size: 11px; }
   .gm__cols { display: none; }
   .folder__stamp { font-size: 11px; letter-spacing: .12em; }
-  .values ol { grid-template-columns: 1fr; }
 }
 
 /* =========================================================
@@ -2086,3 +2074,10 @@ body[data-page="metaverse"] { background: #07040f; }
 .adm-form .adm-chips__otro { display: grid; gap: 4px; max-width: 320px; margin: 10px 0 0 !important; font: 400 17px/1.2 var(--f-fell) !important; }
 .adm-form .adm-chips label.adm-chips__otro { display: grid !important; }
 .adm-form .adm-chips label.adm-chips__otro[hidden] { display: none !important; }
+
+/* ficha: avisos de la historia y «rehacer en otra casa» */
+.adm-hist { margin: 6px 0 12px; padding: 12px 16px 6px; border: 2px solid #7d1a28; border-left-width: 6px; border-radius: 6px; background: rgba(125,26,40,.06); }
+.adm-hist__t { margin: 0 0 6px; font: 400 19px/1.2 var(--f-fell); color: #6d1622; }
+.adm-hist ul { margin: 0 0 6px; padding-left: 20px; }
+.adm-hist li { margin: 0 0 6px; font: 16px/1.45 var(--f-book); }
+.adm-note--rehacer { border-left-color: #7d1a28; background: rgba(125,26,40,.08); }

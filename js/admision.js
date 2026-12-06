@@ -39,8 +39,8 @@
     { n: 'familia', l: '¿Qué hizo su familia en la Gran Fractura?', t: 'area', filas: 3 },
     { n: 'fisica', l: 'Descripción física', t: 'area', filas: 3, ayuda: 'Lo básico: cómo es, cómo viste, algo que llame la atención.' },
     { n: 'psicologica', l: 'Descripción psicológica', t: 'area', filas: 3, ayuda: 'Cómo es por dentro: carácter, manías, cómo trata a los demás.' },
-    { n: 'historia', l: 'Historia', t: 'historia', filas: 14, ayuda: 'Cuenta su vida hasta el día en que le llega la carta para la ceremonia en la que se rompe el Sello: a los 18 años o, si despertó tarde, cuando su magia por fin despertó. Termina ahí.' },
-    { n: 'historia_enlace', l: '¿Tu historia es muy larga? Enlace a Google Drive (opcional)', t: 'url', ayuda: 'Pega el enlace a un documento de Google Docs o Drive con permiso de lectura. Solo enlaces, nunca archivos. Aun así, arriba tienen que ir al menos 350 palabras.' },
+    { n: 'historia', l: 'Historia', t: 'historia', filas: 14, ayuda: 'Cuenta su vida hasta el día en que le llega la carta: a los 18 años o, si despertó tarde, cuando su magia por fin despertó.' },
+    { n: 'historia_enlace', l: 'Historia completa en Google Drive (si es larga)', t: 'url', ayuda: 'Pega el enlace a un documento de Google Docs o Drive con permiso de lectura («Cualquier persona con el enlace»). Solo enlaces, nunca archivos.' },
     { n: 'objetivos', l: '¿Qué quiere conseguir?', t: 'area', filas: 3 },
     { n: 'debilidades', l: 'Miedos, defectos y debilidades', t: 'area', filas: 3, ayuda: 'Puedes ponerlos por puntos. Un personaje sin defectos no es creíble.' },
     { n: 'imagen', l: 'Imagen de referencia (opcional)', t: 'url', ayuda: 'Enlace de Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation). Solo enlaces, nunca archivos.' }
@@ -148,9 +148,7 @@
     if (f.estado === 'aprobada') { panel.innerHTML = `<div class="adm-card"><h2>Ficha aprobada</h2><p>${esc((f.datos || {}).nombre || 'Tu personaje')} ha sido convocado a la Ceremonia de Ruptura del Sello. Te ha llegado una carta.</p><a class="btn-ink" href="carta.html">Abrir la carta</a> <a class="btn-ink" href="espejo.html">Abrir mi Espejo</a></div>`; return; }
     if (f.estado === 'pendiente') {
       const dd = f.datos || {};
-      panel.innerHTML = dd.en_espera
-        ? `<div class="adm-card"><h2>Ficha en espera de plaza</h2><p>La ficha de ${esc(dd.nombre || '')} espera plaza en <b>${esc(dd.casa_prevista)}</b>, que ahora mismo está llena. El staff la revisará en cuanto haya hueco. Te avisaremos por Discord.</p></div>`
-        : `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc(dd.nombre || '')}${dd.casa_prevista ? ` para <b>${esc(dd.casa_prevista)}</b>` : ''}. Te avisaremos por Discord.</p></div>`;
+      panel.innerHTML = `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc(dd.nombre || '')}${dd.casa_prevista ? ` para <b>${esc(dd.casa_prevista)}</b>` : ''}. Las fichas se revisan por orden de llegada y tu plaza en la casa ya está guardada. Aquí verás la respuesta.</p></div>`;
       return;
     }
     if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Todavía no está abierta.'); return; }
@@ -159,11 +157,16 @@
     try { [casas, reserva] = await Promise.all([Datos.admision.casas(), Datos.admision.miReserva().catch(() => null)]); } catch (x) { casas = casas || []; }
     const info = (n) => casas.find((c) => c.nombre === n) || {};
     const mia = (n) => !!(reserva && reserva.casa === n);
-    const llena = (n) => !!info(n).llena && !mia(n);          // su propia reserva no le cierra la casa
-    const estadoCasa = (n) => mia(n) ? { t: 'Reservada para ti', k: 'is-mia' } : info(n).llena ? { t: 'Llena ahora', k: 'is-llena' } : { t: 'Con plaza', k: '' };
     const previos = (f.estado === 'cambios' || f.estado === 'rechazada') ? (f.datos || {}) : {};
-    const casaPrevia = previos.casa || previos.casa_prevista || (Array.isArray(previos.casas) ? previos.casas[0] : '') || (reserva ? reserva.casa : '');
-    const aviso = f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(String(f.nota).replace(/[.\s]+$/, ''))}</i>` : ''}. Puedes enviar otra.</p>` : '';
+    // el staff le pide rehacerla en otra casa: la de antes no se puede elegir
+    const otraCasa = f.estado === 'cambios' && previos.rehacer_casa ? (previos.casa_asignada || previos.casa_prevista || previos.casa || '') : '';
+    const vetada = (n) => !!otraCasa && n === otraCasa && !mia(n);
+    const casaPrevia = otraCasa ? (reserva && reserva.casa !== otraCasa ? reserva.casa : '') : (previos.casa || previos.casa_prevista || (Array.isArray(previos.casas) ? previos.casas[0] : '') || (reserva ? reserva.casa : ''));
+    const llenaDe = (n) => !!info(n).llena && !mia(n);        // su propia reserva no le cierra la casa
+    const llena = (n) => llenaDe(n) || vetada(n);
+    const estadoCasa = (n) => mia(n) ? { t: 'Reservada para ti', k: 'is-mia' } : vetada(n) ? { t: 'Elige otra', k: 'is-llena' } : info(n).llena ? { t: 'Llena ahora', k: 'is-llena' } : { t: 'Con plaza', k: '' };
+    const aviso = otraCasa ? `<p class="adm-note adm-note--rehacer"><b>El staff te pide rehacer la ficha en otra casa${otraCasa ? ` (no ${esc(otraCasa)})` : ''}.</b>${f.nota ? ` <i>${esc(String(f.nota).replace(/[.\s]+$/, ''))}.</i>` : ''} Elige una casa con plaza y adapta la historia y la personalidad a lo que busca. Lo demás lo puedes mantener.</p>`
+      : f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(String(f.nota).replace(/[.\s]+$/, ''))}</i>` : ''}. Puedes enviar otra.</p>` : '';
     panel.innerHTML = `<form class="adm-card adm-form" id="f" novalidate>
       <h2>Ficha de personaje</h2>${aviso}
       ${AVISO_FICHA}
@@ -188,8 +191,7 @@
       t.addEventListener('input', up); up();
     });
 
-    // la casa: si tiene plaza se le reserva mientras escribe; si está llena, esperar o escoger otra
-    let esperar = !!previos.en_espera;
+    // la casa: si tiene plaza se le reserva mientras escribe; si está llena, hay que escoger otra
     const caja = form.querySelector('#casaLlena');
     const hastaTxt = (iso) => new Date(iso).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     function pintarEstados() {
@@ -209,25 +211,19 @@
       pintarEstados();
       if (!elegida) { caja.innerHTML = ''; return; }
       if (!llena(elegida)) {
-        esperar = false;
         if (!mia(elegida)) { caja.innerHTML = '<p class="adm-help">Reservando tu plaza…</p>'; reservar(elegida); return; }
         caja.innerHTML = `<p class="adm-note adm-reserva">✓ <b>Plaza reservada en ${esc(elegida)}</b> hasta el ${esc(hastaTxt(reserva.hasta))}, para que nadie te la quite mientras escribes. Si no envías la ficha antes, la plaza se libera.</p>`;
         return;
       }
       const libres = casas.filter((c) => !llena(c.nombre)).map((c) => c.nombre);
-      caja.innerHTML = `<div class="adm-note adm-llena" role="alert"><p><b>${esc(elegida)} está llena ahora mismo.</b> Las casas se equilibran para que todas tengan más o menos los mismos alumnos. ¿Qué prefieres?</p>
-        <div class="adm-llena__ops">
-          <button type="button" class="btn-ink ${esperar ? '' : 'btn-ink--line'}" data-dec="esperar">${esperar ? '✓ ' : ''}Esperar plaza en ${esc(elegida)}</button>
-          ${libres.length ? `<span class="adm-llena__o">o elige otra casa con plaza y adapta tu historia:</span>${libres.map((n) => `<button type="button" class="btn-ink btn-ink--line" data-otra="${esc(n)}">${esc(n)}</button>`).join('')}` : ''}
-        </div>
-        <p class="adm-llena__aviso"><b>El tiempo de espera es indefinido</b> y puede ser más largo de lo esperado: depende de que entren alumnos en las demás casas. ${esperar ? `Tu ficha quedará guardada y el staff la revisará cuando haya hueco en ${esc(elegida)}.` : 'Si esperas, tu ficha quedará guardada y el staff la revisará cuando haya hueco.'}</p></div>`;
-      caja.querySelector('[data-dec]').addEventListener('click', () => { esperar = true; if (reserva) Datos.admision.reservarCasa(null).then(() => { reserva = null; pintarCasa(); }).catch(() => {}); pintarCasa(); });
+      caja.innerHTML = `<div class="adm-note adm-llena" role="alert"><p><b>${vetada(elegida) ? `El staff te ha pedido otra casa que no sea ${esc(elegida)}.` : `${esc(elegida)} está llena ahora mismo.`}</b> ${vetada(elegida) ? '' : 'Las casas se equilibran para que todas tengan más o menos los mismos alumnos, así que ahora no admite más fichas. '}Elige una casa con plaza y adapta tu historia:</p>
+        <div class="adm-llena__ops">${libres.map((n) => `<button type="button" class="btn-ink btn-ink--line" data-otra="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
       caja.querySelectorAll('[data-otra]').forEach((b) => b.addEventListener('click', () => {
-        form.querySelector(`input[name="casa"][value="${b.dataset.otra}"]`).checked = true; esperar = false; pintarCasa();
+        form.querySelector(`input[name="casa"][value="${b.dataset.otra}"]`).checked = true; pintarCasa();
         form.querySelector('.adm-casa').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }));
     }
-    form.querySelectorAll('input[name="casa"]').forEach((r) => r.addEventListener('change', () => { esperar = false; pintarCasa(); }));
+    form.querySelectorAll('input[name="casa"]').forEach((r) => r.addEventListener('change', () => pintarCasa()));
     form.querySelectorAll('.adm-chips input[type="radio"]').forEach((r) => r.addEventListener('change', () => {
       const g = r.closest('.adm-chips');
       g.querySelectorAll('.adm-chips__ops label').forEach((l) => l.classList.toggle('is-on', l.querySelector('input').checked));
@@ -243,7 +239,8 @@
       if (!form.elements.c1.checked) return fallo('Lee el aviso del principio y marca que tu personaje lo cumple.', form.querySelector('.adm-aviso'));
       const d = Object.fromEntries(new FormData(form)); ['c1', 'c2', 'c3'].forEach((k) => delete d[k]);
       if (!d.casa) return fallo('Elige la casa de tu personaje.', form.querySelector('.adm-casa'));
-      if (llena(d.casa) && !esperar) return fallo(`${d.casa} está llena: elige esperar plaza o escoge otra casa.`, form.querySelector('.adm-casa'));
+      if (vetada(d.casa)) return fallo(`El staff te ha pedido otra casa que no sea ${d.casa}: elige otra.`, form.querySelector('.adm-casa'));
+      if (llena(d.casa)) return fallo(`${d.casa} está llena: elige otra casa con plaza.`, form.querySelector('.adm-casa'));
       for (const c of CAMPOS) {
         const v = String(d[c.n] || '').trim(); d[c.n] = v;
         const el = form.elements[c.n] && (form.elements[c.n].length ? form.elements[c.n][0] : form.elements[c.n]);
@@ -270,7 +267,6 @@
       if (anos === 18 && /^Tardío/.test(d.despertar)) return fallo('Con 18 años despierta como la mayoría: elige «A los 18 años» o pon su edad real.', form.querySelector('[data-grupo="despertar"]'));
       if (!['c2', 'c3'].every((k) => form.elements[k].checked)) return fallo('Faltan las casillas del final.', form.querySelector('.adm-checks'));
       d.edad = anos;
-      if (esperar) d.esperar = true;
       try {
         await Datos.admision.enviarFicha(d);
         est = await Datos.admision.estado(); pintarPasos(); abrir('ficha');
@@ -282,7 +278,7 @@
   function campoCasa(valor, estadoCasa) {
     const LEMA = { Gryffindor: 'el Deber', Slytherin: 'los Puentes', Ravenclaw: 'el Silencio', Hufflepuff: 'la Cosecha' };
     return `<fieldset class="adm-casa"><legend>Su casa</legend>
-      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>. Al elegir una con plaza, te la guardamos 48 horas mientras escribes.</p>
+      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>. Solo se pueden elegir casas con plaza: al elegir una, te la guardamos 48 horas mientras escribes. Las plazas van por orden de llegada.</p>
       <div class="adm-casa__ops">${['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].map((n) => `<label class="casa-op casa-op--${n.toLowerCase()} ${valor === n ? 'is-on' : ''}">
         <input type="radio" name="casa" value="${n}" ${valor === n ? 'checked' : ''}><b>${n}</b><i>${LEMA[n]}</i><span class="casa-op__est ${estadoCasa(n).k}">${estadoCasa(n).t}</span></label>`).join('')}</div>
       <div id="casaLlena"></div></fieldset>`;
@@ -299,7 +295,10 @@
     }
     if (c.t === 'numero') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="number" inputmode="numeric" min="${c.min}" max="${c.max}" step="1" value="${v}" required>${ayuda}</label>`;
     if (c.t === 'pais') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="text" list="paises" value="${v}" autocomplete="off" placeholder="Empieza a escribir: España, Reino Unido, México…">${ayuda}</label>`;
-    if (c.t === 'historia') return `<label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="20000">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
+    if (c.t === 'historia') return `<div class="adm-hist" role="note"><p class="adm-hist__t">Antes de escribir la historia</p><ul>
+        <li><b>Termina cuando recibe la carta de invitación a la Ceremonia del Sello en Hogwarts.</b> Ni un día más: lo que pase después se vive rolando en el servidor.</li>
+        <li><b>¿Es larga?</b> Pon aquí un resumen de al menos ${MIN_PALABRAS} palabras y la historia completa en un enlace de Google Drive o Docs, en el campo de debajo.</li></ul></div>
+      <label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="20000">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
     if (c.t === 'area') return `<label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="1500">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
     return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="${c.t === 'url' ? 'url' : 'text'}" maxlength="${c.max || 300}" value="${v}" autocomplete="off" ${c.t === 'url' ? 'placeholder="https://…"' : ''}>${ayuda}</label>`;
   }

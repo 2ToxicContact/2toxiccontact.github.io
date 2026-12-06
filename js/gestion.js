@@ -280,34 +280,32 @@
       const [todas, casas] = await Promise.all([Datos.gestion.solicitudes(), Datos.gestion.casas()]);
       let tipo = '', estado = 'pendiente';
       const filtradas = () => todas.filter((s) => (!tipo || s.tipo === tipo) && (!estado || s.estado === estado));
-      // la casa que le toca: la prevista al enviar (o la de su espera) o, si no la hay, la primera de su orden que no esté llena
+      // la casa que le toca: la que eligió (tenía plaza y quedó guardada al enviar)
       function sugerencia(d, casas) {
-        const info = (n) => casas.find((c) => c.nombre === n) || {};
-        if (d.en_espera && d.casa_prevista) {
-          return info(d.casa_prevista).llena
-            ? { casa: d.casa_prevista, espera: true, motivo: `Espera plaza en ${d.casa_prevista}, que sigue llena. Si la aprueba ahora, desequilibra las casas.` }
-            : { casa: d.casa_prevista, motivo: `Esperaba plaza en ${d.casa_prevista}: ya hay hueco` };
-        }
         if (d.casa) return { casa: d.casa, motivo: 'La casa que eligió (tenía plaza al enviar la ficha)' };
         if (d.casa_prevista) return { casa: d.casa_prevista, motivo: d.casa_prevista === (d.casas || [])[0] ? 'Su primera opción (prevista al enviar la ficha)' : `Prevista al enviar: su ${(d.casas || []).indexOf(d.casa_prevista) + 1}.ª opción, las anteriores estaban llenas` };
         return Datos.casaSugerida(d.casas || [d.casa], casas);
       }
+      // orden de llegada: las pendientes, de la más antigua a la más nueva (el puesto en la cola)
+      const cola = todas.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente').sort((a, b) => String(a.creado).localeCompare(String(b.creado))).map((s) => s.id);
       function lista() {
-        const l = filtradas();
+        const l = filtradas().sort((a, b) => estado === 'pendiente' ? String(a.creado).localeCompare(String(b.creado)) : String(b.creado).localeCompare(String(a.creado)));
         el.querySelector('#lista').innerHTML = l.length ? l.map((s) => {
           const ficha = s.tipo === 'ficha';
+          const puesto = cola.indexOf(s.id) + 1;
           const sug = ficha && s.datos && (s.datos.casa || s.datos.casas) ? sugerencia(s.datos, casas) : null;
           const abierta = s.estado === 'pendiente';
           return `<article class="req">
-            <header><span class="tag-s">${esc(TIPOS[s.tipo] || s.tipo)}</span><b>${esc((s.datos && s.datos.nombre) || s.personaje || s.perfil)}</b><small>${esc(s.perfil)} · ${fecha(s.creado)}</small><span class="pill pill--${esc(s.estado)}">${ESTADOS[s.estado] || esc(s.estado)}</span>
+            <header><span class="tag-s">${esc(TIPOS[s.tipo] || s.tipo)}</span><b>${esc((s.datos && s.datos.nombre) || s.personaje || s.perfil)}</b><small>${esc(s.perfil)} · ${fecha(s.creado)}${puesto ? ` · <b>n.º ${puesto} en la cola</b>` : ''}</small><span class="pill pill--${esc(s.estado)}">${ESTADOS[s.estado] || esc(s.estado)}</span>
               <button class="linkbtn" data-pdf="${esc(s.id)}">PDF</button></header>
             <details ${abierta ? 'open' : ''}><summary>Ver la ${ficha ? 'ficha completa' : 'solicitud'}</summary>
               <dl>${filas(s.datos).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${/^https:\/\//.test(String(v)) ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>` : esc(v)}</dd></div>`).join('')}</dl></details>
             ${abierta ? `<div class="req__act">
-              ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}${s.datos.casas ? ` · Su orden: ${esc(s.datos.casas.join(' › '))}` : ''}</small></label>` : ''}
+              ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
               <input placeholder="Nota para el jugador (obligatoria si pides cambios o rechazas)" data-nota="${esc(s.id)}">
               <button class="btn" data-res="aprobada" data-id="${esc(s.id)}">Aprobar</button>
-              ${ficha ? `<button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>` : ''}
+              ${ficha ? `<button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>
+              <button class="btn btn--line" data-rehacer="${esc(s.id)}" title="La ficha vuelve al jugador, su plaza queda libre y tendrá que elegir otra casa con plaza">Rehacer en otra casa</button>` : ''}
               <button class="btn btn--line" data-res="rechazada" data-id="${esc(s.id)}">Rechazar</button></div>`
             : (s.nota ? `<p class="req__nota">Nota: ${esc(s.nota)}</p>` : '')}
           </article>`;
@@ -317,6 +315,14 @@
           if (res !== 'aprobada' && !nota) { alert('Escribe una nota para que el jugador sepa qué cambiar o por qué se rechaza.'); return; }
           const sel = el.querySelector(`[data-casa="${id}"]`);
           await Datos.gestion.resolver(id, res, nota, sel && res === 'aprobada' ? { casa: sel.value } : null);
+          pintar();
+        }));
+        el.querySelectorAll('[data-rehacer]').forEach((b) => b.addEventListener('click', async () => {
+          const id = b.dataset.rehacer, s = todas.find((x) => x.id === id), d = s.datos || {};
+          const casa = d.casa_prevista || d.casa || 'su casa';
+          if (!confirm(`¿Devolver la ficha de ${d.nombre || s.perfil} para que la rehaga en otra casa?\n\nSu plaza en ${casa} queda libre y tendrá que elegir otra casa con plaza. Lo que ya escribió se le queda rellenado.`)) return;
+          const nota = el.querySelector(`[data-nota="${id}"]`).value.trim();
+          await Datos.gestion.resolver(id, 'cambios', nota || `Hay demasiados alumnos en ${casa}: rehaz la ficha en otra casa`, { rehacer: true });
           pintar();
         }));
         el.querySelectorAll('[data-pdf]').forEach((b) => b.addEventListener('click', () => { const s = todas.find((x) => x.id === b.dataset.pdf); exportarPDF([s], `${TIPOS[s.tipo] || s.tipo} · ${(s.datos && s.datos.nombre) || s.perfil}`); }));
@@ -386,7 +392,7 @@
           const max = Math.max(1, ...casas.map((x) => x.total));
           return `<div class="casa casa--${esc(c.nombre.toLowerCase())} ${c.llena ? 'is-llena' : ''}"><b>${esc(c.nombre)}</b> <span class="casa__estado">${c.llena ? 'Llena ahora' : 'Con plaza'}</span>
             <div class="casa__bar"><i style="width:${Math.round(c.total / max * 100)}%"></i></div>
-            <small>${c.aprobadas} aprobados · ${c.en_revision} en revisión${c.reservadas ? ` · ${c.reservadas} con plaza reservada` : ''}${c.en_espera ? ` · ${c.en_espera} esperando plaza` : ''}</small></div>`;
+            <small>${c.aprobadas} aprobados · ${c.en_revision} en revisión${c.reservadas ? ` · ${c.reservadas} con plaza reservada` : ''}</small></div>`;
         }).join('')}</div>
         <form class="casas-margen" id="margen"><label>Margen de equilibrio <input name="m" type="number" min="1" max="50" value="${casas[0] ? casas[0].margen : 3}"></label>
           <button class="btn btn--line">Guardar</button><small class="admin__help">Cuántos alumnos más que la casa más vacía puede tener una casa antes de cerrarse. Con muchos alumnos sube solo (10 % de la media).</small></form>`;

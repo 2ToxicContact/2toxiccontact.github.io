@@ -33,11 +33,6 @@
     pjNombre: 'Project',
     pjSub: 'Our own game, in development',
     pjCta: 'Open the file →',
-    v1: '<b>A different community</b><span>We break with the usual in every project.</span>',
-    v2: '<b>Zero toxicity</b><span>Respect in and out of character.</span>',
-    v3: '<b>Quality over speed</b><span>Better late and polished.</span>',
-    v4: '<b>Eager to innovate</b><span>We try what nobody has tried.</span>',
-    v5: '<b>Transparency</b><span>What we do, when and why.</span>',
     // expediente del juego propio
     dTop1: '2Toxic · File P-02',
     dTop2: 'Copy 1 of 1',
