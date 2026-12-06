@@ -113,12 +113,14 @@
   /* ---------- 2 · Examen ---------- */
   async function pExamen() {
     const e = est.examen;
-    if (e.aprobado) { panel.innerHTML = `<div class="adm-card"><h2>Examen aprobado</h2><p>Ya conoces la normativa. El siguiente paso es tu ficha de personaje.</p><button class="btn-ink" data-ir="ficha">Ir a la ficha</button></div>`; enlazar(); return; }
+    const horas = (n) => (Number(n) === 1 ? '1 hora' : `${n} horas`);
+    const cuando = (iso) => { const f = new Date(iso), hoy = new Date(); const h = f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); return f.toDateString() === hoy.toDateString() ? `hoy a las ${h}` : `el ${fecha(iso)}`; };
+    if (e.aprobado) { panel.innerHTML = `<div class="adm-card"><h2>Examen aprobado</h2><p>Ya conoce la normativa. El siguiente paso es la ficha de su personaje.</p><button class="btn-ink" data-ir="ficha">Ir a la ficha</button></div>`; enlazar(); return; }
     if (!e.abierto && !(perfil && perfil.rol === 'staff')) { panel.innerHTML = cerrado('Examen de whitelist', 'Todavía no está abierto.'); return; }
-    if (e.esperaHasta) { panel.innerHTML = `<div class="adm-card"><h2>Casi</h2><p>Sacaste ${e.ultimo.aciertos} de ${e.ultimo.total}. Repasa la normativa en la Gaceta y vuelve a intentarlo el ${esc(fecha(e.esperaHasta))}.</p><a class="btn-ink" href="rp.html#normativa">Leer la normativa</a></div>`; return; }
+    if (e.esperaHasta) { panel.innerHTML = `<div class="adm-card"><h2>Muy pronto, su siguiente intento</h2><p>La última vez acertó ${e.ultimo.aciertos} de ${e.ultimo.total} preguntas: le falta muy poco. Aproveche para repasar la normativa con calma; podrá volver a intentarlo ${esc(cuando(e.esperaHasta))}.</p><a class="btn-ink" href="rp.html#normativa">Repasar la normativa</a></div>`; return; }
     const qs = await Datos.admision.preguntas();
     panel.innerHTML = `<form class="adm-card adm-exam" id="f"><h2>Examen de whitelist</h2>
-      <p>${qs.length} preguntas tipo test sobre la normativa. <b>Hay que acertarlas todas</b> para pasar a la ficha. Si fallas alguna, podrás repetirlo en ${Datos.examen.esperaHoras} horas.</p>
+      <p>${qs.length} preguntas tipo test sobre la normativa. <b>Hay que acertarlas todas</b> para pasar a la ficha. Si falla alguna, no se preocupe: podrá repetirlo en ${horas(Datos.examen.esperaHoras)}.</p>
       ${qs.map((q, i) => `<fieldset class="q"><legend><b>${i + 1}.</b> ${esc(q.pregunta)}</legend>${q.opciones.map((o, j) => `<label><input type="radio" name="q${q.id}" value="${j}" required> <b class="q__l">${'abcd'[j] || j + 1})</b> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
       <p class="form-error" id="err" role="alert"></p>
       <button class="btn-ink">Entregar el examen</button></form>`;
@@ -126,14 +128,15 @@
       ev.preventDefault();
       const fd = new FormData(ev.target), resp = {};
       const sin = qs.findIndex((q) => fd.get('q' + q.id) == null);
-      if (sin >= 0) { document.getElementById('err').textContent = `Te falta contestar la pregunta ${sin + 1}.`; ev.target.querySelectorAll('fieldset.q')[sin].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      qs.forEach((q) => { resp[q.id] = Number(fd.get('q' + q.id)); });
+      if (sin >= 0) { document.getElementById('err').textContent = `Le falta contestar la pregunta ${sin + 1}.`; ev.target.querySelectorAll('fieldset.q')[sin].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      // si el servidor barajó las opciones, «orden» dice qué opción original es cada una
+      qs.forEach((q) => { const j = Number(fd.get('q' + q.id)); resp[q.id] = Array.isArray(q.orden) ? Number(q.orden[j]) : j; });
       try {
         const r = await Datos.admision.corregir(resp);
         est = await Datos.admision.estado(); pintarPasos(); marcar('examen');
         panel.innerHTML = r.aprobado
-          ? `<div class="adm-card"><h2>¡Aprobado!</h2><p>${r.aciertos} de ${r.total}. Ya puedes preparar tu ficha de personaje${est.ficha.abierta ? '' : ' cuando se abran las fichas'}.</p><button class="btn-ink" data-ir="ficha">Ir a la ficha</button></div>`
-          : `<div class="adm-card"><h2>No ha sido esta vez</h2><p>${r.aciertos} de ${r.total}: hay que acertarlas todas. Repasa la normativa y vuelve dentro de ${Datos.examen.esperaHoras} horas.</p><a class="btn-ink" href="rp.html#normativa">Leer la normativa</a></div>`;
+          ? `<div class="adm-card"><h2>¡Enhorabuena, ha aprobado!</h2><p>Ha acertado las ${r.total} preguntas. Ya puede preparar la ficha de su personaje${est.ficha.abierta ? '' : ' cuando se abran las fichas'}.</p><button class="btn-ink" data-ir="ficha">Ir a la ficha</button></div>`
+          : `<div class="adm-card"><h2>Esta vez no ha podido ser</h2><p>Ha acertado ${r.aciertos} de ${r.total} preguntas. Para pasar a la ficha hacen falta todas, y es normal que alguna se resista la primera vez.</p><p>Le recomendamos repasar la normativa con calma. Podrá volver a intentarlo dentro de ${horas(Datos.examen.esperaHoras)}: le esperamos.</p><a class="btn-ink" href="rp.html#normativa">Repasar la normativa</a></div>`;
         enlazar();
       } catch (x) { document.getElementById('err').textContent = x.message; }
     });

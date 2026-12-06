@@ -54,7 +54,7 @@ const COSMETICOS = [
    demostración en local: NUNCA pongas aquí las reales, este archivo es público. */
 const EXAMEN = {
   aprobado: 100,         // porcentaje mínimo para aprobar: hay que acertarlas todas
-  esperaHoras: 24,       // tiempo para repetir si se suspende
+  esperaHoras: 1,        // horas para repetir si se suspende (en Supabase: ajustes_web «examen_espera_horas»)
   preguntas: [
     { id: 1, primera: true, pregunta: 'Pregunta de ejemplo (demostración): ¿acepta las normas?', opciones: ['Sí', 'No'], correcta: 0 },
     { id: 2, pregunta: 'Pregunta de ejemplo (demostración): elija la a.', opciones: ['Esta', 'Esta no', 'Tampoco', 'Ninguna'], correcta: 0 },
