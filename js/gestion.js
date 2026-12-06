@@ -381,12 +381,12 @@
           <button class="btn">Guardar</button>
         </form>`).join('')}</div>
         <h2 class="admin__h2">Casas · equilibrio automático</h2>
-        <p class="admin__help">Ya no hay plazas fijas: las casas se equilibran solas. Una casa está <b>llena</b> cuando tiene ${casas[0] ? casas[0].margen : 3} alumnos más que la más vacía (cuentan las fichas aprobadas y las que están en revisión con esa casa prevista). Al enviar la ficha, a cada jugador le toca la primera casa de su orden que no esté llena; si su primera opción lo está, puede esperar plaza en ella o aceptar otra. Al aprobar, la casa que le toca sale ya elegida, y siempre puedes cambiarla.</p>
+        <p class="admin__help">Ya no hay plazas fijas: las casas se equilibran solas. Una casa está <b>llena</b> cuando tiene ${casas[0] ? casas[0].margen : 3} alumnos más que la más vacía (cuentan las fichas aprobadas, las que están en revisión y las plazas reservadas mientras alguien escribe su ficha, 48 horas). Al enviar la ficha, a cada jugador le toca la primera casa de su orden que no esté llena; si su primera opción lo está, puede esperar plaza en ella o aceptar otra. Al aprobar, la casa que le toca sale ya elegida, y siempre puedes cambiarla.</p>
         <div class="casas">${casas.map((c) => {
           const max = Math.max(1, ...casas.map((x) => x.total));
           return `<div class="casa casa--${esc(c.nombre.toLowerCase())} ${c.llena ? 'is-llena' : ''}"><b>${esc(c.nombre)}</b> <span class="casa__estado">${c.llena ? 'Llena ahora' : 'Con plaza'}</span>
             <div class="casa__bar"><i style="width:${Math.round(c.total / max * 100)}%"></i></div>
-            <small>${c.aprobadas} aprobados · ${c.en_revision} en revisión${c.en_espera ? ` · ${c.en_espera} esperando plaza` : ''}</small></div>`;
+            <small>${c.aprobadas} aprobados · ${c.en_revision} en revisión${c.reservadas ? ` · ${c.reservadas} con plaza reservada` : ''}${c.en_espera ? ` · ${c.en_espera} esperando plaza` : ''}</small></div>`;
         }).join('')}</div>
         <form class="casas-margen" id="margen"><label>Margen de equilibrio <input name="m" type="number" min="1" max="50" value="${casas[0] ? casas[0].margen : 3}"></label>
           <button class="btn btn--line">Guardar</button><small class="admin__help">Cuántos alumnos más que la casa más vacía puede tener una casa antes de cerrarse. Con muchos alumnos sube solo (10 % de la media).</small></form>`;

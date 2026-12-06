@@ -2079,3 +2079,8 @@ body[data-page="metaverse"] { background: #07040f; }
 .adm-chips label:has(input:focus-visible) span { outline: 2px solid #7d1a28; outline-offset: 2px; }
 .adm-chips .adm-help { display: block; margin-top: 6px; }
 @media (max-width: 620px) { .adm-casa__ops { grid-template-columns: 1fr 1fr; } }
+/* ficha: plaza reservada y espera indefinida */
+.casa-op__est.is-mia { background: #2b1e10; color: #f6ecd2; }
+.adm-reserva { margin: 12px 0 0; border-left-color: #2f5a24; background: rgba(80,140,60,.12); }
+.adm-llena__aviso { margin: 8px 0 0 !important; font: 15px/1.4 var(--f-book); }
+.adm-form .adm-chips__otro { display: grid; gap: 4px; max-width: 320px; margin: 10px 0 0 !important; font: 400 17px/1.2 var(--f-fell) !important; }

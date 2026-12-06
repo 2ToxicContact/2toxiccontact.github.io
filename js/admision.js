@@ -30,7 +30,7 @@
   /* CAMBIA: añade o quita preguntas de la ficha aquí (la casa va aparte, al principio) */
   const CAMPOS = [
     { n: 'nombre', l: 'Nombre y apellidos', t: 'text', max: 50, ayuda: 'Inventado: ni de la saga ni de otra obra, ni con apellidos de la saga.' },
-    { n: 'genero', l: 'Género', t: 'chips', op: ['Mujer', 'Hombre', 'No binario', 'Otro'] },
+    { n: 'genero', l: 'Género', t: 'chips', op: ['Mujer', 'Hombre', 'No binario', 'Otro'], otro: '¿Cuál?' },
     { n: 'edad', l: 'Edad', t: 'numero', min: 18, max: 120, ayuda: 'La mayoría despierta a los 18 años, pero hay despertares tardíos a cualquier edad adulta. La edad tiene que encajar con su historia.' },
     { n: 'despertar', l: 'Su Despertar', t: 'chips', op: DESPERTARES, ayuda: 'Si tiene más de 18 años, su Despertar es tardío. Lo explica «El Despertar tardío», en El mundo de la Gaceta.' },
     { n: 'nacionalidad', l: 'Nacionalidad (país)', t: 'pais', ayuda: 'Escribe y elige su país. Llegan alumnos de todo el mundo: muchas escuelas mágicas fueron destruidas en la guerra.' },
@@ -152,16 +152,19 @@
     }
     if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Su casa, nombre y apellidos, edad (18 años o más; se admiten despertares tardíos), nacionalidad, linaje, género, su postura ante el Velo, descripción física y psicológica, objetivos, debilidades e historia. La revisa el staff.'); return; }
     if (!est.examen.aprobado && !staff) { panel.innerHTML = `<div class="adm-card"><h2>Antes, el examen</h2><p>Para enviar la ficha hay que aprobar el examen de whitelist.</p><button class="btn-ink" data-ir="examen">Ir al examen</button></div>`; enlazar(); return; }
-    let casas = [];
-    try { casas = await Datos.admision.casas(); } catch (x) { casas = []; }
+    let casas = [], reserva = null;
+    try { [casas, reserva] = await Promise.all([Datos.admision.casas(), Datos.admision.miReserva().catch(() => null)]); } catch (x) { casas = casas || []; }
     const info = (n) => casas.find((c) => c.nombre === n) || {};
+    const mia = (n) => !!(reserva && reserva.casa === n);
+    const llena = (n) => !!info(n).llena && !mia(n);          // su propia reserva no le cierra la casa
+    const estadoCasa = (n) => mia(n) ? { t: 'Reservada para ti', k: 'is-mia' } : info(n).llena ? { t: 'Llena ahora', k: 'is-llena' } : { t: 'Con plaza', k: '' };
     const previos = (f.estado === 'cambios' || f.estado === 'rechazada') ? (f.datos || {}) : {};
-    const casaPrevia = previos.casa || previos.casa_prevista || (Array.isArray(previos.casas) ? previos.casas[0] : '');
+    const casaPrevia = previos.casa || previos.casa_prevista || (Array.isArray(previos.casas) ? previos.casas[0] : '') || (reserva ? reserva.casa : '');
     const aviso = f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(f.nota)}</i>` : ''}. Puedes enviar otra.</p>` : '';
     panel.innerHTML = `<form class="adm-card adm-form" id="f" novalidate>
       <h2>Ficha de personaje</h2>${aviso}
       ${AVISO_FICHA}
-      ${campoCasa(casaPrevia, info)}
+      ${campoCasa(casaPrevia, estadoCasa)}
       ${CAMPOS.map((c) => campo(c, previos[c.n])).join('')}
       <datalist id="paises">${PAISES.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
       <fieldset class="adm-checks">
@@ -182,28 +185,52 @@
       t.addEventListener('input', up); up();
     });
 
-    // la casa: si está llena, que elija esperar plaza o escoger otra
+    // la casa: si tiene plaza se le reserva mientras escribe; si está llena, esperar o escoger otra
     let esperar = !!previos.en_espera;
     const caja = form.querySelector('#casaLlena');
+    const hastaTxt = (iso) => new Date(iso).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    function pintarEstados() {
+      form.querySelectorAll('.casa-op').forEach((l) => {
+        const n = l.querySelector('input').value, e = estadoCasa(n), s = l.querySelector('.casa-op__est');
+        s.textContent = e.t; s.className = `casa-op__est ${e.k}`;
+        l.classList.toggle('is-on', l.querySelector('input').checked);
+      });
+    }
+    async function reservar(n) {
+      try { reserva = await Datos.admision.reservarCasa(n); }
+      catch (x) { try { casas = await Datos.admision.casas(); } catch (y) { /* se queda como estaba */ } caja.innerHTML = `<p class="adm-note adm-note--bad">${esc(x.message)}</p>`; pintarEstados(); return pintarCasa(); }
+      pintarEstados(); pintarCasa();
+    }
     function pintarCasa() {
       const elegida = (form.querySelector('input[name="casa"]:checked') || {}).value;
-      form.querySelectorAll('.casa-op').forEach((l) => l.classList.toggle('is-on', l.querySelector('input').checked));
-      if (!elegida || !info(elegida).llena) { esperar = false; caja.innerHTML = ''; return; }
-      const libres = casas.filter((c) => !c.llena).map((c) => c.nombre);
+      pintarEstados();
+      if (!elegida) { caja.innerHTML = ''; return; }
+      if (!llena(elegida)) {
+        esperar = false;
+        if (!mia(elegida)) { caja.innerHTML = '<p class="adm-help">Reservando tu plaza…</p>'; reservar(elegida); return; }
+        caja.innerHTML = `<p class="adm-note adm-reserva">✓ <b>Plaza reservada en ${esc(elegida)}</b> hasta el ${esc(hastaTxt(reserva.hasta))}, para que nadie te la quite mientras escribes. Si no envías la ficha antes, la plaza se libera.</p>`;
+        return;
+      }
+      const libres = casas.filter((c) => !llena(c.nombre)).map((c) => c.nombre);
       caja.innerHTML = `<div class="adm-note adm-llena" role="alert"><p><b>${esc(elegida)} está llena ahora mismo.</b> Las casas se equilibran para que todas tengan más o menos los mismos alumnos. ¿Qué prefieres?</p>
         <div class="adm-llena__ops">
           <button type="button" class="btn-ink ${esperar ? '' : 'btn-ink--line'}" data-dec="esperar">${esperar ? '✓ ' : ''}Esperar plaza en ${esc(elegida)}</button>
           ${libres.length ? `<span class="adm-llena__o">o elige otra casa con plaza y adapta tu historia:</span>${libres.map((n) => `<button type="button" class="btn-ink btn-ink--line" data-otra="${esc(n)}">${esc(n)}</button>`).join('')}` : ''}
         </div>
-        <small class="adm-help">${esperar ? `Tu ficha quedará guardada y el staff la revisará cuando haya hueco en ${esc(elegida)}.` : 'Si esperas, tu ficha quedará guardada y el staff la revisará cuando haya hueco.'}</small></div>`;
-      caja.querySelector('[data-dec]').addEventListener('click', () => { esperar = true; pintarCasa(); });
+        <p class="adm-llena__aviso"><b>El tiempo de espera es indefinido</b> y puede ser más largo de lo esperado: depende de que entren alumnos en las demás casas. ${esperar ? `Tu ficha quedará guardada y el staff la revisará cuando haya hueco en ${esc(elegida)}.` : 'Si esperas, tu ficha quedará guardada y el staff la revisará cuando haya hueco.'}</p></div>`;
+      caja.querySelector('[data-dec]').addEventListener('click', () => { esperar = true; if (reserva) Datos.admision.reservarCasa(null).then(() => { reserva = null; pintarCasa(); }).catch(() => {}); pintarCasa(); });
       caja.querySelectorAll('[data-otra]').forEach((b) => b.addEventListener('click', () => {
         form.querySelector(`input[name="casa"][value="${b.dataset.otra}"]`).checked = true; esperar = false; pintarCasa();
         form.querySelector('.adm-casa').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }));
     }
     form.querySelectorAll('input[name="casa"]').forEach((r) => r.addEventListener('change', () => { esperar = false; pintarCasa(); }));
-    form.querySelectorAll('.adm-chips input').forEach((r) => r.addEventListener('change', () => r.closest('.adm-chips').querySelectorAll('label').forEach((l) => l.classList.toggle('is-on', l.querySelector('input').checked))));
+    form.querySelectorAll('.adm-chips input[type="radio"]').forEach((r) => r.addEventListener('change', () => {
+      const g = r.closest('.adm-chips');
+      g.querySelectorAll('.adm-chips__ops label').forEach((l) => l.classList.toggle('is-on', l.querySelector('input').checked));
+      const otro = g.querySelector('.adm-chips__otro');
+      if (otro) { otro.hidden = r.value !== 'Otro'; if (!otro.hidden) otro.querySelector('input').focus(); }
+    }));
     pintarCasa();
 
     form.addEventListener('submit', async (ev) => {
@@ -213,13 +240,19 @@
       if (!form.elements.c1.checked) return fallo('Lee el aviso del principio y marca que tu personaje lo cumple.', form.querySelector('.adm-aviso'));
       const d = Object.fromEntries(new FormData(form)); ['c1', 'c2', 'c3'].forEach((k) => delete d[k]);
       if (!d.casa) return fallo('Elige la casa de tu personaje.', form.querySelector('.adm-casa'));
-      if (info(d.casa).llena && !esperar) return fallo(`${d.casa} está llena: elige esperar plaza o escoge otra casa.`, form.querySelector('.adm-casa'));
+      if (llena(d.casa) && !esperar) return fallo(`${d.casa} está llena: elige esperar plaza o escoge otra casa.`, form.querySelector('.adm-casa'));
       for (const c of CAMPOS) {
         const v = String(d[c.n] || '').trim(); d[c.n] = v;
         const el = form.elements[c.n] && (form.elements[c.n].length ? form.elements[c.n][0] : form.elements[c.n]);
         if (!/^(imagen|historia_enlace)$/.test(c.n) && !v) return fallo(`Falta: ${c.l}.`, el);
         if (MIN[c.n] && v.length < MIN[c.n]) return fallo(`«${c.l}» necesita al menos ${MIN[c.n]} caracteres.`, el);
       }
+      if (d.genero === 'Otro') {
+        const cual = String(d.genero_otro || '').trim();
+        if (!cual) return fallo('Has elegido «Otro» en género: escribe cuál.', form.elements.genero_otro);
+        d.genero = 'Otro: ' + cual;
+      }
+      delete d.genero_otro;
       if (palabras(d.historia) < MIN_PALABRAS) return fallo(`La historia necesita al menos ${MIN_PALABRAS} palabras (lleva ${palabras(d.historia)}).`, form.elements.historia);
       if (d.historia_enlace && !DRIVE_OK.test(d.historia_enlace)) return fallo('El enlace de la historia tiene que ser de Google Drive o Google Docs (empieza por https://drive.google.com o https://docs.google.com).', form.elements.historia_enlace);
       if (d.imagen && !IMAGEN_OK.test(d.imagen)) return fallo('La imagen tiene que ser un enlace de Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation).', form.elements.imagen);
@@ -243,18 +276,24 @@
     });
   }
   /* la casa, al principio: una sola, con su estado */
-  function campoCasa(valor, info) {
+  function campoCasa(valor, estadoCasa) {
     const LEMA = { Gryffindor: 'el Deber', Slytherin: 'los Puentes', Ravenclaw: 'el Silencio', Hufflepuff: 'la Cosecha' };
     return `<fieldset class="adm-casa"><legend>Su casa</legend>
-      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>.</p>
+      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>. Al elegir una con plaza, te la guardamos 48 horas mientras escribes.</p>
       <div class="adm-casa__ops">${['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].map((n) => `<label class="casa-op casa-op--${n.toLowerCase()} ${valor === n ? 'is-on' : ''}">
-        <input type="radio" name="casa" value="${n}" ${valor === n ? 'checked' : ''}><b>${n}</b><i>${LEMA[n]}</i><span class="casa-op__est ${info(n).llena ? 'is-llena' : ''}">${info(n).llena ? 'Llena ahora' : 'Con plaza'}</span></label>`).join('')}</div>
+        <input type="radio" name="casa" value="${n}" ${valor === n ? 'checked' : ''}><b>${n}</b><i>${LEMA[n]}</i><span class="casa-op__est ${estadoCasa(n).k}">${estadoCasa(n).t}</span></label>`).join('')}</div>
       <div id="casaLlena"></div></fieldset>`;
   }
   function campo(c, valor) {
     const v = valor == null ? '' : esc(valor), id = 'f-' + c.n;
     const ayuda = c.ayuda ? `<small class="adm-help">${esc(c.ayuda)}</small>` : '';
-    if (c.t === 'chips') return `<fieldset class="adm-chips" data-grupo="${c.n}"><legend>${esc(c.l)}</legend><div class="adm-chips__ops">${c.op.map((o) => `<label class="${o === valor ? 'is-on' : ''}"><input type="radio" name="${c.n}" value="${esc(o)}" ${o === valor ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>${ayuda}</fieldset>`;
+    if (c.t === 'chips') {
+      // «Otro: …» guardado → marca «Otro» y rellena el texto
+      const otroTxt = c.otro && /^Otro: /.test(String(valor || '')) ? String(valor).slice(6) : '';
+      const sel = otroTxt ? 'Otro' : valor;
+      const otro = c.otro ? `<label class="adm-chips__otro" ${sel === 'Otro' ? '' : 'hidden'}>${esc(c.otro)}<input name="${c.n}_otro" maxlength="40" value="${esc(otroTxt)}" autocomplete="off"></label>` : '';
+      return `<fieldset class="adm-chips" data-grupo="${c.n}"><legend>${esc(c.l)}</legend><div class="adm-chips__ops">${c.op.map((o) => `<label class="${o === sel ? 'is-on' : ''}"><input type="radio" name="${c.n}" value="${esc(o)}" ${o === sel ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>${otro}${ayuda}</fieldset>`;
+    }
     if (c.t === 'numero') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="number" inputmode="numeric" min="${c.min}" max="${c.max}" step="1" value="${v}" required>${ayuda}</label>`;
     if (c.t === 'pais') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="text" list="paises" value="${v}" autocomplete="off" placeholder="Empieza a escribir: España, Reino Unido, México…">${ayuda}</label>`;
     if (c.t === 'historia') return `<label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="20000">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;

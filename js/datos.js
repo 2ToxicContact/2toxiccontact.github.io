@@ -55,6 +55,7 @@ const EXAMEN = {
   aprobado: 100,         // porcentaje mínimo para aprobar: hay que acertarlas todas
   esperaHoras: 24,       // tiempo para repetir si se suspende
   preguntas: [
+    {"id": 13, "primera": true, "pregunta": "¿Acepta ser baneado sin previo aviso en caso de incumplir la normativa de forma consciente, deliberada o en repetidas ocasiones habiendo sido previamente alertado?", "opciones": ["Sí, lo acepto", "No"], "correcta": 0},
     {"id": 1, "pregunta": "Su personaje se entera por un directo o por Discord de dónde se esconde alguien. ¿Puede usarlo en el rol?", "opciones": ["Sí, si nadie se da cuenta", "Solo si es importante para la trama", "No: es metagaming (MG), usar información que su personaje no conoce", "Sí, si lo cuenta otro jugador"], "correcta": 2},
     {"id": 2, "pregunta": "¿Qué es el powergaming (PG)?", "opciones": ["Intentar «ganar» siempre las escenas a costa de la diversión y el rol de los demás", "Rolear con un modulador de voz", "Hablar en Discord sobre el juego", "Ausentarse un momento del teclado"], "correcta": 0},
     {"id": 3, "pregunta": "¿Qué hace falta para matar de forma permanente (CK) a otro personaje?", "opciones": ["Que los dos jugadores estén de acuerdo", "Basta con ganar un duelo", "Que el personaje sea mayor de 30 años", "Un rol de larga duración y la aprobación previa del staff, con pruebas en vídeo"], "correcta": 3},
@@ -163,13 +164,15 @@ const Datos = (() => {
       ]
     };
   }
+  function reservaDemo() { const r = cargar().reservaCasa; return r && new Date(r.hasta) > new Date() ? r : null; }
   function casasDemo() {
     const d = cargar();
     const base = CASAS.map((nombre) => ({
       nombre,
       aprobadas: d.personajes.filter((c) => c.casa === nombre && c.estado === 'aprobada').length,
       en_revision: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && !s.datos.en_espera).length,
-      en_espera: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && s.datos.en_espera).length
+      en_espera: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && s.datos.en_espera).length,
+      reservadas: reservaDemo() && reservaDemo().casa === nombre ? 1 : 0
     }));
     return equilibrar(base, d.margenCasas || 3);
   }
@@ -313,7 +316,7 @@ const Datos = (() => {
           ficha: { abierta: !!conv('ficha').abierta, estado: fichaOk ? 'aprobada' : ficha ? ficha.estado : 'sin', nota: ficha ? ficha.nota : '', datos: ficha ? ficha.datos : (pjA && pjA.ficha) || null }
         };
       },
-      async preguntas() { return EXAMEN.preguntas.map(({ id, pregunta, opciones }) => ({ id, pregunta, opciones })).sort(() => Math.random() - 0.5); },
+      async preguntas() { return EXAMEN.preguntas.map(({ id, pregunta, opciones, primera }) => ({ id, pregunta, opciones, primera: !!primera, r: Math.random() })).sort((a, b) => (b.primera - a.primera) || (a.r - b.r)); },
       async corregir(respuestas) {
         const est = await demo.admision.estado();
         if (!est.examen.abierto && cargar().yo.rol !== 'staff') throw new Error('El examen está cerrado');
@@ -324,6 +327,18 @@ const Datos = (() => {
         cargar().examenes.push(r); guardar(); return r;
       },
       async casas() { return casasDemo(); },
+      async miReserva() { return reservaDemo(); },
+      async reservarCasa(c) {
+        const d = cargar();
+        if (!c) { delete d.reservaCasa; guardar(); return null; }
+        const mia = reservaDemo();
+        if (!mia || mia.casa !== c) {
+          delete d.reservaCasa;
+          if ((casasDemo().find((x) => x.nombre === c) || {}).llena) throw new Error(`${c} acaba de llenarse: espera plaza en ella o elige otra casa`);
+        }
+        d.reservaCasa = { casa: c, hasta: new Date(Date.now() + 48 * 3600000).toISOString() }; guardar();
+        return d.reservaCasa;
+      },
       async enviarFicha(datos) {
         const est = await demo.admision.estado(), staff = cargar().yo.rol === 'staff';
         if (!est.ficha.abierta && !staff) throw new Error('Las fichas están cerradas');
@@ -336,8 +351,10 @@ const Datos = (() => {
         if (!CASAS.includes(datos.casa)) throw new Error('Elige la casa de tu personaje');
         const casas = casasDemo(), esperar = !!datos.esperar;
         const llena = !!(casas.find((c) => c.nombre === datos.casa) || {}).llena;
-        if (llena && !esperar) throw new Error(`${datos.casa} está llena ahora mismo: espera plaza en ella o elige otra casa`);
-        const d = { ...datos, edad: anos, casa_prevista: datos.casa, en_espera: esperar && llena };
+        const reservada = !!(reservaDemo() && reservaDemo().casa === datos.casa);
+        if (llena && !reservada && !esperar) throw new Error(`${datos.casa} está llena ahora mismo: espera plaza en ella o elige otra casa`);
+        delete cargar().reservaCasa;
+        const d = { ...datos, edad: anos, casa_prevista: datos.casa, en_espera: esperar && !reservada && llena };
         delete d.esperar; delete d.casa_asignada; delete d.casas;
         cargar().solicitudes.push({ id: uid(), tipo: 'ficha', perfil: cargar().yo.usuario, personaje: datos.nombre, datos: d, estado: 'pendiente', nota: '', creado: ahora() }); guardar();
       }
@@ -595,6 +612,8 @@ const Datos = (() => {
       async preguntas() { return ok(await (await cliente()).rpc('examen_preguntas_ver')); },
       async corregir(respuestas) { return ok(await (await cliente()).rpc('examen_corregir', { respuestas })); },
       async casas() { return ok(await (await cliente()).rpc('casas_estado')); },
+      async miReserva() { return ok(await (await cliente()).rpc('mi_reserva_casa')) || null; },
+      async reservarCasa(c) { return ok(await (await cliente()).rpc('casa_reservar', { c: c || null })) || null; },
       async enviarFicha(datos) { ok(await (await cliente()).rpc('ficha_enviar', { d: datos })); }
     },
 
