@@ -5,7 +5,7 @@
      aprobar / pedir cambios / rechazar, exportar a PDF,
      copia de seguridad y borrar las ya resueltas.
    - Exámenes: resultados del examen de whitelist.
-   - Convocatorias y casas: abrir y cerrar procesos, plazas por casa.
+   - Convocatorias y casas: abrir y cerrar procesos y ver el equilibrio de las casas.
    ========================================================= */
 (function () {
   const root = document.getElementById('admin');
@@ -280,11 +280,22 @@
       const [todas, casas] = await Promise.all([Datos.gestion.solicitudes(), Datos.gestion.casas()]);
       let tipo = '', estado = 'pendiente';
       const filtradas = () => todas.filter((s) => (!tipo || s.tipo === tipo) && (!estado || s.estado === estado));
+      // la casa que le toca: la prevista al enviar (o la de su espera) o, si no la hay, la primera de su orden que no esté llena
+      function sugerencia(d, casas) {
+        const info = (n) => casas.find((c) => c.nombre === n) || {};
+        if (d.en_espera && d.casa_prevista) {
+          return info(d.casa_prevista).llena
+            ? { casa: d.casa_prevista, espera: true, motivo: `Espera plaza en ${d.casa_prevista}, que sigue llena. Si la aprueba ahora, desequilibra las casas.` }
+            : { casa: d.casa_prevista, motivo: `Esperaba plaza en ${d.casa_prevista}: ya hay hueco` };
+        }
+        if (d.casa_prevista) return { casa: d.casa_prevista, motivo: d.casa_prevista === (d.casas || [])[0] ? 'Su primera opción (prevista al enviar la ficha)' : `Prevista al enviar: su ${(d.casas || []).indexOf(d.casa_prevista) + 1}.ª opción, las anteriores estaban llenas` };
+        return Datos.casaSugerida(d.casas, casas);
+      }
       function lista() {
         const l = filtradas();
         el.querySelector('#lista').innerHTML = l.length ? l.map((s) => {
           const ficha = s.tipo === 'ficha';
-          const sug = ficha && s.datos && s.datos.casas ? Datos.casaSugerida(s.datos.casas, casas) : null;
+          const sug = ficha && s.datos && s.datos.casas ? sugerencia(s.datos, casas) : null;
           const abierta = s.estado === 'pendiente';
           return `<article class="req">
             <header><span class="tag-s">${esc(TIPOS[s.tipo] || s.tipo)}</span><b>${esc((s.datos && s.datos.nombre) || s.personaje || s.perfil)}</b><small>${esc(s.perfil)} · ${fecha(s.creado)}</small><span class="pill pill--${esc(s.estado)}">${ESTADOS[s.estado] || esc(s.estado)}</span>
@@ -292,7 +303,7 @@
             <details ${abierta ? 'open' : ''}><summary>Ver la ${ficha ? 'ficha completa' : 'solicitud'}</summary>
               <dl>${filas(s.datos).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>
             ${abierta ? `<div class="req__act">
-              ${sug ? `<label class="casa-pick">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
+              ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)} · Su orden: ${esc((s.datos.casas || []).join(' › '))}</small></label>` : ''}
               <input placeholder="Nota para el jugador (obligatoria si pides cambios o rechazas)" data-nota="${esc(s.id)}">
               <button class="btn" data-res="aprobada" data-id="${esc(s.id)}">Aprobar</button>
               ${ficha ? `<button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>` : ''}
@@ -368,22 +379,24 @@
           <label>Plazas (vacío = sin límite)<input name="cupo" type="number" min="1" value="${k.cupo == null ? '' : esc(k.cupo)}"></label>
           <button class="btn">Guardar</button>
         </form>`).join('')}</div>
-        <h2 class="admin__h2">Casas</h2>
-        <p class="admin__help">Al aprobar una ficha se sugiere la primera casa de la lista del jugador que tenga sitio; si todas están llenas, la que tenga más hueco. Siempre puedes cambiarla antes de aprobar.</p>
+        <h2 class="admin__h2">Casas · equilibrio automático</h2>
+        <p class="admin__help">Ya no hay plazas fijas: las casas se equilibran solas. Una casa está <b>llena</b> cuando tiene ${casas[0] ? casas[0].margen : 3} alumnos más que la más vacía (cuentan las fichas aprobadas y las que están en revisión con esa casa prevista). Al enviar la ficha, a cada jugador le toca la primera casa de su orden que no esté llena; si su primera opción lo está, puede esperar plaza en ella o aceptar otra. Al aprobar, la casa que le toca sale ya elegida, y siempre puedes cambiarla.</p>
         <div class="casas">${casas.map((c) => {
-          const pct = c.cupo ? Math.min(100, Math.round(c.ocupadas / c.cupo * 100)) : 0;
-          return `<form class="casa casa--${esc(c.nombre.toLowerCase())}" data-casa="${esc(c.nombre)}"><b>${esc(c.nombre)}</b>
-            <div class="casa__bar"><i style="width:${pct}%"></i></div><small>${c.ocupadas} de ${c.cupo || '∞'} plazas</small>
-            <label>Plazas <input name="cupo" type="number" min="0" value="${c.cupo || ''}"></label><button class="btn btn--line">Guardar</button></form>`;
-        }).join('')}</div>`;
+          const max = Math.max(1, ...casas.map((x) => x.total));
+          return `<div class="casa casa--${esc(c.nombre.toLowerCase())} ${c.llena ? 'is-llena' : ''}"><b>${esc(c.nombre)}</b> <span class="casa__estado">${c.llena ? 'Llena ahora' : 'Con plaza'}</span>
+            <div class="casa__bar"><i style="width:${Math.round(c.total / max * 100)}%"></i></div>
+            <small>${c.aprobadas} aprobados · ${c.en_revision} en revisión${c.en_espera ? ` · ${c.en_espera} esperando plaza` : ''}</small></div>`;
+        }).join('')}</div>
+        <form class="casas-margen" id="margen"><label>Margen de equilibrio <input name="m" type="number" min="1" max="50" value="${casas[0] ? casas[0].margen : 3}"></label>
+          <button class="btn btn--line">Guardar</button><small class="admin__help">Cuántos alumnos más que la casa más vacía puede tener una casa antes de cerrarse. Con muchos alumnos sube solo (10 % de la media).</small></form>`;
       el.querySelectorAll('.conv-card').forEach((f) => f.addEventListener('submit', async (e) => {
         e.preventDefault(); const d = new FormData(f);
         await Datos.gestion.guardarConvocatoria(f.dataset.id, { titulo: d.get('titulo'), texto: d.get('texto'), abierta: d.get('abierta') === 'on', cupo: d.get('cupo') ? +d.get('cupo') : null });
         pintar();
       }));
-      el.querySelectorAll('.casa').forEach((f) => f.addEventListener('submit', async (e) => {
-        e.preventDefault(); await Datos.gestion.guardarCupo(f.dataset.casa, +new FormData(f).get('cupo') || 0); pintar();
-      }));
+      el.querySelector('#margen').addEventListener('submit', async (e) => {
+        e.preventDefault(); await Datos.gestion.guardarMargen(+new FormData(e.target).get('m') || 3); pintar();
+      });
     }
   };
 

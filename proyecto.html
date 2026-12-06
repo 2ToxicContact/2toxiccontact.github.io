@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=64a84748">
+  <link rel="stylesheet" href="css/site.css?v=31c9ed4f">
 </head>
 <body data-page="proyecto">
   <header class="nav" id="nav">
@@ -37,29 +37,29 @@
 
   <main class="case">
     <article class="dossier">
-      <div class="dossier__top"><span>2Toxic · Expediente P-02</span><span>Copia 1 de 1</span><span>No sacar de la sala</span></div>
-      <h1>Proyecto <span class="x" aria-label="nombre tachado">██████</span></h1>
-      <p>Este expediente describe el segundo proyecto de 2Toxic: un videojuego propio, desarrollado desde cero por el equipo. Su nombre, su género y su fecha de presentación están <span class="x">████████████████</span> y no se harán públicos hasta que <span class="x">████ ███████ ██████ ███</span>.</p>
-      <p>Se ruega no preguntar por <span class="x">███████</span> en el Discord. <span class="x">██ ████████ ███████████ ████ ██ ████████</span>.</p>
+      <div class="dossier__top"><span data-i18n="dTop1">2Toxic · Expediente P-02</span><span data-i18n="dTop2">Copia 1 de 1</span><span data-i18n="dTop3">No sacar de la sala</span></div>
+      <h1><span data-i18n="pjNombre">Proyecto</span> <span class="x" aria-label="nombre tachado">██████</span></h1>
+      <p data-i18n="dP1">Este expediente describe el proyecto de 2Toxic para todos: un videojuego propio, desarrollado desde cero por el equipo. Su nombre, su género y su fecha de presentación están <span class="x">████████████████</span> y no se harán públicos hasta que <span class="x">████ ███████ ██████ ███</span>.</p>
+      <p data-i18n="dP2">Se ruega no preguntar por <span class="x">███████</span> en el Discord. <span class="x">██ ████████ ███████████ ████ ██ ████████</span>.</p>
       <!-- CAMBIA: destapa campos cuando quieras soltar pistas -->
       <dl class="fields">
-        <div><dt>Nombre</dt><dd><span class="x">████████████</span></dd></div>
-        <div><dt>Género</dt><dd><span class="x">██████████</span></dd></div>
-        <div><dt>Motor</dt><dd><span class="x">██████</span></dd></div>
-        <div><dt>Plataformas</dt><dd><span class="x">████████</span></dd></div>
-        <div><dt>Estudio</dt><dd>2Toxic</dd></div>
-        <div><dt>Estado</dt><dd>En desarrollo</dd></div>
-        <div><dt>Presentación</dt><dd><span class="x">██ ██ ████</span></dd></div>
+        <div><dt data-i18n="dNombre">Nombre</dt><dd><span class="x">████████████</span></dd></div>
+        <div><dt data-i18n="dGenero">Género</dt><dd><span class="x">██████████</span></dd></div>
+        <div><dt data-i18n="dMotor">Motor</dt><dd><span class="x">██████</span></dd></div>
+        <div><dt data-i18n="dPlat">Plataformas</dt><dd><span class="x">████████</span></dd></div>
+        <div><dt data-i18n="dEstudio">Estudio</dt><dd>2Toxic</dd></div>
+        <div><dt data-i18n="dEstado">Estado</dt><dd data-i18n="dEnDes">En desarrollo</dd></div>
+        <div><dt data-i18n="dPres">Presentación</dt><dd><span class="x">██ ██ ████</span></dd></div>
       </dl>
       <figure class="fig">
-        <div class="fig__box"><div class="stamp">CLASIFICADO</div><span>Imagen retirada</span></div>
+        <div class="fig__box"><div class="stamp" data-i18n="dSello">CLASIFICADO</div><span data-i18n="dRetirada">Imagen retirada</span></div>
         <figcaption>Fig. 1 · <span class="x">██████████████████</span></figcaption>
       </figure>
-      <p class="dossier__sign">Firmado: <span class="x">██████████</span>, Dirección de 2Toxic.</p>
+      <p class="dossier__sign" data-i18n="dFirma">Firmado: <span class="x">██████████</span>, Dirección de 2Toxic.</p>
     </article>
     <div class="case__after">
-      <p>Lo primero que se enseñe saldrá en Discord.</p>
-      <a href="#" data-discord target="_blank" rel="noopener" class="btn">Avisadme</a>
+      <p data-i18n="dDespues">Lo primero que se enseñe saldrá en Discord.</p>
+      <a href="#" data-discord target="_blank" rel="noopener" class="btn" data-i18n="dAvisad">Avisadme</a>
     </div>
   </main>
 
@@ -76,9 +76,10 @@
       </nav>
       <span>© <span data-year>2026</span> 2Toxic RP Community</span>
     </div>
-    <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
+    <p class="foot__legal" data-i18n="legal">Los proyectos de 2Toxic son proyectos de fans sin ánimo de lucro. No están afiliados ni respaldados por Warner Bros. Games, Avalanche Software, Wizarding World, Rockstar Games ni Take-Two Interactive. Las marcas citadas pertenecen a sus propietarios.</p>
   </footer>
 
   <script src="js/site.js?v=92ed1fb1" defer></script>
+  <script src="js/idioma.js?v=d5601a8a" defer></script>
 </body>
 </html>

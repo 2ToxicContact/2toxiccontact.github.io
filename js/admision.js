@@ -15,22 +15,25 @@
 
   /* ---------- campos de la ficha ---------- */
   const NACIONALIDADES = ['Inglesa', 'Escocesa', 'Galesa', 'Irlandesa', 'Española', 'Francesa', 'Alemana', 'Italiana', 'Portuguesa', 'Rumana', 'Búlgara', 'Rusa', 'Griega', 'Egipcia', 'India', 'China', 'Japonesa', 'Estadounidense', 'Mexicana', 'Argentina', 'Brasileña', 'Colombiana', 'Chilena'];
+  const DESPERTARES = ['A los 18 años, como la mayoría', 'Tardío: su Sello no se rompió a los 18 años', 'Tardío: su magia apareció ya de adulto'];
   const MIN = { familia: 80, fisica: 150, psicologica: 150, historia: 1000, objetivos: 60, debilidades: 60 };
   /* CAMBIA: añade o quita preguntas de la ficha aquí */
   const CAMPOS = [
     { n: 'nombre', l: 'Nombre y apellidos', t: 'text', max: 50, ayuda: 'No se permiten apellidos de personajes conocidos de la saga.' },
     { n: 'genero', l: 'Género', t: 'select', op: ['Mujer', 'Hombre', 'No binario', 'Otro'] },
+    { n: 'edad', l: 'Edad', t: 'numero', min: 18, max: 120, ayuda: 'La mayoría despierta a los 18 años, pero hay despertares tardíos a cualquier edad adulta. La edad tiene que encajar con su historia.' },
+    { n: 'despertar', l: 'Su Despertar', t: 'select', op: DESPERTARES, ayuda: 'Si tiene más de 18 años, su Despertar es tardío. Lo explica «El Despertar tardío», en El mundo de la Gaceta.' },
     { n: 'nacionalidad', l: 'Nacionalidad', t: 'lista', op: NACIONALIDADES, ayuda: 'Llegan alumnos de todo el mundo: muchas escuelas mágicas fueron destruidas en la guerra.' },
-    { n: 'sangre', l: 'Linaje', t: 'select', op: ['Sangre limpia', 'Mestiza', 'Nacida de muggles'], ayuda: 'Quien nace de muggles cruzó el Velo al cumplir 18 y dejó a su familia al otro lado.' },
+    { n: 'sangre', l: 'Linaje', t: 'select', op: ['Sangre limpia', 'Mestiza', 'Nacida de muggles'], ayuda: 'Quien nace de muggles cruzó el Velo al despertar su magia y dejó a su familia al otro lado.' },
     { n: 'velo', l: '¿Qué piensa del Velo?', t: 'select', op: ['Veladora: el Velo debe ser eterno', 'Puente: hay que volver a convivir con los muggles', 'Neutral', 'Lo guarda en secreto'] },
     { n: 'familia', l: '¿Qué hizo su familia en la Gran Fractura?', t: 'area', filas: 3 },
     { n: 'fisica', l: 'Descripción física', t: 'area', filas: 4 },
     { n: 'psicologica', l: 'Descripción psicológica', t: 'area', filas: 4 },
-    { n: 'historia', l: 'Historia', t: 'area', filas: 12, ayuda: 'Cuenta su vida desde que era pequeño y vivía con el Sello que bloqueaba su magia, hasta el día en que le llega la carta para la ceremonia en la que se rompe el Sello. Termina ahí: no elijas casa ni decidas nada de lo que pasa después.' },
+    { n: 'historia', l: 'Historia', t: 'area', filas: 12, ayuda: 'Cuenta su vida hasta el día en que le llega la carta para la ceremonia en la que se rompe el Sello: a los 18 años o, si despertó tarde, cuando su magia por fin despertó. Termina ahí: no elijas casa ni decidas nada de lo que pasa después.' },
     { n: 'objetivos', l: '¿Qué quiere conseguir?', t: 'area', filas: 3 },
     { n: 'debilidades', l: 'Miedos, defectos y debilidades', t: 'area', filas: 3, ayuda: 'Un personaje sin defectos no es creíble.' },
     { n: 'imagen', l: 'Imagen de referencia (opcional)', t: 'url', ayuda: 'Enlace a una imagen de cómo es tu personaje.' },
-    { n: 'casas', l: 'Casas, por orden de preferencia', t: 'casas', ayuda: 'La casa se decide en la ceremonia: se tiene en cuenta tu orden y el sitio que quede en cada una.' }
+    { n: 'casas', l: 'Casas, por orden de preferencia', t: 'casas', ayuda: 'La casa se decide en la ceremonia: se tiene en cuenta tu orden y que las cuatro casas tengan más o menos los mismos alumnos.' }
   ];
 
   async function arrancar() {
@@ -92,44 +95,55 @@
     if (e.esperaHasta) { panel.innerHTML = `<div class="adm-card"><h2>Casi</h2><p>Sacaste ${e.ultimo.aciertos} de ${e.ultimo.total}. Repasa la normativa en la Gaceta y vuelve a intentarlo el ${esc(fecha(e.esperaHasta))}.</p><a class="btn-ink" href="rp.html#normativa">Leer la normativa</a></div>`; return; }
     const qs = await Datos.admision.preguntas();
     panel.innerHTML = `<form class="adm-card adm-exam" id="f"><h2>Examen de whitelist</h2>
-      <p>${qs.length} preguntas sobre la normativa. Hace falta acertar el ${Datos.examen.aprobado} %. Si no lo apruebas, podrás repetirlo en ${Datos.examen.esperaHoras} horas.</p>
-      ${qs.map((q, i) => `<fieldset class="q"><legend><b>${i + 1}.</b> ${esc(q.pregunta)}</legend>${q.opciones.map((o, j) => `<label><input type="radio" name="q${q.id}" value="${j}" required> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
+      <p>${qs.length} preguntas tipo test sobre la normativa. <b>Hay que acertarlas todas</b> para pasar a la ficha. Si fallas alguna, podrás repetirlo en ${Datos.examen.esperaHoras} horas.</p>
+      ${qs.map((q, i) => `<fieldset class="q"><legend><b>${i + 1}.</b> ${esc(q.pregunta)}</legend>${q.opciones.map((o, j) => `<label><input type="radio" name="q${q.id}" value="${j}" required> <b class="q__l">${'abcd'[j] || j + 1})</b> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
       <p class="form-error" id="err" role="alert"></p>
       <button class="btn-ink">Entregar el examen</button></form>`;
     document.getElementById('f').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const fd = new FormData(ev.target), resp = {};
+      const sin = qs.findIndex((q) => fd.get('q' + q.id) == null);
+      if (sin >= 0) { document.getElementById('err').textContent = `Te falta contestar la pregunta ${sin + 1}.`; ev.target.querySelectorAll('fieldset.q')[sin].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       qs.forEach((q) => { resp[q.id] = Number(fd.get('q' + q.id)); });
       try {
         const r = await Datos.admision.corregir(resp);
         est = await Datos.admision.estado(); pintarPasos(); marcar('examen');
         panel.innerHTML = r.aprobado
           ? `<div class="adm-card"><h2>¡Aprobado!</h2><p>${r.aciertos} de ${r.total}. Ya puedes preparar tu ficha de personaje${est.ficha.abierta ? '' : ' cuando se abran las fichas'}.</p><button class="btn-ink" data-ir="ficha">Ir a la ficha</button></div>`
-          : `<div class="adm-card"><h2>No ha sido esta vez</h2><p>${r.aciertos} de ${r.total}. Repasa la normativa y vuelve dentro de ${Datos.examen.esperaHoras} horas.</p><a class="btn-ink" href="rp.html#normativa">Leer la normativa</a></div>`;
+          : `<div class="adm-card"><h2>No ha sido esta vez</h2><p>${r.aciertos} de ${r.total}: hay que acertarlas todas. Repasa la normativa y vuelve dentro de ${Datos.examen.esperaHoras} horas.</p><a class="btn-ink" href="rp.html#normativa">Leer la normativa</a></div>`;
         enlazar();
       } catch (x) { document.getElementById('err').textContent = x.message; }
     });
   }
 
   /* ---------- 3 · Ficha ---------- */
-  function pFicha() {
+  async function pFicha() {
     const f = est.ficha, staff = perfil && perfil.rol === 'staff';
+    let casas = [];
+    try { casas = await Datos.admision.casas(); } catch (x) { casas = []; }
+    const llena = (n) => !!(casas.find((c) => c.nombre === n) || {}).llena;
     if (f.estado === 'aprobada') { panel.innerHTML = `<div class="adm-card"><h2>Ficha aprobada</h2><p>${esc((f.datos || {}).nombre || 'Tu personaje')} ha sido convocado a la Ceremonia de Ruptura del Sello. Te ha llegado una carta.</p><a class="btn-ink" href="carta.html">Abrir la carta</a> <a class="btn-ink" href="espejo.html">Abrir mi Espejo</a></div>`; return; }
-    if (f.estado === 'pendiente') { panel.innerHTML = `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc((f.datos || {}).nombre || '')}. Te avisaremos por Discord.</p></div>`; return; }
-    if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Nombre y apellidos, 18 años, nacionalidad, linaje, género, su postura ante el Velo, descripción física y psicológica, objetivos, debilidades, historia y las cuatro casas por orden de preferencia. La revisa el staff.'); return; }
+    if (f.estado === 'pendiente') {
+      const dd = f.datos || {};
+      panel.innerHTML = dd.en_espera
+        ? `<div class="adm-card"><h2>Ficha en espera de plaza</h2><p>La ficha de ${esc(dd.nombre || '')} espera plaza en <b>${esc(dd.casa_prevista)}</b>, que ahora mismo está llena. El staff la revisará en cuanto haya hueco. Te avisaremos por Discord.</p></div>`
+        : `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc(dd.nombre || '')}. Te avisaremos por Discord.</p></div>`;
+      return;
+    }
+    if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Nombre y apellidos, edad (18 años o más; se admiten despertares tardíos), nacionalidad, linaje, género, su postura ante el Velo, descripción física y psicológica, objetivos, debilidades, historia y las cuatro casas por orden de preferencia. La revisa el staff.'); return; }
     if (!est.examen.aprobado && !staff) { panel.innerHTML = `<div class="adm-card"><h2>Antes, el examen</h2><p>Para enviar la ficha hay que aprobar el examen de whitelist.</p><button class="btn-ink" data-ir="examen">Ir al examen</button></div>`; enlazar(); return; }
     const previos = (f.estado === 'cambios' || f.estado === 'rechazada') ? (f.datos || {}) : {};
     const aviso = f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(f.nota)}</i>` : ''}. Puedes enviar otra.</p>` : '';
     panel.innerHTML = `<form class="adm-card adm-form" id="f" novalidate>
       <h2>Ficha de personaje</h2>${aviso}
-      <p class="adm-age">Edad: <b>18 años</b>. El Sello se rompe a los 18, así que todos los alumnos llegan con esa edad.</p>
-      ${CAMPOS.map((c) => campo(c, previos[c.n])).join('')}
+      ${CAMPOS.map((c) => campo(c, previos[c.n], casas)).join('')}
       <datalist id="nac">${NACIONALIDADES.map((n) => `<option value="${n}">`).join('')}</datalist>
       <fieldset class="adm-checks">
         <label><input type="checkbox" name="c1" required> Mi personaje no es un personaje de la saga ni familiar de uno.</label>
         <label><input type="checkbox" name="c2" required> He leído la normativa del servidor.</label>
         <label><input type="checkbox" name="c3" required> Tengo 18 años o más.</label>
       </fieldset>
+      <div id="casaLlena"></div>
       <p class="form-error" id="err" role="alert"></p>
       <button class="btn-ink">Enviar mi ficha</button></form>`;
     const form = document.getElementById('f');
@@ -154,20 +168,52 @@
       if (casaEnTexto) { err.textContent = `No menciones casas en la ficha (aparece «${casaEnTexto}»): la casa se decide en la ceremonia.`; form.elements.historia.focus(); return; }
       if (d.imagen && !/^https?:\/\//i.test(d.imagen)) { err.textContent = 'La imagen tiene que ser un enlace que empiece por http.'; return; }
       if (!['c1', 'c2', 'c3'].every((k) => form.elements[k].checked)) { err.textContent = 'Faltan las casillas del final.'; return; }
-      d.edad = 18;
+      const anos = Number(d.edad);
+      if (!Number.isInteger(anos) || anos < 18 || anos > 120) { err.textContent = 'La edad tiene que ser de 18 años o más.'; form.elements.edad.focus(); return; }
+      if (anos > 18 && !/^Tardío/.test(d.despertar)) { err.textContent = 'Con más de 18 años, su Despertar tiene que ser tardío: elige uno de los dos tipos.'; form.elements.despertar.focus(); return; }
+      if (anos === 18 && /^Tardío/.test(d.despertar)) { err.textContent = 'Con 18 años despierta como la mayoría: elige «A los 18 años» o pon su edad real.'; form.elements.despertar.focus(); return; }
+      d.edad = anos;
+      // su primera casa está llena: que elija qué hacer antes de enviar
+      if (llena(d.casas[0]) && !decision) { preguntarCasa(d); return; }
+      if (decision === 'esperar') d.esperar = true;
+      await enviar(d);
+    });
+    let decision = null;
+    function preguntarCasa(d) {
+      const caja = document.getElementById('casaLlena');
+      const otra = Datos.casaSugerida(d.casas, casas).casa;
+      caja.innerHTML = `<div class="adm-note adm-llena" role="alert"><p><b>${esc(d.casas[0])} está llena ahora mismo.</b> Las casas se equilibran para que todas tengan más o menos los mismos alumnos. ¿Qué prefieres?</p>
+        <div class="adm-llena__ops">
+          <button type="button" class="btn-ink" data-dec="esperar">Esperar plaza en ${esc(d.casas[0])}</button>
+          <button type="button" class="btn-ink btn-ink--line" data-dec="enviar">Enviarla igualmente: me tocaría ${esc(otra)}</button>
+          <button type="button" class="btn-ink btn-ink--line" data-dec="cambiar">Cambiar el orden y adaptar mi ficha</button>
+        </div>
+        <small class="adm-help">Si esperas, tu ficha queda guardada y el staff la revisa cuando haya hueco en ${esc(d.casas[0])}. Si te tocaría otra casa, asegúrate de que tu personaje tiene sentido en ella.</small></div>`;
+      caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      caja.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.dec === 'cambiar') { caja.innerHTML = ''; form.querySelector('.adm-casas').scrollIntoView({ behavior: 'smooth', block: 'center' }); form.querySelector('[name="casa0"]').focus({ preventScroll: true }); return; }
+        decision = b.dataset.dec; form.requestSubmit();
+      }));
+    }
+    async function enviar(d) {
+      const err = document.getElementById('err');
       try {
         await Datos.admision.enviarFicha(d);
         est = await Datos.admision.estado(); pintarPasos(); abrir('ficha');
         if (window.wandBurst) { const b = document.querySelector('.adm-card').getBoundingClientRect(); window.wandBurst(b.left + b.width / 2, b.top + 40, 70); }
-      } catch (x) { err.textContent = x.message; }
-    });
+      } catch (x) { decision = null; err.textContent = x.message; }
+    }
+    // si cambia el orden de las casas, la decisión anterior ya no vale
+    form.querySelectorAll('.adm-casas select').forEach((s) => s.addEventListener('change', () => { decision = null; document.getElementById('casaLlena').innerHTML = ''; }));
   }
-  function campoCasas(c, valor) {
+  function campoCasas(c, valor, casas) {
     const elegidas = Array.isArray(valor) ? valor : [];
-    return `<fieldset class="adm-casas"><legend>${esc(c.l)}</legend>${[0, 1, 2, 3].map((i) => `<label><span>${i + 1}.ª</span><select name="casa${i}" required><option value="">Elige…</option>${Datos.casasNombres.map((n) => `<option ${elegidas[i] === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}<small class="adm-help">${esc(c.ayuda)}</small></fieldset>`;
+    const estado = (casas || []).length ? `<p class="adm-casas__estado">${casas.map((k) => `<span class="${k.llena ? 'is-llena' : ''}">${esc(k.nombre)} · ${k.llena ? 'llena ahora' : 'con plaza'}</span>`).join('')}</p>` : '';
+    return `<fieldset class="adm-casas"><legend>${esc(c.l)}</legend>${estado}${[0, 1, 2, 3].map((i) => `<label><span>${i + 1}.ª</span><select name="casa${i}" required><option value="">Elige…</option>${Datos.casasNombres.map((n) => `<option ${elegidas[i] === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}<small class="adm-help">${esc(c.ayuda)}</small></fieldset>`;
   }
-  function campo(c, valor) {
-    if (c.t === 'casas') return campoCasas(c, valor);
+  function campo(c, valor, casas) {
+    if (c.t === 'casas') return campoCasas(c, valor, casas);
+    if (c.t === 'numero') { const id = 'f-' + c.n; return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="number" inputmode="numeric" min="${c.min}" max="${c.max}" step="1" value="${valor == null ? '' : esc(valor)}" required>${c.ayuda ? `<small class="adm-help">${esc(c.ayuda)}</small>` : ''}</label>`; }
     const v = valor == null ? '' : esc(valor), id = 'f-' + c.n;
     const ayuda = c.ayuda ? `<small class="adm-help">${esc(c.ayuda)}</small>` : '';
     if (c.t === 'select') return `<label for="${id}">${esc(c.l)}<select id="${id}" name="${c.n}" required><option value="">Elige…</option>${c.op.map((o) => `<option ${o === valor ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${ayuda}</label>`;

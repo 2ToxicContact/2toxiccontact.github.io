@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2Toxic RP Community</title>
-  <meta name="description" content="2Toxic: comunidad de rol serio en español. 2Toxic RP, servidor de rol de Hogwarts Legacy con lore propio, y un juego propio en desarrollo.">
+  <meta name="description" content="2Toxic: comunidad de rol serio. 2Toxic RP (Hogwarts Legacy, en español), GTA 6 Metaverse (internacional, en inglés) y un juego propio en desarrollo.">
   <meta name="theme-color" content="#07090a">
   <meta property="og:title" content="2Toxic RP Community">
-  <meta property="og:description" content="2Toxic: comunidad de rol serio en español. 2Toxic RP, servidor de rol de Hogwarts Legacy con lore propio, y un juego propio en desarrollo.">
+  <meta property="og:description" content="2Toxic: comunidad de rol serio. 2Toxic RP (Hogwarts Legacy, en español), GTA 6 Metaverse (internacional, en inglés) y un juego propio en desarrollo.">
   <meta property="og:image" content="assets/logo-og.png">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=64a84748">
+  <link rel="stylesheet" href="css/site.css?v=31c9ed4f">
 </head>
 <body data-page="inicio">
   <header class="nav" id="nav">
@@ -44,17 +44,19 @@
         <div class="home__brand">
           <img class="home__logo" src="assets/logo.webp" alt="2Toxic" width="720" height="791">
           <p class="home__tag">RP Community</p>
-          <h1 class="home__title">Rol serio.<br><span>Toxicidad cero.</span></h1>
-          <p class="home__line">Somos 2Toxic, una comunidad de rol en español. El nombre es una broma: buscamos justo lo contrario.</p>
+          <h1 class="home__title" data-i18n="titulo">Rol serio.<br><span>Toxicidad cero.</span></h1>
+          <p class="home__line" data-i18n="linea">Somos 2Toxic, una comunidad de rol serio. El nombre es una broma: buscamos justo lo contrario.</p>
           <div class="home__ctas">
-            <a class="btn" href="alpha.html">Apuntarme a la Alpha</a>
-            <a class="btn btn--line" href="#" data-discord target="_blank" rel="noopener">Entrar al Discord</a>
+            <a class="btn" href="alpha.html" data-i18n="ctaAlpha">Apuntarme a la Alpha</a>
+            <a class="btn btn--line" href="#" data-discord target="_blank" rel="noopener" data-i18n="ctaDiscord">Entrar al Discord</a>
           </div>
         </div>
 
         <div class="home__pick">
-          <p class="home__pick-title">Elige por dónde empezar</p>
-          <div class="objects">
+          <p class="home__pick-title" data-i18n="proyectos">Nuestros proyectos</p>
+          <div class="objects objects--3">
+            <div class="proj">
+            <p class="proj__lang"><span>ES</span><i data-i18n="grpEs">Solo en español</i></p>
             <a class="obj obj--gaceta" href="rp.html">
               <span class="obj__body">
                 <span class="gm" aria-hidden="true">
@@ -65,8 +67,27 @@
                   <span class="gm__cols"><i></i><i></i><i></i></span>
                 </span>
               </span>
-              <span class="obj__label"><b>2Toxic RP</b><small>Servidor de rol de Hogwarts Legacy</small><em>Lanzar Revelio →</em></span>
+              <span class="obj__label"><b>2Toxic RP</b><small data-i18n="rpSub">Servidor de rol de Hogwarts Legacy</small><em data-i18n="rpCta">Lanzar Revelio →</em></span>
             </a>
+            </div>
+            <div class="proj">
+            <p class="proj__lang"><span>EN</span><i data-i18n="grpEn">Internacional · en inglés</i></p>
+            <a class="obj obj--metaverso" href="metaverse.html" hreflang="en">
+              <span class="obj__body">
+                <span class="mv" aria-hidden="true">
+                  <span class="mv__sun"></span>
+                  <span class="mv__city"></span>
+                  <span class="mv__grid"></span>
+                  <span class="mv__top"><span>2TOXIC</span><span>INTL</span></span>
+                  <span class="mv__title">Meta<br>verse</span>
+                  <span class="mv__stamp">Work in progress</span>
+                </span>
+              </span>
+              <span class="obj__label"><b>GTA 6 Metaverse</b><small data-i18n="mvSub">Rol internacional · en preparación</small><em data-i18n="mvCta">Ver el proyecto →</em></span>
+            </a>
+            </div>
+            <div class="proj">
+            <p class="proj__lang"><span>ES · EN</span><i data-i18n="grpTodos">Para todos</i></p>
             <a class="obj obj--expediente" href="proyecto.html">
               <span class="obj__body">
                 <span class="folder" aria-hidden="true">
@@ -74,30 +95,31 @@
                   <span class="folder__sheet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                   <span class="folder__cover">
                     <span class="folder__tab">P-02</span>
-                    <span class="folder__name">Proyecto <s>██████</s></span>
-                    <span class="folder__stamp">Clasificado</span>
+                    <span class="folder__name"><span data-i18n="pjNombre">Proyecto</span> <s>██████</s></span>
+                    <span class="folder__stamp" data-i18n="sello">Clasificado</span>
                   </span>
                 </span>
               </span>
-              <span class="obj__label"><b>Proyecto <s>██████</s></b><small>Juego propio en desarrollo</small><em>Abrir expediente →</em></span>
+              <span class="obj__label"><b><span data-i18n="pjNombre">Proyecto</span> <s>██████</s></b><small data-i18n="pjSub">Juego propio en desarrollo</small><em data-i18n="pjCta">Abrir expediente →</em></span>
             </a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <section class="strip">
-      <p><b>Alpha de 2Toxic RP.</b> Conecta tu Discord, pide tu plaza y comparte tu enlace: cada amigo que se apunte con él te da más opciones de entrar antes.</p>
-      <a class="btn" href="alpha.html">Apuntarme</a>
+      <p data-i18n="strip"><b>Alpha de 2Toxic RP.</b> Conecta tu Discord, pide tu plaza y comparte tu enlace: cada amigo que se apunte con él te da más opciones de entrar antes.</p>
+      <a class="btn" href="alpha.html" data-i18n="stripBtn">Apuntarme</a>
     </section>
 
     <section class="values" aria-label="Nuestros ideales">
       <ol>
-        <li><b>Rol serio</b><span>La historia y los personajes van por delante del «farmeo».</span></li>
-        <li><b>Toxicidad cero</b><span>Respeto dentro y fuera del rol.</span></li>
-        <li><b>Calidad antes que prisa</b><span>Mejor tardar y abrir algo pulido.</span></li>
-        <li><b>Comunidad que decide</b><span>Escuchamos y lo demostramos.</span></li>
-        <li><b>Transparencia</b><span>Qué se hace, cuándo y por qué.</span></li>
+        <li data-i18n="v1"><b>Rol serio</b><span>La historia y los personajes van por delante del «farmeo».</span></li>
+        <li data-i18n="v2"><b>Toxicidad cero</b><span>Respeto dentro y fuera del rol.</span></li>
+        <li data-i18n="v3"><b>Calidad antes que prisa</b><span>Mejor tardar y abrir algo pulido.</span></li>
+        <li data-i18n="v4"><b>Comunidad que decide</b><span>Escuchamos y lo demostramos.</span></li>
+        <li data-i18n="v5"><b>Transparencia</b><span>Qué se hace, cuándo y por qué.</span></li>
       </ol>
     </section>
   </main>
@@ -115,11 +137,12 @@
       </nav>
       <span>© <span data-year>2026</span> 2Toxic RP Community</span>
     </div>
-    <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
+    <p class="foot__legal" data-i18n="legal">Los proyectos de 2Toxic son proyectos de fans sin ánimo de lucro. No están afiliados ni respaldados por Warner Bros. Games, Avalanche Software, Wizarding World, Rockstar Games ni Take-Two Interactive. Las marcas citadas pertenecen a sus propietarios.</p>
   </footer>
 
   <script src="js/site.js?v=92ed1fb1" defer></script>
   <script src="js/venom.js?v=382f2eb6" defer></script>
   <script src="js/inicio.js?v=178c6a88" defer></script>
+  <script src="js/idioma.js?v=d5601a8a" defer></script>
 </body>
 </html>

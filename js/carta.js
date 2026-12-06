@@ -52,7 +52,7 @@
     document.getElementById('nacionalidadSobre').textContent = t.nacionalidad;
     document.getElementById('cuerpoA').innerHTML = `
       <p class="ln ln--saludo">${esc(t.saludo)}</p>
-      <p class="ln">Nos complace comunicarle que, cumplidos los dieciocho años que establece la Ley de Custodia, ha llegado el día de romper su Sello.</p>`;
+      <p class="ln">${Number(c.edad) > 18 ? 'Nos complace comunicarle que el Velo ha registrado su Despertar tardío y que, conforme a la Ley de Custodia, ha llegado el día de romper su Sello.' : 'Nos complace comunicarle que, cumplidos los dieciocho años que establece la Ley de Custodia, ha llegado el día de romper su Sello.'}</p>`;
     document.getElementById('cuerpo').innerHTML = `
       <p class="ln">Queda usted ${esc(t.convocad)} a la <b>Ceremonia de Ruptura del Sello</b>, que se celebrará en el Gran Comedor de la Universidad Mágica de Hogwarts. Allí sentirá su magia por primera vez y conocerá la casa que habrá de acogerle.</p>
       <p class="ln">Le rogamos que acuda con esta carta. La fecha le llegará por lechuza.</p>

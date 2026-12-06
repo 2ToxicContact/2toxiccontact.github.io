@@ -48,18 +48,38 @@ const COSMETICOS = [
   { id: 'i-duelo', tipo: 'insignia', nombre: 'Duelista', origen: 'juego', como: 'Gana 10 duelos' }
 ];
 
-/* CAMBIA: preguntas del examen de whitelist (ejemplos sacados del borrador de normativa).
+/* Preguntas del examen de whitelist (tipo test, sacadas de la normativa publicada).
    Con Supabase, las preguntas de verdad van en la tabla examen_preguntas y esta lista no se usa
    (así nadie puede ver las respuestas mirando el código de la web). */
 const EXAMEN = {
-  aprobado: 80,          // porcentaje mínimo para aprobar
+  aprobado: 100,         // porcentaje mínimo para aprobar: hay que acertarlas todas
   esperaHoras: 24,       // tiempo para repetir si se suspende
   preguntas: [
-    { id: 1, pregunta: 'Tu personaje se entera por Discord de dónde se esconde alguien. ¿Puede usarlo en el rol?', opciones: ['Sí, si nadie se da cuenta', 'No: es metagaming', 'Solo si es importante'], correcta: 1 },
-    { id: 2, pregunta: '¿Cuándo se puede atacar a otro personaje?', opciones: ['Siempre que quieras', 'Solo con un motivo de rol', 'Nunca'], correcta: 1 },
-    { id: 3, pregunta: 'Describes que tu hechizo da en el blanco sin dejar que el otro responda. ¿Qué es?', opciones: ['Powergaming', 'Rol serio', 'Metagaming'], correcta: 0 },
-    { id: 4, pregunta: '¿Se puede escribir por privado en Discord a otra persona sin su permiso?', opciones: ['Sí', 'Solo al staff', 'No'], correcta: 2 },
-    { id: 5, pregunta: '¿Qué edad mínima hay que tener para jugar?', opciones: ['16 años', '18 años', 'No hay edad mínima'], correcta: 1 }
+    {"id": 1, "pregunta": "¿Qué es el metagaming (MG)?", "opciones": ["Intentar «ganar» siempre cualquier escena", "Ausentarse un momento del teclado", "Matar de forma permanente a otro personaje", "Usar en el rol información que su personaje no conoce, obtenida fuera del juego o por chats"], "correcta": 3},
+    {"id": 2, "pregunta": "¿Qué es el powergaming (PG)?", "opciones": ["Intentar «ganar» siempre las escenas a costa de la diversión y el rol de los demás", "Rolear con un modulador de voz", "Hablar en Discord sobre el parche del juego", "Repetir un rol que salió mal"], "correcta": 0},
+    {"id": 3, "pregunta": "Su personaje cae inconsciente tras un duelo y tendrá que ser sanado. ¿Cómo se llama esto?", "opciones": ["CK", "MG", "PK", "AFK"], "correcta": 2},
+    {"id": 4, "pregunta": "¿Qué hace falta para matar de forma permanente (CK) a otro personaje?", "opciones": ["Que los dos jugadores estén de acuerdo", "Basta con ganar un duelo", "Que el personaje tenga más de 30 años", "Un rol de larga duración y la aprobación previa del staff, con pruebas en vídeo"], "correcta": 3},
+    {"id": 5, "pregunta": "¿Cómo se considera todo lo que ocurre en el Espejo de Comunicación?", "opciones": ["IC solo en las llamadas", "Siempre IC: perfiles, publicaciones, historias, lechuzas y todo lo demás forman parte del rol", "Un canal OOC para hablar del servidor", "OOC, salvo las lechuzas"], "correcta": 1},
+    {"id": 6, "pregunta": "¿Qué edad pueden tener los personajes?", "opciones": ["Exactamente 18 años", "Cualquier edad, también menores", "18 años o más: se permiten despertares tardíos si encajan con su historia", "Entre 16 y 25 años"], "correcta": 2},
+    {"id": 7, "pregunta": "¿Se pueden pactar roles entre jugadores (acordar de antemano lo que va a pasar)?", "opciones": ["Sí, si los dos están de acuerdo", "Solo los duelos de exhibición", "Sí, con permiso de algún miembro del staff que sea amigo", "No: cualquier rol pactado está prohibido"], "correcta": 3},
+    {"id": 8, "pregunta": "Un rol ha salido mal para su personaje. ¿Se puede repetir o hacer un rollback?", "opciones": ["No: solo el staff puede hacerlo, y únicamente si se ha incumplido la normativa", "Sí, si el otro jugador acepta", "Sí, con un Obliviate", "Sí, desconectándose antes de que termine"], "correcta": 0},
+    {"id": 9, "pregunta": "Le atacan y, para librarse, su personaje se desaparece o usted se desconecta. ¿Qué es?", "opciones": ["Una estrategia válida", "Evasión de rol: está prohibido", "Powergaming permitido", "Solo está mal si le pillan"], "correcta": 1},
+    {"id": 10, "pregunta": "¿Qué hace falta para empezar un duelo?", "opciones": ["Basta con querer pelear", "Pedir permiso al staff cada vez", "Un motivo y un rol previo que lo justifiquen", "Solo se puede en el club de duelo"], "correcta": 2},
+    {"id": 11, "pregunta": "¿Qué hace falta para usar la maldición Imperius o un Obliviate sobre otro personaje?", "opciones": ["Nada, se puede siempre", "Está prohibido", "Permiso del staff", "Permiso del jugador afectado"], "correcta": 3},
+    {"id": 12, "pregunta": "¿Cuándo se puede usar la maldición asesina (Avada Kedavra)?", "opciones": ["Solo con permiso del staff", "Nunca, está prohibida", "Libremente en un duelo", "Solo con permiso del otro jugador"], "correcta": 0},
+    {"id": 13, "pregunta": "Va a herir a otro personaje sin amputarle nada. ¿Qué debe hacer?", "opciones": ["Pedir permiso al staff", "No necesita permiso, pero debe avisar antes por privado al jugador afectado", "Nada: las heridas están prohibidas", "Nada: no hace falta avisar a nadie"], "correcta": 1},
+    {"id": 14, "pregunta": "¿Qué nombre puede tener su personaje?", "opciones": ["El de un personaje secundario de la saga", "Uno con apellido de la saga, si el nombre es inventado", "Ninguno de un personaje famoso, conocido o ficticio, ni con nombres o apellidos de la saga", "Cualquiera"], "correcta": 2},
+    {"id": 15, "pregunta": "Su personaje no quiere ser reconocido. ¿Qué tiene que hacer?", "opciones": ["Basta con decir OOC que no es él", "Nada: nadie puede reconocer a nadie", "Solo puede ocultarse con poción multijugos", "Esforzarse por ocultarse: cambiar de ropa, taparse el rostro y cambiar la voz"], "correcta": 3},
+    {"id": 16, "pregunta": "¿Se puede usar un modulador de voz?", "opciones": ["Sí, si no es exagerado; los modulados troll se sancionan", "No, está prohibido", "Es obligatorio", "Solo el staff"], "correcta": 0},
+    {"id": 17, "pregunta": "Usar escobas, monturas o la Sala de los Menesteres de formas que el juego permite pero el rol no justifica es…", "opciones": ["Válido si le beneficia", "Abuso de mecánicas: está prohibido", "Solo está prohibido en los duelos", "Válido fuera de Hogwarts"], "correcta": 1},
+    {"id": 18, "pregunta": "Decir en el rol «Merlín me ha teletransportado» para justificar un reinicio es…", "opciones": ["Una frase de rol válida", "Válido si es gracioso", "Un término «pseudo IC» para hablar de cosas OOC: no está permitido", "Válido si lo dice el staff"], "correcta": 2},
+    {"id": 19, "pregunta": "¿Cuándo puede escribir por privado en Discord a otro usuario?", "opciones": ["Siempre", "Solo para hablar de rol", "Solo si están en la misma casa", "Solo con su permiso"], "correcta": 3},
+    {"id": 20, "pregunta": "¿Cómo son los reportes en el Discord?", "opciones": ["Públicos, por transparencia; el resto de tickets son privados", "Privados", "Se hacen por mensaje privado al staff", "No hay reportes"], "correcta": 0},
+    {"id": 21, "pregunta": "¿Tiene el staff personajes intocables?", "opciones": ["Sí, para guiar el rol", "No: dentro del rol es un jugador más y solo actúa como staff fuera del rol", "Sí, pero solo los profesores", "Sí, y pueden saltarse la normativa"], "correcta": 1},
+    {"id": 22, "pregunta": "Su personaje se enfrenta con hostilidad a varios enemigos estando en clara inferioridad, como si no valorara su vida. ¿Qué puede pasar?", "opciones": ["Nada", "Solo un aviso OOC", "Puede acabar en muerte permanente (CK)", "Gana puntos para su casa"], "correcta": 2},
+    {"id": 23, "pregunta": "Los sanadores fijan un tiempo de recuperación para las heridas de su personaje. ¿Qué tiene que hacer?", "opciones": ["Puede ignorarlo", "Cumplirlo solo si le parece justo", "Cumplirlo solo dentro del castillo", "Está obligado a rolearlo"], "correcta": 3},
+    {"id": 24, "pregunta": "Burlarse OOC por el chat de voz IC de una caída o una herida…", "opciones": ["Está prohibido: es evasión interpretativa", "Está permitido si es gracioso", "Está permitido en los roles troll", "Solo está prohibido con el staff"], "correcta": 0},
+    {"id": 25, "pregunta": "¿Qué roles sensibles se permiten?", "opciones": ["Ninguno", "Todos, incluidas las artes oscuras, salvo los de abusos sexuales o similares, que ninguna magia puede forzar", "Todos, sin ninguna excepción", "Solo los que se fuerzan con un Imperius"], "correcta": 1}
   ]
 };
 
@@ -69,13 +89,22 @@ const APELLIDOS_CANON = ['potter', 'weasley', 'granger', 'malfoy', 'black', 'les
 /* Las cuatro casas. El orden de preferencia lo pone cada jugador en su ficha. */
 const CASAS = ['Gryffindor', 'Hufflepuff', 'Ravenclaw', 'Slytherin'];
 
-/* Elige casa: la primera de su lista con sitio libre; si todas están llenas, la más vacía. */
+/* Casas equilibradas: una casa está «llena» cuando tiene «margen» alumnos más que la más vacía
+   (alumnos = fichas aprobadas + fichas en revisión que ya tienen esa casa prevista).
+   El margen es el mayor entre el ajuste del staff (3 por defecto) y el 10 % de la media. */
+function equilibrar(base, margenAjuste) {
+  const totales = base.map((c) => c.aprobadas + c.en_revision);
+  const minimo = Math.min(...totales), media = totales.reduce((s, x) => s + x, 0) / (totales.length || 1);
+  const margen = Math.max(margenAjuste || 3, Math.ceil(media * 0.1));
+  return base.map((c, i) => ({ ...c, total: totales[i], llena: totales[i] >= minimo + margen, margen }));
+}
+/* La casa que le toca: la primera de su lista que no esté llena. */
 function casaSugerida(prioridad, casas) {
   const info = Object.fromEntries(casas.map((c) => [c.nombre, c]));
-  const libre = (prioridad || []).find((n) => info[n] && (!info[n].cupo || info[n].ocupadas < info[n].cupo));
-  if (libre) return { casa: libre, motivo: libre === prioridad[0] ? 'Su primera opción' : `Su ${prioridad.indexOf(libre) + 1}.ª opción (las anteriores están llenas)` };
-  const vacia = casas.slice().sort((a, b) => (a.ocupadas / (a.cupo || 1)) - (b.ocupadas / (b.cupo || 1)))[0];
-  return { casa: vacia ? vacia.nombre : (prioridad || [])[0], motivo: 'Todas sus opciones están llenas: la casa con más sitio' };
+  const libre = (prioridad || []).find((n) => info[n] && !info[n].llena);
+  if (libre) return { casa: libre, motivo: libre === prioridad[0] ? 'Su primera opción' : `Su ${prioridad.indexOf(libre) + 1}.ª opción: las anteriores están llenas` };
+  const vacia = casas.slice().sort((a, b) => a.total - b.total)[0];
+  return { casa: vacia ? vacia.nombre : (prioridad || [])[0], motivo: 'La casa más vacía' };
 }
 
 const Datos = (() => {
@@ -146,6 +175,16 @@ const Datos = (() => {
         { discord: 'luna_rp', invitado_por: '', creado: hace(500), tanda: null }
       ]
     };
+  }
+  function casasDemo() {
+    const d = cargar();
+    const base = CASAS.map((nombre) => ({
+      nombre,
+      aprobadas: d.personajes.filter((c) => c.casa === nombre && c.estado === 'aprobada').length,
+      en_revision: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && !s.datos.en_espera).length,
+      en_espera: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && s.datos.en_espera).length
+    }));
+    return equilibrar(base, d.margenCasas || 3);
   }
   function cargar() {
     if (db) return db;
@@ -254,11 +293,8 @@ const Datos = (() => {
       async convocatorias() { return cargar().convocatorias.slice(); },
       async guardarConvocatoria(id, cambios) { Object.assign(cargar().convocatorias.find((k) => k.id === id), cambios); guardar(); },
       async solicitudes() { return cargar().solicitudes.slice().sort((a, b) => b.creado.localeCompare(a.creado)); },
-      async casas() {
-        const cupos = cargar().casas || {};
-        return CASAS.map((nombre) => ({ nombre, cupo: cupos[nombre] || 0, ocupadas: cargar().personajes.filter((c) => c.casa === nombre && c.estado === 'aprobada').length }));
-      },
-      async guardarCupo(nombre, cupo) { cargar().casas = { ...(cargar().casas || {}), [nombre]: cupo }; guardar(); },
+      async casas() { return casasDemo(); },
+      async guardarMargen(n) { cargar().margenCasas = Math.max(1, Number(n) || 3); guardar(); },
       async resolver(id, estado, nota, extra) {
         const s = cargar().solicitudes.find((x) => x.id === id); s.estado = estado; s.nota = nota || '';
         if (extra && extra.casa) s.datos = { ...s.datos, casa_asignada: extra.casa };
@@ -266,7 +302,7 @@ const Datos = (() => {
         if (s.tipo === 'ficha' && estado === 'aprobada' && s.perfil === (cargar().yo || {}).usuario) {
           let c = miPj();
           if (!c) { c = { id: 'YO', perfil_id: 'yo', color: '#1e1810' }; cargar().personajes.push(c); cargar().yo.personaje_id = 'YO'; }
-          Object.assign(c, { nombre: s.datos.nombre, edad: 18, bio: s.datos.psicologica || '', ficha: s.datos, casa: s.datos.casa_asignada || (s.datos.casas || [])[0], estado: 'aprobada' });
+          Object.assign(c, { nombre: s.datos.nombre, edad: Math.max(18, Number(s.datos.edad) || 18), bio: s.datos.psicologica || '', ficha: s.datos, casa: s.datos.casa_asignada || s.datos.casa_prevista || (s.datos.casas || [])[0], estado: 'aprobada' });
         }
         guardar();
       },
@@ -300,12 +336,20 @@ const Datos = (() => {
         if (r.aprobado) cargar().yo.examen_ok = r.creado;
         cargar().examenes.push(r); guardar(); return r;
       },
+      async casas() { return casasDemo(); },
       async enviarFicha(datos) {
         const est = await demo.admision.estado(), staff = cargar().yo.rol === 'staff';
         if (!est.ficha.abierta && !staff) throw new Error('Las fichas están cerradas');
         if (!est.examen.aprobado && !staff) throw new Error('Primero hay que aprobar el examen de whitelist');
         if (est.ficha.estado === 'pendiente') throw new Error('Ya tienes una ficha esperando revisión');
-        cargar().solicitudes.push({ id: uid(), tipo: 'ficha', perfil: cargar().yo.usuario, personaje: datos.nombre, datos, estado: 'pendiente', nota: '', creado: ahora() }); guardar();
+        const anos = Number(datos.edad);
+        if (!Number.isInteger(anos) || anos < 18 || anos > 120) throw new Error('El personaje tiene que tener 18 años o más');
+        if (anos > 18 && !/^Tardío/.test(datos.despertar || '')) throw new Error('Con más de 18 años, su Despertar tiene que ser tardío');
+        const casas = casasDemo(), primera = (datos.casas || [])[0], esperar = !!datos.esperar;
+        const llenaPrimera = !!(casas.find((c) => c.nombre === primera) || {}).llena;
+        const d = { ...datos, edad: anos, casa_prevista: esperar ? primera : casaSugerida(datos.casas, casas).casa, en_espera: esperar && llenaPrimera };
+        delete d.esperar; delete d.casa_asignada;
+        cargar().solicitudes.push({ id: uid(), tipo: 'ficha', perfil: cargar().yo.usuario, personaje: datos.nombre, datos: d, estado: 'pendiente', nota: '', creado: ahora() }); guardar();
       }
     },
 
@@ -542,7 +586,7 @@ const Datos = (() => {
         return rows.map((s) => ({ ...s, perfil: s.perfil ? s.perfil.usuario : '', personaje: s.pj ? s.pj.nombre : '' }));
       },
       async casas() { return ok(await (await cliente()).rpc('casas_estado')); },
-      async guardarCupo(nombre, cupo) { ok(await (await cliente()).from('casas').update({ cupo }).eq('nombre', nombre)); },
+      async guardarMargen(n) { ok(await (await cliente()).from('ajustes_web').update({ valor: String(Math.max(1, Number(n) || 3)) }).eq('clave', 'casas_margen')); },
       async resolver(id, estado, nota, extra) {
         const p = await perfil(), c = await cliente(), cambios = { estado, nota, revisado_por: p.id };
         if (extra && extra.casa) { const s = ok(await c.from('solicitudes').select('datos').eq('id', id).single()); cambios.datos = { ...s.datos, casa_asignada: extra.casa }; }
@@ -560,6 +604,7 @@ const Datos = (() => {
       async estado() { return ok(await (await cliente()).rpc('admision_estado')); },
       async preguntas() { return ok(await (await cliente()).rpc('examen_preguntas_ver')); },
       async corregir(respuestas) { return ok(await (await cliente()).rpc('examen_corregir', { respuestas })); },
+      async casas() { return ok(await (await cliente()).rpc('casas_estado')); },
       async enviarFicha(datos) { ok(await (await cliente()).rpc('ficha_enviar', { d: datos })); }
     },
 
