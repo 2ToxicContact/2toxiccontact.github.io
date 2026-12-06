@@ -55,31 +55,18 @@ const EXAMEN = {
   aprobado: 100,         // porcentaje mínimo para aprobar: hay que acertarlas todas
   esperaHoras: 24,       // tiempo para repetir si se suspende
   preguntas: [
-    {"id": 1, "pregunta": "¿Qué es el metagaming (MG)?", "opciones": ["Intentar «ganar» siempre cualquier escena", "Ausentarse un momento del teclado", "Matar de forma permanente a otro personaje", "Usar en el rol información que su personaje no conoce, obtenida fuera del juego o por chats"], "correcta": 3},
-    {"id": 2, "pregunta": "¿Qué es el powergaming (PG)?", "opciones": ["Intentar «ganar» siempre las escenas a costa de la diversión y el rol de los demás", "Rolear con un modulador de voz", "Hablar en Discord sobre el parche del juego", "Repetir un rol que salió mal"], "correcta": 0},
-    {"id": 3, "pregunta": "Su personaje cae inconsciente tras un duelo y tendrá que ser sanado. ¿Cómo se llama esto?", "opciones": ["CK", "MG", "PK", "AFK"], "correcta": 2},
-    {"id": 4, "pregunta": "¿Qué hace falta para matar de forma permanente (CK) a otro personaje?", "opciones": ["Que los dos jugadores estén de acuerdo", "Basta con ganar un duelo", "Que el personaje tenga más de 30 años", "Un rol de larga duración y la aprobación previa del staff, con pruebas en vídeo"], "correcta": 3},
-    {"id": 5, "pregunta": "¿Cómo se considera todo lo que ocurre en el Espejo de Comunicación?", "opciones": ["IC solo en las llamadas", "Siempre IC: perfiles, publicaciones, historias, lechuzas y todo lo demás forman parte del rol", "Un canal OOC para hablar del servidor", "OOC, salvo las lechuzas"], "correcta": 1},
-    {"id": 6, "pregunta": "¿Qué edad pueden tener los personajes?", "opciones": ["Exactamente 18 años", "Cualquier edad, también menores", "18 años o más: se permiten despertares tardíos si encajan con su historia", "Entre 16 y 25 años"], "correcta": 2},
-    {"id": 7, "pregunta": "¿Se pueden pactar roles entre jugadores (acordar de antemano lo que va a pasar)?", "opciones": ["Sí, si los dos están de acuerdo", "Solo los duelos de exhibición", "Sí, con permiso de algún miembro del staff que sea amigo", "No: cualquier rol pactado está prohibido"], "correcta": 3},
-    {"id": 8, "pregunta": "Un rol ha salido mal para su personaje. ¿Se puede repetir o hacer un rollback?", "opciones": ["No: solo el staff puede hacerlo, y únicamente si se ha incumplido la normativa", "Sí, si el otro jugador acepta", "Sí, con un Obliviate", "Sí, desconectándose antes de que termine"], "correcta": 0},
-    {"id": 9, "pregunta": "Le atacan y, para librarse, su personaje se desaparece o usted se desconecta. ¿Qué es?", "opciones": ["Una estrategia válida", "Evasión de rol: está prohibido", "Powergaming permitido", "Solo está mal si le pillan"], "correcta": 1},
-    {"id": 10, "pregunta": "¿Qué hace falta para empezar un duelo?", "opciones": ["Basta con querer pelear", "Pedir permiso al staff cada vez", "Un motivo y un rol previo que lo justifiquen", "Solo se puede en el club de duelo"], "correcta": 2},
-    {"id": 11, "pregunta": "¿Qué hace falta para usar la maldición Imperius o un Obliviate sobre otro personaje?", "opciones": ["Nada, se puede siempre", "Está prohibido", "Permiso del staff", "Permiso del jugador afectado"], "correcta": 3},
-    {"id": 12, "pregunta": "¿Cuándo se puede usar la maldición asesina (Avada Kedavra)?", "opciones": ["Solo con permiso del staff", "Nunca, está prohibida", "Libremente en un duelo", "Solo con permiso del otro jugador"], "correcta": 0},
-    {"id": 13, "pregunta": "Va a herir a otro personaje sin amputarle nada. ¿Qué debe hacer?", "opciones": ["Pedir permiso al staff", "No necesita permiso, pero debe avisar antes por privado al jugador afectado", "Nada: las heridas están prohibidas", "Nada: no hace falta avisar a nadie"], "correcta": 1},
-    {"id": 14, "pregunta": "¿Qué nombre puede tener su personaje?", "opciones": ["El de un personaje secundario de la saga", "Uno con apellido de la saga, si el nombre es inventado", "Ninguno de un personaje famoso, conocido o ficticio, ni con nombres o apellidos de la saga", "Cualquiera"], "correcta": 2},
-    {"id": 15, "pregunta": "Su personaje no quiere ser reconocido. ¿Qué tiene que hacer?", "opciones": ["Basta con decir OOC que no es él", "Nada: nadie puede reconocer a nadie", "Solo puede ocultarse con poción multijugos", "Esforzarse por ocultarse: cambiar de ropa, taparse el rostro y cambiar la voz"], "correcta": 3},
-    {"id": 16, "pregunta": "¿Se puede usar un modulador de voz?", "opciones": ["Sí, si no es exagerado; los modulados troll se sancionan", "No, está prohibido", "Es obligatorio", "Solo el staff"], "correcta": 0},
-    {"id": 17, "pregunta": "Usar escobas, monturas o la Sala de los Menesteres de formas que el juego permite pero el rol no justifica es…", "opciones": ["Válido si le beneficia", "Abuso de mecánicas: está prohibido", "Solo está prohibido en los duelos", "Válido fuera de Hogwarts"], "correcta": 1},
-    {"id": 18, "pregunta": "Decir en el rol «Merlín me ha teletransportado» para justificar un reinicio es…", "opciones": ["Una frase de rol válida", "Válido si es gracioso", "Un término «pseudo IC» para hablar de cosas OOC: no está permitido", "Válido si lo dice el staff"], "correcta": 2},
-    {"id": 19, "pregunta": "¿Cuándo puede escribir por privado en Discord a otro usuario?", "opciones": ["Siempre", "Solo para hablar de rol", "Solo si están en la misma casa", "Solo con su permiso"], "correcta": 3},
-    {"id": 20, "pregunta": "¿Cómo son los reportes en el Discord?", "opciones": ["Públicos, por transparencia; el resto de tickets son privados", "Privados", "Se hacen por mensaje privado al staff", "No hay reportes"], "correcta": 0},
-    {"id": 21, "pregunta": "¿Tiene el staff personajes intocables?", "opciones": ["Sí, para guiar el rol", "No: dentro del rol es un jugador más y solo actúa como staff fuera del rol", "Sí, pero solo los profesores", "Sí, y pueden saltarse la normativa"], "correcta": 1},
-    {"id": 22, "pregunta": "Su personaje se enfrenta con hostilidad a varios enemigos estando en clara inferioridad, como si no valorara su vida. ¿Qué puede pasar?", "opciones": ["Nada", "Solo un aviso OOC", "Puede acabar en muerte permanente (CK)", "Gana puntos para su casa"], "correcta": 2},
-    {"id": 23, "pregunta": "Los sanadores fijan un tiempo de recuperación para las heridas de su personaje. ¿Qué tiene que hacer?", "opciones": ["Puede ignorarlo", "Cumplirlo solo si le parece justo", "Cumplirlo solo dentro del castillo", "Está obligado a rolearlo"], "correcta": 3},
-    {"id": 24, "pregunta": "Burlarse OOC por el chat de voz IC de una caída o una herida…", "opciones": ["Está prohibido: es evasión interpretativa", "Está permitido si es gracioso", "Está permitido en los roles troll", "Solo está prohibido con el staff"], "correcta": 0},
-    {"id": 25, "pregunta": "¿Qué roles sensibles se permiten?", "opciones": ["Ninguno", "Todos, incluidas las artes oscuras, salvo los de abusos sexuales o similares, que ninguna magia puede forzar", "Todos, sin ninguna excepción", "Solo los que se fuerzan con un Imperius"], "correcta": 1}
+    {"id": 1, "pregunta": "Su personaje se entera por un directo o por Discord de dónde se esconde alguien. ¿Puede usarlo en el rol?", "opciones": ["Sí, si nadie se da cuenta", "Solo si es importante para la trama", "No: es metagaming (MG), usar información que su personaje no conoce", "Sí, si lo cuenta otro jugador"], "correcta": 2},
+    {"id": 2, "pregunta": "¿Qué es el powergaming (PG)?", "opciones": ["Intentar «ganar» siempre las escenas a costa de la diversión y el rol de los demás", "Rolear con un modulador de voz", "Hablar en Discord sobre el juego", "Ausentarse un momento del teclado"], "correcta": 0},
+    {"id": 3, "pregunta": "¿Qué hace falta para matar de forma permanente (CK) a otro personaje?", "opciones": ["Que los dos jugadores estén de acuerdo", "Basta con ganar un duelo", "Que el personaje sea mayor de 30 años", "Un rol de larga duración y la aprobación previa del staff, con pruebas en vídeo"], "correcta": 3},
+    {"id": 4, "pregunta": "¿Cómo se considera todo lo que ocurre en el Espejo de Comunicación?", "opciones": ["Siempre IC: perfiles, publicaciones, historias, lechuzas y todo lo demás forman parte del rol", "Un canal OOC para hablar del servidor", "IC solo en las llamadas", "OOC, salvo las lechuzas"], "correcta": 0},
+    {"id": 5, "pregunta": "Un rol ha salido mal para su personaje. ¿Qué está permitido?", "opciones": ["Repetirlo si el otro jugador acepta", "Nada de eso: no hay roles pactados ni rollbacks; solo el staff puede revertir un rol, y solo si se incumplió la normativa", "Acordar con el otro jugador cómo debería haber terminado", "Usar un Obliviate para que no haya pasado"], "correcta": 1},
+    {"id": 6, "pregunta": "Le atacan y, para librarse, su personaje se desaparece o usted se desconecta. ¿Qué es?", "opciones": ["Una estrategia válida", "Powergaming permitido", "Evasión de rol: está prohibido", "Solo está mal si le pillan"], "correcta": 2},
+    {"id": 7, "pregunta": "¿Qué hace falta para empezar un duelo?", "opciones": ["Basta con querer pelear", "Pedir permiso al staff cada vez", "Solo se puede en el club de duelo", "Un motivo y un rol previo que lo justifiquen: el rol va antes que la varita"], "correcta": 3},
+    {"id": 8, "pregunta": "¿Qué necesita el permiso del jugador afectado?", "opciones": ["Una amputación, una secuela permanente de una maldición o usar Imperius u Obliviate sobre su personaje", "Cualquier herida, por pequeña que sea", "Nada: en el rol todo vale", "Solo un duelo de exhibición"], "correcta": 0},
+    {"id": 9, "pregunta": "Su personaje sale herido de un rol. ¿Qué debe hacer?", "opciones": ["Seguir como si nada", "Interpretar sus heridas y el dolor, y cumplir la recuperación que fijen los sanadores", "Desconectarse hasta que se cure", "Pedir un rollback"], "correcta": 1},
+    {"id": 10, "pregunta": "Usar escobas, monturas, hechizos o la Sala de los Menesteres de formas que el juego permite pero el rol no justifica es…", "opciones": ["Válido si le beneficia", "Válido fuera de Hogwarts", "Abuso de mecánicas: está prohibido", "Solo está prohibido en los duelos"], "correcta": 2},
+    {"id": 11, "pregunta": "¿Qué roles sensibles se permiten?", "opciones": ["Ninguno", "Todos, sin ninguna excepción", "Solo los que se fuerzan con un Imperius", "Todos, incluidas las artes oscuras, salvo los de abusos sexuales o similares, que ninguna magia puede forzar"], "correcta": 3},
+    {"id": 12, "pregunta": "¿Cuándo puede escribir por privado en Discord a otro usuario?", "opciones": ["Siempre", "Solo con su permiso", "Solo para hablar de rol", "Solo si están en la misma casa"], "correcta": 1}
   ]
 };
 
@@ -345,10 +332,13 @@ const Datos = (() => {
         const anos = Number(datos.edad);
         if (!Number.isInteger(anos) || anos < 18 || anos > 120) throw new Error('El personaje tiene que tener 18 años o más');
         if (anos > 18 && !/^Tardío/.test(datos.despertar || '')) throw new Error('Con más de 18 años, su Despertar tiene que ser tardío');
-        const casas = casasDemo(), primera = (datos.casas || [])[0], esperar = !!datos.esperar;
-        const llenaPrimera = !!(casas.find((c) => c.nombre === primera) || {}).llena;
-        const d = { ...datos, edad: anos, casa_prevista: esperar ? primera : casaSugerida(datos.casas, casas).casa, en_espera: esperar && llenaPrimera };
-        delete d.esperar; delete d.casa_asignada;
+        if (String(datos.historia || '').trim().split(/\s+/).filter(Boolean).length < 350) throw new Error('La historia necesita al menos 350 palabras');
+        if (!CASAS.includes(datos.casa)) throw new Error('Elige la casa de tu personaje');
+        const casas = casasDemo(), esperar = !!datos.esperar;
+        const llena = !!(casas.find((c) => c.nombre === datos.casa) || {}).llena;
+        if (llena && !esperar) throw new Error(`${datos.casa} está llena ahora mismo: espera plaza en ella o elige otra casa`);
+        const d = { ...datos, edad: anos, casa_prevista: datos.casa, en_espera: esperar && llena };
+        delete d.esperar; delete d.casa_asignada; delete d.casas;
         cargar().solicitudes.push({ id: uid(), tipo: 'ficha', perfil: cargar().yo.usuario, personaje: datos.nombre, datos: d, estado: 'pendiente', nota: '', creado: ahora() }); guardar();
       }
     },

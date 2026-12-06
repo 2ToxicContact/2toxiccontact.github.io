@@ -14,27 +14,50 @@
   let est = null, perfil = null;
 
   /* ---------- campos de la ficha ---------- */
-  const NACIONALIDADES = ['Inglesa', 'Escocesa', 'Galesa', 'Irlandesa', 'Española', 'Francesa', 'Alemana', 'Italiana', 'Portuguesa', 'Rumana', 'Búlgara', 'Rusa', 'Griega', 'Egipcia', 'India', 'China', 'Japonesa', 'Estadounidense', 'Mexicana', 'Argentina', 'Brasileña', 'Colombiana', 'Chilena'];
+  // todos los países del mundo, con su nombre en español (lo da el propio navegador)
+  const ISO = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI CV KH CM CA KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
+  const PAISES = (() => {
+    let dn = null; try { dn = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (e) { dn = null; }
+    const l = ISO.map((c) => { try { return dn ? dn.of(c) : null; } catch (e) { return null; } }).filter((n) => n && n.length > 2);
+    return [...new Set(l.length > 100 ? l : ['Reino Unido', 'Irlanda', 'España', 'Francia', 'Alemania', 'Italia', 'Portugal', 'Estados Unidos', 'México', 'Argentina', 'Colombia', 'Chile', 'Brasil', 'Japón', 'China', 'India', 'Egipto'])].sort((a, b) => a.localeCompare(b, 'es'));
+  })();
   const DESPERTARES = ['A los 18 años, como la mayoría', 'Tardío: su Sello no se rompió a los 18 años', 'Tardío: su magia apareció ya de adulto'];
-  const MIN = { familia: 80, fisica: 150, psicologica: 150, historia: 1000, objetivos: 60, debilidades: 60 };
-  /* CAMBIA: añade o quita preguntas de la ficha aquí */
+  const MIN = { familia: 80, fisica: 60, psicologica: 60, objetivos: 40, debilidades: 20 };   // caracteres
+  const MIN_PALABRAS = 350;                                                                    // historia
+  const IMAGEN_OK = /^https:\/\/([a-z0-9-]+\.)*(google\.com|googleusercontent\.com|imgur\.com|ibb\.co|postimg\.cc|postimages\.org|pinimg\.com|pinterest\.[a-z.]+|artstation\.com|deviantart\.com)(\/|$)/i;
+  const DRIVE_OK = /^https:\/\/(drive|docs)\.google\.com\//i;
+  const palabras = (s) => (String(s || '').trim().match(/\S+/g) || []).length;
+  /* CAMBIA: añade o quita preguntas de la ficha aquí (la casa va aparte, al principio) */
   const CAMPOS = [
-    { n: 'nombre', l: 'Nombre y apellidos', t: 'text', max: 50, ayuda: 'No se permiten apellidos de personajes conocidos de la saga.' },
-    { n: 'genero', l: 'Género', t: 'select', op: ['Mujer', 'Hombre', 'No binario', 'Otro'] },
+    { n: 'nombre', l: 'Nombre y apellidos', t: 'text', max: 50, ayuda: 'Inventado: ni de la saga ni de otra obra, ni con apellidos de la saga.' },
+    { n: 'genero', l: 'Género', t: 'chips', op: ['Mujer', 'Hombre', 'No binario', 'Otro'] },
     { n: 'edad', l: 'Edad', t: 'numero', min: 18, max: 120, ayuda: 'La mayoría despierta a los 18 años, pero hay despertares tardíos a cualquier edad adulta. La edad tiene que encajar con su historia.' },
-    { n: 'despertar', l: 'Su Despertar', t: 'select', op: DESPERTARES, ayuda: 'Si tiene más de 18 años, su Despertar es tardío. Lo explica «El Despertar tardío», en El mundo de la Gaceta.' },
-    { n: 'nacionalidad', l: 'Nacionalidad', t: 'lista', op: NACIONALIDADES, ayuda: 'Llegan alumnos de todo el mundo: muchas escuelas mágicas fueron destruidas en la guerra.' },
-    { n: 'sangre', l: 'Linaje', t: 'select', op: ['Sangre limpia', 'Mestiza', 'Nacida de muggles'], ayuda: 'Quien nace de muggles cruzó el Velo al despertar su magia y dejó a su familia al otro lado.' },
-    { n: 'velo', l: '¿Qué piensa del Velo?', t: 'select', op: ['Veladora: el Velo debe ser eterno', 'Puente: hay que volver a convivir con los muggles', 'Neutral', 'Lo guarda en secreto'] },
+    { n: 'despertar', l: 'Su Despertar', t: 'chips', op: DESPERTARES, ayuda: 'Si tiene más de 18 años, su Despertar es tardío. Lo explica «El Despertar tardío», en El mundo de la Gaceta.' },
+    { n: 'nacionalidad', l: 'Nacionalidad (país)', t: 'pais', ayuda: 'Escribe y elige su país. Llegan alumnos de todo el mundo: muchas escuelas mágicas fueron destruidas en la guerra.' },
+    { n: 'sangre', l: 'Linaje', t: 'chips', op: ['Sangre limpia', 'Mestiza', 'Nacida de muggles'], ayuda: 'Quien nace de muggles cruzó el Velo al despertar su magia y dejó a su familia al otro lado.' },
+    { n: 'velo', l: '¿Qué piensa del Velo?', t: 'chips', op: ['Veladora: el Velo debe ser eterno', 'Puente: hay que volver a convivir con los muggles', 'Neutral', 'Lo guarda en secreto'] },
     { n: 'familia', l: '¿Qué hizo su familia en la Gran Fractura?', t: 'area', filas: 3 },
-    { n: 'fisica', l: 'Descripción física', t: 'area', filas: 4 },
-    { n: 'psicologica', l: 'Descripción psicológica', t: 'area', filas: 4 },
-    { n: 'historia', l: 'Historia', t: 'area', filas: 12, ayuda: 'Cuenta su vida hasta el día en que le llega la carta para la ceremonia en la que se rompe el Sello: a los 18 años o, si despertó tarde, cuando su magia por fin despertó. Termina ahí: no elijas casa ni decidas nada de lo que pasa después.' },
+    { n: 'fisica', l: 'Descripción física', t: 'area', filas: 3, ayuda: 'Lo básico: cómo es, cómo viste, algo que llame la atención.' },
+    { n: 'psicologica', l: 'Descripción psicológica', t: 'area', filas: 3, ayuda: 'Cómo es por dentro: carácter, manías, cómo trata a los demás.' },
+    { n: 'historia', l: 'Historia', t: 'historia', filas: 14, ayuda: 'Cuenta su vida hasta el día en que le llega la carta para la ceremonia en la que se rompe el Sello: a los 18 años o, si despertó tarde, cuando su magia por fin despertó. Termina ahí.' },
+    { n: 'historia_enlace', l: '¿Tu historia es muy larga? Enlace a Google Drive (opcional)', t: 'url', ayuda: 'Pega el enlace a un documento de Google Docs o Drive con permiso de lectura. Solo enlaces, nunca archivos. Aun así, arriba tienen que ir al menos 350 palabras.' },
     { n: 'objetivos', l: '¿Qué quiere conseguir?', t: 'area', filas: 3 },
-    { n: 'debilidades', l: 'Miedos, defectos y debilidades', t: 'area', filas: 3, ayuda: 'Un personaje sin defectos no es creíble.' },
-    { n: 'imagen', l: 'Imagen de referencia (opcional)', t: 'url', ayuda: 'Enlace a una imagen de cómo es tu personaje.' },
-    { n: 'casas', l: 'Casas, por orden de preferencia', t: 'casas', ayuda: 'La casa se decide en la ceremonia: se tiene en cuenta tu orden y que las cuatro casas tengan más o menos los mismos alumnos.' }
+    { n: 'debilidades', l: 'Miedos, defectos y debilidades', t: 'area', filas: 3, ayuda: 'Puedes ponerlos por puntos. Un personaje sin defectos no es creíble.' },
+    { n: 'imagen', l: 'Imagen de referencia (opcional)', t: 'url', ayuda: 'Enlace de Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation). Solo enlaces, nunca archivos.' }
   ];
+  /* lo que no se permite: va arriba del todo de la ficha */
+  const AVISO_FICHA = `<div class="adm-aviso">
+      <p class="adm-aviso__t">Antes de empezar: qué personajes no se permiten</p>
+      <ul>
+        <li><b>Personajes famosos o conocidos</b>, de la saga o de cualquier otra obra, ni familiares suyos.</li>
+        <li><b>Nombres o apellidos de la saga</b> (Potter, Weasley, Malfoy, Black, Lestrange, Dumbledore…).</li>
+        <li><b>Habilidades especiales o de nacimiento</b>: metamorfomagia, hablar pársel, videncia o profecías, legeremancia u oclumancia innatas, ser animago desde el principio o ser «el elegido» de nada.</li>
+        <li><b>Condiciones sobrenaturales y criaturas</b>: licantropía, vampirismo, sangre de veela, de gigante, de duende o de cualquier otra criatura, ni ser un obscurial o un Quebrado.</li>
+        <li><b>Magia antes del Despertar</b>: su personaje nunca ha lanzado un hechizo de verdad, porque el Sello no lo permite. Llega a Hogwarts como cualquier otro alumno.</li>
+      </ul>
+      <p class="adm-aviso__pie">Si una ficha incumple esto, el staff la rechazará o pedirá cambios. Si dudas, pregunta antes por ticket en el Discord de 2Toxic RP.</p>
+      <label class="adm-aviso__ok"><input type="checkbox" name="c1" required> Lo he leído: mi personaje cumple estas normas.</label>
+    </div>`;
 
   async function arrancar() {
     if (Datos.conectado) {
@@ -119,106 +142,124 @@
   /* ---------- 3 · Ficha ---------- */
   async function pFicha() {
     const f = est.ficha, staff = perfil && perfil.rol === 'staff';
-    let casas = [];
-    try { casas = await Datos.admision.casas(); } catch (x) { casas = []; }
-    const llena = (n) => !!(casas.find((c) => c.nombre === n) || {}).llena;
     if (f.estado === 'aprobada') { panel.innerHTML = `<div class="adm-card"><h2>Ficha aprobada</h2><p>${esc((f.datos || {}).nombre || 'Tu personaje')} ha sido convocado a la Ceremonia de Ruptura del Sello. Te ha llegado una carta.</p><a class="btn-ink" href="carta.html">Abrir la carta</a> <a class="btn-ink" href="espejo.html">Abrir mi Espejo</a></div>`; return; }
     if (f.estado === 'pendiente') {
       const dd = f.datos || {};
       panel.innerHTML = dd.en_espera
         ? `<div class="adm-card"><h2>Ficha en espera de plaza</h2><p>La ficha de ${esc(dd.nombre || '')} espera plaza en <b>${esc(dd.casa_prevista)}</b>, que ahora mismo está llena. El staff la revisará en cuanto haya hueco. Te avisaremos por Discord.</p></div>`
-        : `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc(dd.nombre || '')}. Te avisaremos por Discord.</p></div>`;
+        : `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc(dd.nombre || '')}${dd.casa_prevista ? ` para <b>${esc(dd.casa_prevista)}</b>` : ''}. Te avisaremos por Discord.</p></div>`;
       return;
     }
-    if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Nombre y apellidos, edad (18 años o más; se admiten despertares tardíos), nacionalidad, linaje, género, su postura ante el Velo, descripción física y psicológica, objetivos, debilidades, historia y las cuatro casas por orden de preferencia. La revisa el staff.'); return; }
+    if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Su casa, nombre y apellidos, edad (18 años o más; se admiten despertares tardíos), nacionalidad, linaje, género, su postura ante el Velo, descripción física y psicológica, objetivos, debilidades e historia. La revisa el staff.'); return; }
     if (!est.examen.aprobado && !staff) { panel.innerHTML = `<div class="adm-card"><h2>Antes, el examen</h2><p>Para enviar la ficha hay que aprobar el examen de whitelist.</p><button class="btn-ink" data-ir="examen">Ir al examen</button></div>`; enlazar(); return; }
+    let casas = [];
+    try { casas = await Datos.admision.casas(); } catch (x) { casas = []; }
+    const info = (n) => casas.find((c) => c.nombre === n) || {};
     const previos = (f.estado === 'cambios' || f.estado === 'rechazada') ? (f.datos || {}) : {};
+    const casaPrevia = previos.casa || previos.casa_prevista || (Array.isArray(previos.casas) ? previos.casas[0] : '');
     const aviso = f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(f.nota)}</i>` : ''}. Puedes enviar otra.</p>` : '';
     panel.innerHTML = `<form class="adm-card adm-form" id="f" novalidate>
       <h2>Ficha de personaje</h2>${aviso}
-      ${CAMPOS.map((c) => campo(c, previos[c.n], casas)).join('')}
-      <datalist id="nac">${NACIONALIDADES.map((n) => `<option value="${n}">`).join('')}</datalist>
+      ${AVISO_FICHA}
+      ${campoCasa(casaPrevia, info)}
+      ${CAMPOS.map((c) => campo(c, previos[c.n])).join('')}
+      <datalist id="paises">${PAISES.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
       <fieldset class="adm-checks">
-        <label><input type="checkbox" name="c1" required> Mi personaje no es un personaje de la saga ni familiar de uno.</label>
         <label><input type="checkbox" name="c2" required> He leído la normativa del servidor.</label>
         <label><input type="checkbox" name="c3" required> Tengo 18 años o más.</label>
       </fieldset>
-      <div id="casaLlena"></div>
       <p class="form-error" id="err" role="alert"></p>
       <button class="btn-ink">Enviar mi ficha</button></form>`;
     const form = document.getElementById('f');
-    form.querySelectorAll('textarea').forEach((t) => { const c = form.querySelector(`[data-cuenta="${t.name}"]`); const up = () => { c.textContent = `${t.value.trim().length} / mínimo ${MIN[t.name] || 0}`; c.classList.toggle('is-ok', t.value.trim().length >= (MIN[t.name] || 0)); }; t.addEventListener('input', up); up(); });
+
+    // contadores: caracteres en los campos cortos y palabras en la historia
+    form.querySelectorAll('textarea').forEach((t) => {
+      const c = form.querySelector(`[data-cuenta="${t.name}"]`); if (!c) return;
+      const up = () => {
+        if (t.name === 'historia') { const n = palabras(t.value); c.textContent = `${n} / mínimo ${MIN_PALABRAS} palabras`; c.classList.toggle('is-ok', n >= MIN_PALABRAS); }
+        else { const n = t.value.trim().length; c.textContent = `${n} / mínimo ${MIN[t.name] || 0}`; c.classList.toggle('is-ok', n >= (MIN[t.name] || 0)); }
+      };
+      t.addEventListener('input', up); up();
+    });
+
+    // la casa: si está llena, que elija esperar plaza o escoger otra
+    let esperar = !!previos.en_espera;
+    const caja = form.querySelector('#casaLlena');
+    function pintarCasa() {
+      const elegida = (form.querySelector('input[name="casa"]:checked') || {}).value;
+      form.querySelectorAll('.casa-op').forEach((l) => l.classList.toggle('is-on', l.querySelector('input').checked));
+      if (!elegida || !info(elegida).llena) { esperar = false; caja.innerHTML = ''; return; }
+      const libres = casas.filter((c) => !c.llena).map((c) => c.nombre);
+      caja.innerHTML = `<div class="adm-note adm-llena" role="alert"><p><b>${esc(elegida)} está llena ahora mismo.</b> Las casas se equilibran para que todas tengan más o menos los mismos alumnos. ¿Qué prefieres?</p>
+        <div class="adm-llena__ops">
+          <button type="button" class="btn-ink ${esperar ? '' : 'btn-ink--line'}" data-dec="esperar">${esperar ? '✓ ' : ''}Esperar plaza en ${esc(elegida)}</button>
+          ${libres.length ? `<span class="adm-llena__o">o elige otra casa con plaza y adapta tu historia:</span>${libres.map((n) => `<button type="button" class="btn-ink btn-ink--line" data-otra="${esc(n)}">${esc(n)}</button>`).join('')}` : ''}
+        </div>
+        <small class="adm-help">${esperar ? `Tu ficha quedará guardada y el staff la revisará cuando haya hueco en ${esc(elegida)}.` : 'Si esperas, tu ficha quedará guardada y el staff la revisará cuando haya hueco.'}</small></div>`;
+      caja.querySelector('[data-dec]').addEventListener('click', () => { esperar = true; pintarCasa(); });
+      caja.querySelectorAll('[data-otra]').forEach((b) => b.addEventListener('click', () => {
+        form.querySelector(`input[name="casa"][value="${b.dataset.otra}"]`).checked = true; esperar = false; pintarCasa();
+        form.querySelector('.adm-casa').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }));
+    }
+    form.querySelectorAll('input[name="casa"]').forEach((r) => r.addEventListener('change', () => { esperar = false; pintarCasa(); }));
+    form.querySelectorAll('.adm-chips input').forEach((r) => r.addEventListener('change', () => r.closest('.adm-chips').querySelectorAll('label').forEach((l) => l.classList.toggle('is-on', l.querySelector('input').checked))));
+    pintarCasa();
+
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const err = document.getElementById('err'); err.textContent = '';
+      const fallo = (msg, el) => { err.textContent = msg; if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (el.focus) el.focus({ preventScroll: true }); } };
+      if (!form.elements.c1.checked) return fallo('Lee el aviso del principio y marca que tu personaje lo cumple.', form.querySelector('.adm-aviso'));
       const d = Object.fromEntries(new FormData(form)); ['c1', 'c2', 'c3'].forEach((k) => delete d[k]);
-      d.casas = [0, 1, 2, 3].map((i) => d['casa' + i]); [0, 1, 2, 3].forEach((i) => delete d['casa' + i]);
+      if (!d.casa) return fallo('Elige la casa de tu personaje.', form.querySelector('.adm-casa'));
+      if (info(d.casa).llena && !esperar) return fallo(`${d.casa} está llena: elige esperar plaza o escoge otra casa.`, form.querySelector('.adm-casa'));
       for (const c of CAMPOS) {
-        if (c.t === 'casas') { if (d.casas.some((x) => !x) || new Set(d.casas).size !== 4) { err.textContent = 'Ordena las cuatro casas, sin repetir ninguna.'; return; } continue; }
         const v = String(d[c.n] || '').trim(); d[c.n] = v;
-        if (c.n !== 'imagen' && !v) { err.textContent = `Falta: ${c.l}.`; form.elements[c.n].focus(); return; }
-        if (MIN[c.n] && v.length < MIN[c.n]) { err.textContent = `«${c.l}» necesita al menos ${MIN[c.n]} caracteres.`; form.elements[c.n].focus(); return; }
+        const el = form.elements[c.n] && (form.elements[c.n].length ? form.elements[c.n][0] : form.elements[c.n]);
+        if (!/^(imagen|historia_enlace)$/.test(c.n) && !v) return fallo(`Falta: ${c.l}.`, el);
+        if (MIN[c.n] && v.length < MIN[c.n]) return fallo(`«${c.l}» necesita al menos ${MIN[c.n]} caracteres.`, el);
       }
-      const palabras = d.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[\s-]+/);
-      if (d.nombre.split(/\s+/).length < 2) { err.textContent = 'Escribe nombre y apellido.'; return; }
-      const canon = Datos.apellidosCanon.find((a) => palabras.includes(a));
-      if (canon) { err.textContent = `«${canon[0].toUpperCase() + canon.slice(1)}» es un apellido de la saga: elige otro.`; return; }
-      const textoLibre = ['historia', 'familia', 'objetivos', 'psicologica'].map((k) => d[k]).join(' ').toLowerCase();
-      const casaEnTexto = Datos.casasNombres.find((n) => textoLibre.includes(n.toLowerCase()));
-      if (casaEnTexto) { err.textContent = `No menciones casas en la ficha (aparece «${casaEnTexto}»): la casa se decide en la ceremonia.`; form.elements.historia.focus(); return; }
-      if (d.imagen && !/^https?:\/\//i.test(d.imagen)) { err.textContent = 'La imagen tiene que ser un enlace que empiece por http.'; return; }
-      if (!['c1', 'c2', 'c3'].every((k) => form.elements[k].checked)) { err.textContent = 'Faltan las casillas del final.'; return; }
+      if (palabras(d.historia) < MIN_PALABRAS) return fallo(`La historia necesita al menos ${MIN_PALABRAS} palabras (lleva ${palabras(d.historia)}).`, form.elements.historia);
+      if (d.historia_enlace && !DRIVE_OK.test(d.historia_enlace)) return fallo('El enlace de la historia tiene que ser de Google Drive o Google Docs (empieza por https://drive.google.com o https://docs.google.com).', form.elements.historia_enlace);
+      if (d.imagen && !IMAGEN_OK.test(d.imagen)) return fallo('La imagen tiene que ser un enlace de Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation).', form.elements.imagen);
+      if (!PAISES.includes(d.nacionalidad)) return fallo('Elige su país de la lista (empieza a escribir y selecciónalo).', form.elements.nacionalidad);
+      const palabrasNombre = d.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[\s-]+/);
+      if (d.nombre.split(/\s+/).length < 2) return fallo('Escribe nombre y apellido.', form.elements.nombre);
+      const canon = Datos.apellidosCanon.find((a) => palabrasNombre.includes(a));
+      if (canon) return fallo(`«${canon[0].toUpperCase() + canon.slice(1)}» es un apellido de la saga: elige otro.`, form.elements.nombre);
       const anos = Number(d.edad);
-      if (!Number.isInteger(anos) || anos < 18 || anos > 120) { err.textContent = 'La edad tiene que ser de 18 años o más.'; form.elements.edad.focus(); return; }
-      if (anos > 18 && !/^Tardío/.test(d.despertar)) { err.textContent = 'Con más de 18 años, su Despertar tiene que ser tardío: elige uno de los dos tipos.'; form.elements.despertar.focus(); return; }
-      if (anos === 18 && /^Tardío/.test(d.despertar)) { err.textContent = 'Con 18 años despierta como la mayoría: elige «A los 18 años» o pon su edad real.'; form.elements.despertar.focus(); return; }
+      if (!Number.isInteger(anos) || anos < 18 || anos > 120) return fallo('La edad tiene que ser de 18 años o más.', form.elements.edad);
+      if (anos > 18 && !/^Tardío/.test(d.despertar)) return fallo('Con más de 18 años, su Despertar tiene que ser tardío: elige uno de los dos tipos.', form.querySelector('[data-grupo="despertar"]'));
+      if (anos === 18 && /^Tardío/.test(d.despertar)) return fallo('Con 18 años despierta como la mayoría: elige «A los 18 años» o pon su edad real.', form.querySelector('[data-grupo="despertar"]'));
+      if (!['c2', 'c3'].every((k) => form.elements[k].checked)) return fallo('Faltan las casillas del final.', form.querySelector('.adm-checks'));
       d.edad = anos;
-      // su primera casa está llena: que elija qué hacer antes de enviar
-      if (llena(d.casas[0]) && !decision) { preguntarCasa(d); return; }
-      if (decision === 'esperar') d.esperar = true;
-      await enviar(d);
-    });
-    let decision = null;
-    function preguntarCasa(d) {
-      const caja = document.getElementById('casaLlena');
-      const otra = Datos.casaSugerida(d.casas, casas).casa;
-      caja.innerHTML = `<div class="adm-note adm-llena" role="alert"><p><b>${esc(d.casas[0])} está llena ahora mismo.</b> Las casas se equilibran para que todas tengan más o menos los mismos alumnos. ¿Qué prefieres?</p>
-        <div class="adm-llena__ops">
-          <button type="button" class="btn-ink" data-dec="esperar">Esperar plaza en ${esc(d.casas[0])}</button>
-          <button type="button" class="btn-ink btn-ink--line" data-dec="enviar">Enviarla igualmente: me tocaría ${esc(otra)}</button>
-          <button type="button" class="btn-ink btn-ink--line" data-dec="cambiar">Cambiar el orden y adaptar mi ficha</button>
-        </div>
-        <small class="adm-help">Si esperas, tu ficha queda guardada y el staff la revisa cuando haya hueco en ${esc(d.casas[0])}. Si te tocaría otra casa, asegúrate de que tu personaje tiene sentido en ella.</small></div>`;
-      caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      caja.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => {
-        if (b.dataset.dec === 'cambiar') { caja.innerHTML = ''; form.querySelector('.adm-casas').scrollIntoView({ behavior: 'smooth', block: 'center' }); form.querySelector('[name="casa0"]').focus({ preventScroll: true }); return; }
-        decision = b.dataset.dec; form.requestSubmit();
-      }));
-    }
-    async function enviar(d) {
-      const err = document.getElementById('err');
+      if (esperar) d.esperar = true;
       try {
         await Datos.admision.enviarFicha(d);
         est = await Datos.admision.estado(); pintarPasos(); abrir('ficha');
         if (window.wandBurst) { const b = document.querySelector('.adm-card').getBoundingClientRect(); window.wandBurst(b.left + b.width / 2, b.top + 40, 70); }
-      } catch (x) { decision = null; err.textContent = x.message; }
-    }
-    // si cambia el orden de las casas, la decisión anterior ya no vale
-    form.querySelectorAll('.adm-casas select').forEach((s) => s.addEventListener('change', () => { decision = null; document.getElementById('casaLlena').innerHTML = ''; }));
+      } catch (x) { err.textContent = x.message; }
+    });
   }
-  function campoCasas(c, valor, casas) {
-    const elegidas = Array.isArray(valor) ? valor : [];
-    const estado = (casas || []).length ? `<p class="adm-casas__estado">${casas.map((k) => `<span class="${k.llena ? 'is-llena' : ''}">${esc(k.nombre)} · ${k.llena ? 'llena ahora' : 'con plaza'}</span>`).join('')}</p>` : '';
-    return `<fieldset class="adm-casas"><legend>${esc(c.l)}</legend>${estado}${[0, 1, 2, 3].map((i) => `<label><span>${i + 1}.ª</span><select name="casa${i}" required><option value="">Elige…</option>${Datos.casasNombres.map((n) => `<option ${elegidas[i] === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}<small class="adm-help">${esc(c.ayuda)}</small></fieldset>`;
+  /* la casa, al principio: una sola, con su estado */
+  function campoCasa(valor, info) {
+    const LEMA = { Gryffindor: 'el Deber', Slytherin: 'los Puentes', Ravenclaw: 'el Silencio', Hufflepuff: 'la Cosecha' };
+    return `<fieldset class="adm-casa"><legend>Su casa</legend>
+      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>.</p>
+      <div class="adm-casa__ops">${['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].map((n) => `<label class="casa-op casa-op--${n.toLowerCase()} ${valor === n ? 'is-on' : ''}">
+        <input type="radio" name="casa" value="${n}" ${valor === n ? 'checked' : ''}><b>${n}</b><i>${LEMA[n]}</i><span class="casa-op__est ${info(n).llena ? 'is-llena' : ''}">${info(n).llena ? 'Llena ahora' : 'Con plaza'}</span></label>`).join('')}</div>
+      <div id="casaLlena"></div></fieldset>`;
   }
-  function campo(c, valor, casas) {
-    if (c.t === 'casas') return campoCasas(c, valor, casas);
-    if (c.t === 'numero') { const id = 'f-' + c.n; return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="number" inputmode="numeric" min="${c.min}" max="${c.max}" step="1" value="${valor == null ? '' : esc(valor)}" required>${c.ayuda ? `<small class="adm-help">${esc(c.ayuda)}</small>` : ''}</label>`; }
+  function campo(c, valor) {
     const v = valor == null ? '' : esc(valor), id = 'f-' + c.n;
     const ayuda = c.ayuda ? `<small class="adm-help">${esc(c.ayuda)}</small>` : '';
-    if (c.t === 'select') return `<label for="${id}">${esc(c.l)}<select id="${id}" name="${c.n}" required><option value="">Elige…</option>${c.op.map((o) => `<option ${o === valor ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${ayuda}</label>`;
-    if (c.t === 'area') return `<label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="${c.n === 'historia' ? 8000 : 1500}">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
-    return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="${c.t === 'url' ? 'url' : 'text'}" ${c.t === 'lista' ? 'list="nac"' : ''} maxlength="${c.max || 200}" value="${v}" autocomplete="off">${ayuda}</label>`;
+    if (c.t === 'chips') return `<fieldset class="adm-chips" data-grupo="${c.n}"><legend>${esc(c.l)}</legend><div class="adm-chips__ops">${c.op.map((o) => `<label class="${o === valor ? 'is-on' : ''}"><input type="radio" name="${c.n}" value="${esc(o)}" ${o === valor ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>${ayuda}</fieldset>`;
+    if (c.t === 'numero') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="number" inputmode="numeric" min="${c.min}" max="${c.max}" step="1" value="${v}" required>${ayuda}</label>`;
+    if (c.t === 'pais') return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="text" list="paises" value="${v}" autocomplete="off" placeholder="Empieza a escribir: España, Reino Unido, México…">${ayuda}</label>`;
+    if (c.t === 'historia') return `<label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="20000">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
+    if (c.t === 'area') return `<label for="${id}">${esc(c.l)}<textarea id="${id}" name="${c.n}" rows="${c.filas}" maxlength="1500">${v}</textarea><small class="adm-count" data-cuenta="${c.n}"></small>${ayuda}</label>`;
+    return `<label for="${id}">${esc(c.l)}<input id="${id}" name="${c.n}" type="${c.t === 'url' ? 'url' : 'text'}" maxlength="${c.max || 300}" value="${v}" autocomplete="off" ${c.t === 'url' ? 'placeholder="https://…"' : ''}>${ayuda}</label>`;
   }
 
   /* ---------- 4 · Espejo ---------- */

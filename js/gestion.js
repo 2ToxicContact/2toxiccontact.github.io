@@ -16,8 +16,8 @@
   const ESTADOS = { pendiente: 'Pendiente', cambios: 'Cambios pedidos', aprobada: 'Aprobada', rechazada: 'Rechazada' };
   /* nombres bonitos para los campos de la ficha (en este orden) */
   const CAMPOS_FICHA = [['nombre', 'Nombre y apellidos'], ['edad', 'Edad'], ['genero', 'Género'], ['nacionalidad', 'Nacionalidad'], ['sangre', 'Linaje'], ['velo', 'Ante el Velo'],
-    ['casas', 'Casas (por preferencia)'], ['casa_asignada', 'Casa asignada'], ['familia', 'Su familia en la Gran Fractura'], ['fisica', 'Descripción física'], ['psicologica', 'Descripción psicológica'],
-    ['historia', 'Historia'], ['objetivos', 'Qué quiere conseguir'], ['debilidades', 'Miedos y debilidades'], ['imagen', 'Imagen de referencia']];
+    ['casa', 'Casa elegida'], ['casa_prevista', 'Casa prevista'], ['casas', 'Casas (por preferencia)'], ['casa_asignada', 'Casa asignada'], ['despertar', 'Su Despertar'], ['familia', 'Su familia en la Gran Fractura'], ['fisica', 'Descripción física'], ['psicologica', 'Descripción psicológica'],
+    ['historia', 'Historia'], ['historia_enlace', 'Historia completa (Drive)'], ['objetivos', 'Qué quiere conseguir'], ['debilidades', 'Miedos y debilidades'], ['imagen', 'Imagen de referencia']];
   let tab = 'alpha';
   let aviso = '';   // mensaje que se enseña una vez tras una acción (Cuentas Alpha)
 
@@ -288,22 +288,23 @@
             ? { casa: d.casa_prevista, espera: true, motivo: `Espera plaza en ${d.casa_prevista}, que sigue llena. Si la aprueba ahora, desequilibra las casas.` }
             : { casa: d.casa_prevista, motivo: `Esperaba plaza en ${d.casa_prevista}: ya hay hueco` };
         }
+        if (d.casa) return { casa: d.casa, motivo: 'La casa que eligió (tenía plaza al enviar la ficha)' };
         if (d.casa_prevista) return { casa: d.casa_prevista, motivo: d.casa_prevista === (d.casas || [])[0] ? 'Su primera opción (prevista al enviar la ficha)' : `Prevista al enviar: su ${(d.casas || []).indexOf(d.casa_prevista) + 1}.ª opción, las anteriores estaban llenas` };
-        return Datos.casaSugerida(d.casas, casas);
+        return Datos.casaSugerida(d.casas || [d.casa], casas);
       }
       function lista() {
         const l = filtradas();
         el.querySelector('#lista').innerHTML = l.length ? l.map((s) => {
           const ficha = s.tipo === 'ficha';
-          const sug = ficha && s.datos && s.datos.casas ? sugerencia(s.datos, casas) : null;
+          const sug = ficha && s.datos && (s.datos.casa || s.datos.casas) ? sugerencia(s.datos, casas) : null;
           const abierta = s.estado === 'pendiente';
           return `<article class="req">
             <header><span class="tag-s">${esc(TIPOS[s.tipo] || s.tipo)}</span><b>${esc((s.datos && s.datos.nombre) || s.personaje || s.perfil)}</b><small>${esc(s.perfil)} · ${fecha(s.creado)}</small><span class="pill pill--${esc(s.estado)}">${ESTADOS[s.estado] || esc(s.estado)}</span>
               <button class="linkbtn" data-pdf="${esc(s.id)}">PDF</button></header>
             <details ${abierta ? 'open' : ''}><summary>Ver la ${ficha ? 'ficha completa' : 'solicitud'}</summary>
-              <dl>${filas(s.datos).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>
+              <dl>${filas(s.datos).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${/^https:\/\//.test(String(v)) ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>` : esc(v)}</dd></div>`).join('')}</dl></details>
             ${abierta ? `<div class="req__act">
-              ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)} · Su orden: ${esc((s.datos.casas || []).join(' › '))}</small></label>` : ''}
+              ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}${s.datos.casas ? ` · Su orden: ${esc(s.datos.casas.join(' › '))}` : ''}</small></label>` : ''}
               <input placeholder="Nota para el jugador (obligatoria si pides cambios o rechazas)" data-nota="${esc(s.id)}">
               <button class="btn" data-res="aprobada" data-id="${esc(s.id)}">Aprobar</button>
               ${ficha ? `<button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>` : ''}
