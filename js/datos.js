@@ -48,26 +48,17 @@ const COSMETICOS = [
   { id: 'i-duelo', tipo: 'insignia', nombre: 'Duelista', origen: 'juego', como: 'Gana 10 duelos' }
 ];
 
-/* Preguntas del examen de whitelist (tipo test, sacadas de la normativa publicada).
-   Con Supabase, las preguntas de verdad van en la tabla examen_preguntas y esta lista no se usa
-   (así nadie puede ver las respuestas mirando el código de la web). */
+/* Examen de whitelist.
+   Las preguntas DE VERDAD están solo en Supabase (tabla examen_preguntas) y la web
+   solo las recibe cuando el examen está abierto. Aquí, únicamente ejemplos para la
+   demostración en local: NUNCA pongas aquí las reales, este archivo es público. */
 const EXAMEN = {
   aprobado: 100,         // porcentaje mínimo para aprobar: hay que acertarlas todas
   esperaHoras: 24,       // tiempo para repetir si se suspende
   preguntas: [
-    {"id": 13, "primera": true, "pregunta": "¿Acepta ser baneado sin previo aviso en caso de incumplir la normativa de forma consciente, deliberada o en repetidas ocasiones habiendo sido previamente alertado?", "opciones": ["Sí, lo acepto", "No"], "correcta": 0},
-    {"id": 1, "pregunta": "Su personaje se entera por un directo o por Discord de dónde se esconde alguien. ¿Puede usarlo en el rol?", "opciones": ["Sí, si nadie se da cuenta", "Solo si es importante para la trama", "No: es metagaming (MG), usar información que su personaje no conoce", "Sí, si lo cuenta otro jugador"], "correcta": 2},
-    {"id": 2, "pregunta": "¿Qué es el powergaming (PG)?", "opciones": ["Intentar «ganar» siempre las escenas a costa de la diversión y el rol de los demás", "Rolear con un modulador de voz", "Hablar en Discord sobre el juego", "Ausentarse un momento del teclado"], "correcta": 0},
-    {"id": 3, "pregunta": "¿Qué hace falta para matar de forma permanente (CK) a otro personaje?", "opciones": ["Que los dos jugadores estén de acuerdo", "Basta con ganar un duelo", "Que el personaje sea mayor de 30 años", "Un rol de larga duración y la aprobación previa del staff, con pruebas en vídeo"], "correcta": 3},
-    {"id": 4, "pregunta": "¿Cómo se considera todo lo que ocurre en el Espejo de Comunicación?", "opciones": ["Siempre IC: perfiles, publicaciones, historias, lechuzas y todo lo demás forman parte del rol", "Un canal OOC para hablar del servidor", "IC solo en las llamadas", "OOC, salvo las lechuzas"], "correcta": 0},
-    {"id": 5, "pregunta": "Un rol ha salido mal para su personaje. ¿Qué está permitido?", "opciones": ["Repetirlo si el otro jugador acepta", "Nada de eso: no hay roles pactados ni rollbacks; solo el staff puede revertir un rol, y solo si se incumplió la normativa", "Acordar con el otro jugador cómo debería haber terminado", "Usar un Obliviate para que no haya pasado"], "correcta": 1},
-    {"id": 6, "pregunta": "Le atacan y, para librarse, su personaje se desaparece o usted se desconecta. ¿Qué es?", "opciones": ["Una estrategia válida", "Powergaming permitido", "Evasión de rol: está prohibido", "Solo está mal si le pillan"], "correcta": 2},
-    {"id": 7, "pregunta": "¿Qué hace falta para empezar un duelo?", "opciones": ["Basta con querer pelear", "Pedir permiso al staff cada vez", "Solo se puede en el club de duelo", "Un motivo y un rol previo que lo justifiquen: el rol va antes que la varita"], "correcta": 3},
-    {"id": 8, "pregunta": "¿Qué necesita el permiso del jugador afectado?", "opciones": ["Una amputación, una secuela permanente de una maldición o usar Imperius u Obliviate sobre su personaje", "Cualquier herida, por pequeña que sea", "Nada: en el rol todo vale", "Solo un duelo de exhibición"], "correcta": 0},
-    {"id": 9, "pregunta": "Su personaje sale herido de un rol. ¿Qué debe hacer?", "opciones": ["Seguir como si nada", "Interpretar sus heridas y el dolor, y cumplir la recuperación que fijen los sanadores", "Desconectarse hasta que se cure", "Pedir un rollback"], "correcta": 1},
-    {"id": 10, "pregunta": "Usar escobas, monturas, hechizos o la Sala de los Menesteres de formas que el juego permite pero el rol no justifica es…", "opciones": ["Válido si le beneficia", "Válido fuera de Hogwarts", "Abuso de mecánicas: está prohibido", "Solo está prohibido en los duelos"], "correcta": 2},
-    {"id": 11, "pregunta": "¿Qué roles sensibles se permiten?", "opciones": ["Ninguno", "Todos, sin ninguna excepción", "Solo los que se fuerzan con un Imperius", "Todos, incluidas las artes oscuras, salvo los de abusos sexuales o similares, que ninguna magia puede forzar"], "correcta": 3},
-    {"id": 12, "pregunta": "¿Cuándo puede escribir por privado en Discord a otro usuario?", "opciones": ["Siempre", "Solo con su permiso", "Solo para hablar de rol", "Solo si están en la misma casa"], "correcta": 1}
+    { id: 1, primera: true, pregunta: 'Pregunta de ejemplo (demostración): ¿acepta las normas?', opciones: ['Sí', 'No'], correcta: 0 },
+    { id: 2, pregunta: 'Pregunta de ejemplo (demostración): elija la a.', opciones: ['Esta', 'Esta no', 'Tampoco', 'Ninguna'], correcta: 0 },
+    { id: 3, pregunta: 'Pregunta de ejemplo (demostración): elija la c.', opciones: ['No', 'No', 'Esta', 'No'], correcta: 2 }
   ]
 };
 
@@ -96,8 +87,10 @@ function casaSugerida(prioridad, casas) {
 }
 
 const Datos = (() => {
-  // ?demo en la dirección fuerza la demostración (para enseñar o probar sin tocar los datos reales)
-  const conectado = !!(ESPEJO_CONFIG.supabaseUrl && ESPEJO_CONFIG.supabaseAnonKey) && !new URLSearchParams(location.search).has('demo');
+  // ?demo fuerza la demostración, pero SOLO en local (localhost): en la web pública no hace nada,
+  // para que nadie pueda ver el examen o la ficha antes de que se abran.
+  const demoLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const conectado = !!(ESPEJO_CONFIG.supabaseUrl && ESPEJO_CONFIG.supabaseAnonKey) && !(demoLocal && new URLSearchParams(location.search).has('demo'));
   const uid = () => Math.random().toString(36).slice(2, 10);
   const ahora = () => new Date().toISOString();
   const papeletas = (lista, d) => 1 + lista.filter((x) => x.invitado_por === d).length;

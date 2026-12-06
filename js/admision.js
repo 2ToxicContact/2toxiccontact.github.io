@@ -114,7 +114,7 @@
   async function pExamen() {
     const e = est.examen;
     if (e.aprobado) { panel.innerHTML = `<div class="adm-card"><h2>Examen aprobado</h2><p>Ya conoces la normativa. El siguiente paso es tu ficha de personaje.</p><button class="btn-ink" data-ir="ficha">Ir a la ficha</button></div>`; enlazar(); return; }
-    if (!e.abierto && !(perfil && perfil.rol === 'staff')) { panel.innerHTML = cerrado('Examen de whitelist', 'Unas preguntas sobre la normativa del servidor. Se corrige solo y hace falta aprobarlo para enviar la ficha de personaje.'); return; }
+    if (!e.abierto && !(perfil && perfil.rol === 'staff')) { panel.innerHTML = cerrado('Examen de whitelist', 'Todavía no está abierto.'); return; }
     if (e.esperaHasta) { panel.innerHTML = `<div class="adm-card"><h2>Casi</h2><p>Sacaste ${e.ultimo.aciertos} de ${e.ultimo.total}. Repasa la normativa en la Gaceta y vuelve a intentarlo el ${esc(fecha(e.esperaHasta))}.</p><a class="btn-ink" href="rp.html#normativa">Leer la normativa</a></div>`; return; }
     const qs = await Datos.admision.preguntas();
     panel.innerHTML = `<form class="adm-card adm-exam" id="f"><h2>Examen de whitelist</h2>
@@ -150,7 +150,7 @@
         : `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc(dd.nombre || '')}${dd.casa_prevista ? ` para <b>${esc(dd.casa_prevista)}</b>` : ''}. Te avisaremos por Discord.</p></div>`;
       return;
     }
-    if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Su casa, nombre y apellidos, edad (18 años o más; se admiten despertares tardíos), nacionalidad, linaje, género, su postura ante el Velo, descripción física y psicológica, objetivos, debilidades e historia. La revisa el staff.'); return; }
+    if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Todavía no está abierta.'); return; }
     if (!est.examen.aprobado && !staff) { panel.innerHTML = `<div class="adm-card"><h2>Antes, el examen</h2><p>Para enviar la ficha hay que aprobar el examen de whitelist.</p><button class="btn-ink" data-ir="examen">Ir al examen</button></div>`; enlazar(); return; }
     let casas = [], reserva = null;
     try { [casas, reserva] = await Promise.all([Datos.admision.casas(), Datos.admision.miReserva().catch(() => null)]); } catch (x) { casas = casas || []; }
@@ -160,7 +160,7 @@
     const estadoCasa = (n) => mia(n) ? { t: 'Reservada para ti', k: 'is-mia' } : info(n).llena ? { t: 'Llena ahora', k: 'is-llena' } : { t: 'Con plaza', k: '' };
     const previos = (f.estado === 'cambios' || f.estado === 'rechazada') ? (f.datos || {}) : {};
     const casaPrevia = previos.casa || previos.casa_prevista || (Array.isArray(previos.casas) ? previos.casas[0] : '') || (reserva ? reserva.casa : '');
-    const aviso = f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(f.nota)}</i>` : ''}. Puedes enviar otra.</p>` : '';
+    const aviso = f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(String(f.nota).replace(/[.\s]+$/, ''))}</i>` : ''}. Puedes enviar otra.</p>` : '';
     panel.innerHTML = `<form class="adm-card adm-form" id="f" novalidate>
       <h2>Ficha de personaje</h2>${aviso}
       ${AVISO_FICHA}
