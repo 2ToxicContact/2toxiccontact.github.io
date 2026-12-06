@@ -13,22 +13,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=31c9ed4f">
+  <link rel="stylesheet" href="css/site.css?v=6ab01b36">
 </head>
 <body data-page="espejo">
-  <header class="nav" id="nav">
+  <header class="nav nav--rp" id="nav">
     <a href="index.html" class="nav__brand" aria-label="2Toxic, inicio">
       <img src="assets/emblem.webp" alt="" width="42" height="35" class="nav__emblem">
       <span class="wordmark">2TOX<i>I</i>C</span>
     </a>
-    <nav class="nav__links" aria-label="Principal">
-      <a href="rp.html" data-nav="rp">2Toxic RP</a>
+    <a href="rp.html" class="nav__proyecto"><b>2Toxic RP</b><small>Hogwarts Legacy</small></a>
+    <nav class="nav__links" aria-label="2Toxic RP">
+      <a href="rp.html" data-nav="rp">La Gaceta</a>
       <a href="alpha.html" data-nav="alpha">Alpha</a>
       <a href="admision.html" data-nav="admision">Admisión</a>
-      <a href="proyecto.html" data-nav="proyecto" aria-label="Proyecto secreto">Proyecto <span class="bar"></span></a>
-      <a href="comunidad.html" data-nav="comunidad">Comunidad</a>
       <a href="espejo.html" data-nav="espejo" class="only-m">Mi Espejo</a>
       <a href="#" data-discord target="_blank" rel="noopener" class="only-m">Discord</a>
+      <a href="index.html" class="only-m">← Volver a 2Toxic</a>
     </nav>
     <a href="espejo.html" class="btn btn--line nav__espejo">Mi Espejo</a>
     <a href="#" data-discord target="_blank" rel="noopener" class="btn">Discord</a>
@@ -51,14 +51,93 @@
     <div class="mirror" role="region" aria-label="Espejo de Comunicación">
       <div class="mirror__frame"><div class="mirror__glass">
         <div class="mstatus" aria-hidden="true">
-          <span class="mstatus__hora" id="mhora">--:--</span>
-          <span class="mstatus__isla"><img src="assets/emblem.webp" alt=""></span>
-          <span class="mstatus__ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5"/><rect x="24" y="4" width="2" height="4" rx="1" opacity=".5"/></svg></span>
+          <span class="mstatus__orn">✦</span><span class="mstatus__hora" id="mhora">--:--</span><span class="mstatus__orn">✦</span>
         </div>
         <div class="screen" id="screen" aria-live="polite"></div>
-        <span class="mirror__home" aria-hidden="true"></span>
       </div></div>
-      <span class="mirror__mango" aria-hidden="true"></span>
+      <svg class="eo eo--cresta" viewBox="0 0 240 104" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="eoOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5414"/><stop offset=".2" stop-color="#f6dc86"/><stop offset=".38" stop-color="#b5862a"/><stop offset=".55" stop-color="#fff1b5"/><stop offset=".75" stop-color="#9c6c1c"/><stop offset="1" stop-color="#e9c464"/></linearGradient>
+          <linearGradient id="eoOroV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#c9972f"/><stop offset="1" stop-color="#7a5414"/></linearGradient>
+          <radialGradient id="eoGema" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d6ffe6"/><stop offset=".35" stop-color="#3ddc8c"/><stop offset=".75" stop-color="#0b6a3c"/><stop offset="1" stop-color="#03281a"/></radialGradient>
+          <radialGradient id="eoFondo" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#2c3a30"/><stop offset="1" stop-color="#0a0f0c"/></radialGradient>
+        </defs>
+        <!-- hojas y volutas a los lados del medallón -->
+        <g fill="none" stroke="url(#eoOroV)" stroke-width="3.2" stroke-linecap="round">
+          <path d="M84 62 C64 48 42 50 30 64 C22 74 32 86 42 79 C50 73 44 65 37 69"/>
+          <path d="M156 62 C176 48 198 50 210 64 C218 74 208 86 198 79 C190 73 196 65 203 69"/>
+          <path d="M82 74 C66 80 54 92 50 100"/>
+          <path d="M158 74 C174 80 186 92 190 100"/>
+        </g>
+        <g fill="url(#eoOro)">
+          <path d="M62 52 C58 42 64 34 74 36 C70 42 68 48 62 52 Z"/>
+          <path d="M178 52 C182 42 176 34 166 36 C170 42 172 48 178 52 Z"/>
+          <path d="M48 60 C40 54 40 46 46 42 C48 48 50 54 48 60 Z"/>
+          <path d="M192 60 C200 54 200 46 194 42 C192 48 190 54 192 60 Z"/>
+        </g>
+        <!-- remate de arriba -->
+        <path d="M120 2 L127 18 L120 14 L113 18 Z" fill="url(#eoOro)"/>
+        <circle cx="120" cy="22" r="4" fill="url(#eoGema)" stroke="url(#eoOro)" stroke-width="1.5"/>
+        <!-- medallón con el emblema -->
+        <circle cx="120" cy="62" r="38" fill="url(#eoOro)"/>
+        <circle cx="120" cy="62" r="33" fill="none" stroke="#5a3d0d" stroke-width="1" opacity=".7"/>
+        <circle cx="120" cy="62" r="30" fill="url(#eoFondo)"/>
+        <circle cx="120" cy="62" r="30" fill="none" stroke="#fff3c4" stroke-width="1" stroke-dasharray="1.5 3.5" opacity=".7"/>
+        <image href="assets/emblem.webp" x="99" y="43" width="42" height="36" preserveAspectRatio="xMidYMid meet"/>
+      </svg>
+      <svg class="eo eo--lado eo--izq" viewBox="0 0 44 170" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="url(#eoOroV)" stroke-width="4" stroke-linecap="round">
+          <path d="M34 4 C8 30 6 58 26 85 C6 112 8 140 34 166"/>
+          <path d="M34 4 C24 6 22 16 30 18"/>
+          <path d="M34 166 C24 164 22 154 30 152"/>
+        </g>
+        <g fill="url(#eoOro)">
+          <path d="M20 46 C10 40 10 30 18 26 C20 34 22 40 20 46 Z"/>
+          <path d="M20 124 C10 130 10 140 18 144 C20 136 22 130 20 124 Z"/>
+        </g>
+        <circle cx="24" cy="85" r="9" fill="url(#eoOro)"/>
+        <circle cx="24" cy="85" r="6" fill="url(#eoGema)"/>
+        <circle cx="22" cy="83" r="1.6" fill="#fff" opacity=".85"/>
+      </svg>
+      <svg class="eo eo--lado eo--der" viewBox="0 0 44 170" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="url(#eoOroV)" stroke-width="4" stroke-linecap="round">
+          <path d="M34 4 C8 30 6 58 26 85 C6 112 8 140 34 166"/>
+          <path d="M34 4 C24 6 22 16 30 18"/>
+          <path d="M34 166 C24 164 22 154 30 152"/>
+        </g>
+        <g fill="url(#eoOro)">
+          <path d="M20 46 C10 40 10 30 18 26 C20 34 22 40 20 46 Z"/>
+          <path d="M20 124 C10 130 10 140 18 144 C20 136 22 130 20 124 Z"/>
+        </g>
+        <circle cx="24" cy="85" r="9" fill="url(#eoOro)"/>
+        <circle cx="24" cy="85" r="6" fill="url(#eoGema)"/>
+        <circle cx="22" cy="83" r="1.6" fill="#fff" opacity=".85"/>
+      </svg>
+      <svg class="eo eo--mango" viewBox="0 0 140 230" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="eoBarra" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e4c14"/><stop offset=".22" stop-color="#e8c46f"/><stop offset=".4" stop-color="#fff1b5"/><stop offset=".6" stop-color="#a27a2c"/><stop offset=".85" stop-color="#e2b95c"/><stop offset="1" stop-color="#5a3d0d"/></linearGradient>
+        </defs>
+        <!-- cuello: une el marco con el mango -->
+        <path d="M18 0 H122 C116 14 98 22 86 26 L84 40 H56 L54 26 C42 22 24 14 18 0 Z" fill="url(#eoOro)"/>
+        <path d="M30 4 H110 C104 12 94 17 84 20 H56 C46 17 36 12 30 4 Z" fill="none" stroke="#5a3d0d" stroke-width="1" opacity=".55"/>
+        <circle cx="70" cy="14" r="6" fill="url(#eoGema)" stroke="url(#eoOro)" stroke-width="1.5"/>
+        <!-- mango -->
+        <path d="M56 40 H84 L80 190 H60 Z" fill="url(#eoBarra)"/>
+        <g fill="url(#eoBarra)" stroke="#5a3d0d" stroke-width=".8">
+          <rect x="50" y="52" width="40" height="10" rx="5"/>
+          <rect x="52" y="112" width="36" height="9" rx="4.5"/>
+          <rect x="54" y="168" width="32" height="9" rx="4.5"/>
+        </g>
+        <g fill="none" stroke="#5a3d0d" stroke-width="1" opacity=".45">
+          <path d="M60 68 C70 76 74 84 62 96 C74 104 72 108 64 112"/>
+          <path d="M80 124 C70 132 66 140 78 152 C66 160 68 164 76 168"/>
+        </g>
+        <!-- remate -->
+        <circle cx="70" cy="204" r="16" fill="url(#eoOro)"/>
+        <circle cx="70" cy="204" r="9" fill="url(#eoGema)"/>
+        <circle cx="66" cy="200" r="2.4" fill="#fff" opacity=".85"/>
+        <path d="M70 220 L75 230 H65 Z" fill="url(#eoOro)"/>
+      </svg>
     </div>
   </main>
 
@@ -66,16 +145,16 @@
     <div class="foot__row">
       <a href="index.html" class="foot__brand"><img src="assets/emblem.webp" alt="" width="46" height="39"><span class="wordmark">2TOX<i>I</i>C</span></a>
       <nav aria-label="Pie de página">
-        <a href="rp.html">2Toxic RP</a>
+        <a href="rp.html">La Gaceta</a>
         <a href="alpha.html">Alpha</a>
         <a href="admision.html">Admisión</a>
-        <a href="proyecto.html">Proyecto secreto</a>
-        <a href="comunidad.html">Comunidad</a>
         <a href="espejo.html">Mi Espejo</a>
+        <a href="#" data-discord target="_blank" rel="noopener">Discord</a>
+        <a href="index.html">← 2Toxic</a>
       </nav>
-      <span>© <span data-year>2026</span> 2Toxic RP Community</span>
+      <span>© <span data-year>2026</span> 2Toxic RP</span>
     </div>
-    <p class="foot__legal" data-i18n="legal">Los proyectos de 2Toxic son proyectos de fans sin ánimo de lucro. No están afiliados ni respaldados por Warner Bros. Games, Avalanche Software, Wizarding World, Rockstar Games ni Take-Two Interactive. Las marcas citadas pertenecen a sus propietarios.</p>
+    <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
   </footer>
 
   <script src="js/site.js?v=92ed1fb1" defer></script>

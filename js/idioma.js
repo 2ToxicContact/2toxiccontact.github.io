@@ -5,7 +5,7 @@
      alguno de sus idiomas es español; si no, inglés) y recuerda
      lo que elija la persona.
    · Solo traduce las páginas que cargan este archivo: la portada
-     y el expediente del juego propio. Los proyectos en español
+     el expediente del juego propio y la comunidad. Los proyectos en español
      (2Toxic RP, Alpha, Admisión, Espejo…) son solo en español.
    · Una página con data-lang-fijo="en" (GTA 6 Metaverse) va
      siempre en inglés y no enseña el selector.
@@ -16,27 +16,27 @@
   const CLAVE = '2toxic-lang';
   const EN = {
     // portada
-    titulo: 'Serious RP.<br><span>Zero toxicity.</span>',
-    linea: 'We are 2Toxic, a serious roleplay community. The name is a joke: we aim for the exact opposite.',
-    ctaAlpha: 'Join the Alpha (Spanish)',
-    ctaDiscord: 'Join the Discord',
+    titulo: 'A different community.<br><span>Zero toxicity.</span>',
+    linea: 'We are 2Toxic: a groundbreaking community, eager to innovate in everything we do and far from any toxicity. The name is a joke: we aim for the exact opposite.',
+    ctaProyectos: 'See our projects',
+    ctaComunidad: 'The community',
+    navProyectos: 'Projects',
+    navComunidad: 'Community',
     proyectos: 'Our projects',
     grpEs: 'Spanish only',
     grpEn: 'International · in English',
     grpTodos: 'For everyone',
     rpSub: 'Hogwarts Legacy roleplay server (in Spanish)',
     rpCta: 'Cast Revelio →',
-    mvSub: 'International roleplay · work in progress',
+    mvSub: 'International metaverse · work in progress',
     mvCta: 'See the project →',
     pjNombre: 'Project',
     pjSub: 'Our own game, in development',
     pjCta: 'Open the file →',
-    strip: '<b>2Toxic RP Alpha</b> (our Spanish-speaking Hogwarts Legacy server). Link your Discord, request your spot and share your link: every friend who signs up with it gives you more chances to get in early.',
-    stripBtn: 'Sign up',
-    v1: '<b>Serious RP</b><span>Story and characters come before grinding.</span>',
+    v1: '<b>A different community</b><span>We break with the usual in every project.</span>',
     v2: '<b>Zero toxicity</b><span>Respect in and out of character.</span>',
     v3: '<b>Quality over speed</b><span>Better late and polished.</span>',
-    v4: '<b>Community-driven</b><span>We listen, and we show it.</span>',
+    v4: '<b>Eager to innovate</b><span>We try what nobody has tried.</span>',
     v5: '<b>Transparency</b><span>What we do, when and why.</span>',
     // expediente del juego propio
     dTop1: '2Toxic · File P-02',
@@ -51,17 +51,21 @@
     dFirma: 'Signed: <span class="x">██████████</span>, 2Toxic management.',
     dDespues: 'The first reveal will be on Discord.',
     dAvisad: 'Notify me',
+    // comunidad
+    cTitulo: 'Commu<i>n</i>ity',
+    cLead: 'This is where everything is told first: progress, news and what happens in each project.',
+    cDiscords: 'One Discord per project',
+    cRp: 'The roleplay server\'s Discord: announcements, the Alpha and everyday life. Spanish only.',
+    cUnirme: 'Join',
+    cMv: 'It will have its own Discord, in English. We\'ll announce it here.',
+    cPronto: 'Coming soon',
+    cTiktok: 'On TikTok',
+    cTiktokP: 'Development diaries of our projects. Tap one to watch it here.',
+    cRedes: 'Social media',
+    cRedesP: 'Follow us wherever you like.',
     // pie
     legal: '2Toxic\'s projects are non-profit fan projects. They are not affiliated with or endorsed by Warner Bros. Games, Avalanche Software, Wizarding World, Rockstar Games or Take-Two Interactive. All trademarks belong to their owners.'
   };
-  // la barra de arriba y el pie (comunes a todas las páginas)
-  const NAV = [
-    ['.nav__links [data-nav="proyecto"]', 'Proyecto <span class="bar"></span>', 'Project <span class="bar"></span>'],
-    ['.nav__links [data-nav="comunidad"]', 'Comunidad', 'Community'],
-    ['.foot nav a[href="proyecto.html"]', 'Proyecto secreto', 'Secret project'],
-    ['.foot nav a[href="comunidad.html"]', 'Comunidad', 'Community']
-  ];
-
   const fijo = document.body.dataset.langFijo;
   const leer = () => { try { return localStorage.getItem(CLAVE); } catch (e) { return null; } };
   const guardar = (v) => { try { localStorage.setItem(CLAVE, v); } catch (e) { /* sin almacenamiento */ } };
@@ -80,7 +84,8 @@
       const en = EN[n.dataset.i18n];
       n.innerHTML = lang === 'en' && en ? en : n.dataset.es;
     });
-    NAV.forEach(([sel, es, en]) => document.querySelectorAll(sel).forEach((n) => { n.innerHTML = lang === 'en' ? en : es; }));
+    // lo que solo interesa a quien habla español (p. ej. la Alpha de 2Toxic RP)
+    document.querySelectorAll('.solo-es').forEach((n) => { n.hidden = lang !== 'es'; });
     document.querySelectorAll('.lang-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   }
 
