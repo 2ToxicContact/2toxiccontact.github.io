@@ -289,11 +289,15 @@
       if (anos === 18 && /^Tardío/.test(d.despertar)) return fallo('Con 18 años despierta como la mayoría: elige «A los 18 años» o pon su edad real.', form.querySelector('[data-grupo="despertar"]'));
       if (!['c2', 'c3'].every((k) => form.elements[k].checked)) return fallo('Faltan las casillas del final.', form.querySelector('.adm-checks'));
       d.edad = anos; d.historia_drive = enDrive;
+      // un solo envío: el botón se bloquea hasta que responde (evita fichas duplicadas por doble clic)
+      const boton = form.querySelector('button:not([type="button"])');
+      if (boton.disabled) return;
+      boton.disabled = true; const textoBoton = boton.textContent; boton.textContent = 'Enviando tu ficha…';
       try {
         await Datos.admision.enviarFicha(d);
         est = await Datos.admision.estado(); pintarPasos(); abrir('ficha');
         if (window.wandBurst) { const b = document.querySelector('.adm-card').getBoundingClientRect(); window.wandBurst(b.left + b.width / 2, b.top + 40, 70); }
-      } catch (x) { err.textContent = x.message; }
+      } catch (x) { err.textContent = x.message; boton.disabled = false; boton.textContent = textoBoton; }
     });
   }
   /* la casa, al principio: una sola, con su estado */
