@@ -1371,11 +1371,13 @@ body[data-page="carta"] .foot { display: none; }
 .app[data-app="grupos"]      { --a: #4cd68c; --b: #1e9a56; }
 .app[data-app="retratos"]    { --a: #ff8a5c; --b: #d93d86; }
 .app[data-app="amortentia"]  { --a: #ff8fc0; --b: #d9437f; }
-.app[data-app="contactos"]   { --a: #a3adb8; --b: #66717d; }
+.app[data-app="contactos"]   { --a: #ffb15c; --b: #e0782a; }
 .app[data-app="llamadas"]    { --a: #5ee38c; --b: #22a752; }
 .app[data-app="emergencias"] { --a: #ff6b5e; --b: #d42c2c; }
 .app[data-app="gestion"]     { --a: #9cf56a; --b: #3f9d1f; }
-.app[data-app="ajustes"]     { --a: #9aa3ad; --b: #5a626b; }
+.app[data-app="ajustes"]     { --a: #5fd1b8; --b: #1f8f7a; }
+.app[data-app="charla"]      { --a: #8f8cff; --b: #5146d9; }
+.app[data-app="mascota"]     { --a: #f7a6ff; --b: #b04fd6; }
 
 /* cerrada, solo en el juego y avisos */
 .app.is-locked svg { opacity: .5; filter: grayscale(.85); }
