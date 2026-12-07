@@ -2216,3 +2216,20 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 @keyframes petCome { 50% { transform: scale(1.12, .9); } }
 @keyframes petSalta { 40% { transform: translateY(-34px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
 @keyframes petFx { from { opacity: 1; transform: translate(-50%, -50%) scale(.8); } to { opacity: 0; transform: translate(-50%, -150%) scale(1.25); } }
+
+/* Gestión · en qué se falla el examen */
+.fallos td { vertical-align: top; }
+.fallos__n { position: relative; min-width: 90px; }
+.fallos__n b { position: relative; z-index: 1; }
+.fallos__n i { position: absolute; left: 10px; bottom: 6px; height: 3px; max-width: calc(100% - 20px); background: #ff6b5e; border-radius: 2px; }
+.fallos__ok { color: var(--venom); }
+.fallos__ver { display: inline-flex; gap: 8px; align-items: center; color: #c9d1c6; font-size: 14px; cursor: pointer; }
+.fallos__gente { display: grid; gap: 8px; }
+.fallo { border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 10px 14px; background: rgba(255,255,255,.02); }
+.fallo[hidden] { display: none !important; }
+.fallo summary { cursor: pointer; color: #c9d1c6; }
+.fallo summary b { color: #fff; }
+.fallo__int { margin-top: 10px; }
+.fallo__fecha { margin: 0 0 4px; color: #7f897c; font-size: 13px; }
+.fallo ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; }
+.fallo__mal { color: #ff8f85; }

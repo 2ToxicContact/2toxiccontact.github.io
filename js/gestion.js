@@ -65,6 +65,52 @@
       <script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
     w.document.close();
   }
+  /* En qué falla la gente en el examen. Solo lee: no cambia nada a nadie.
+     Usa las respuestas guardadas en cada intento y las preguntas actuales
+     (las preguntas solo llegan aquí porque quien mira es staff). */
+  function pintarFallos(caja, l, qs) {
+    const porId = new Map(qs.map((q) => [String(q.id), q]));
+    const opc = (q, i) => (i == null ? '(sin contestar)' : (q.opciones || [])[i] ?? `opción ${i + 1}`);
+    const fallosDe = (x) => Object.entries(x.respuestas || {})
+      .map(([id, v]) => ({ q: porId.get(String(id)), v: /^\d+$/.test(String(v)) ? Number(v) : null }))
+      .filter((f) => f.q && f.v !== f.q.correcta);
+    const susp = l.filter((x) => !x.aprobado && fallosDe(x).length);
+    if (!qs.length || !susp.length) {
+      caja.innerHTML = `<h2 class="admin__h2">En qué se falla</h2><p class="admin__help">${qs.length ? 'Todavía no hay suspensos con las preguntas actuales.' : 'No se han podido cargar las preguntas del examen.'}</p>`;
+      return;
+    }
+    // ranking de preguntas
+    const rk = new Map();
+    susp.forEach((x) => fallosDe(x).forEach(({ q, v }) => {
+      const r = rk.get(q.id) || { q, n: 0, malas: new Map() };
+      r.n++; r.malas.set(v, (r.malas.get(v) || 0) + 1); rk.set(q.id, r);
+    }));
+    const ranking = [...rk.values()].sort((a, b) => b.n - a.n);
+    const max = ranking[0].n;
+    // por persona (último intento primero)
+    const gente = new Map();
+    susp.forEach((x) => { const k = x.perfil || '(sin nombre)'; (gente.get(k) || gente.set(k, []).get(k)).push(x); });
+    const personas = [...gente.entries()].map(([nombre, ints]) => ({ nombre, ints: ints.sort((a, b) => b.creado.localeCompare(a.creado)), aprobo: ints.some((x) => x.examen_ok) }))
+      .sort((a, b) => (a.aprobo - b.aprobo) || a.nombre.localeCompare(b.nombre, 'es'));
+    const siguen = personas.filter((p) => !p.aprobo).length;
+    caja.innerHTML = `<h2 class="admin__h2">En qué se falla</h2>
+      <p class="admin__help">Solo lectura: mirar esto no cambia nada a nadie. Cuenta los fallos de los ${susp.length} intentos suspendidos con las preguntas actuales${l.some((x) => !x.aprobado && !fallosDe(x).length) ? ' (los intentos con preguntas antiguas no salen)' : ''}. Las preguntas y respuestas solo se ven aquí: no las compartas.</p>
+      <table class="tbl fallos"><thead><tr><th>Pregunta</th><th>Fallos</th><th>Lo que más contestan mal</th><th>La buena</th></tr></thead><tbody>
+      ${ranking.map((r) => { const [mala, nm] = [...r.malas.entries()].sort((a, b) => b[1] - a[1])[0];
+        return `<tr><td>${esc(r.q.pregunta)}${r.q.activa === false ? ' <small>(ya no se usa)</small>' : ''}</td><td class="fallos__n"><b>${r.n}</b><i style="width:${Math.round(r.n / max * 100)}%"></i></td><td>${esc(opc(r.q, mala))} <small>(${nm})</small></td><td class="fallos__ok">${esc(opc(r.q, r.q.correcta))}</td></tr>`; }).join('')}
+      </tbody></table>
+      <h2 class="admin__h2">Quién falla qué</h2>
+      <div class="filters"><span class="filters__count">${siguen} siguen suspensos${personas.length > siguen ? ` · ${personas.length - siguen} ${personas.length - siguen === 1 ? 'ya aprobó' : 'ya aprobaron'} después` : ''}</span>
+        ${personas.length > siguen ? '<label class="fallos__ver"><input type="checkbox" id="verAprob"> Ver también a quien ya aprobó</label>' : ''}</div>
+      <div class="fallos__gente">${personas.map((p) => `<details class="fallo" ${p.aprobo ? 'data-aprobo hidden' : ''}>
+        <summary><b>${esc(p.nombre)}</b> · ${p.aprobo ? 'ya aprobó' : 'sigue suspenso'} · último intento ${p.ints[0].aciertos}/${p.ints[0].total} · ${p.ints.length} ${p.ints.length === 1 ? 'intento suspendido' : 'intentos suspendidos'}</summary>
+        ${p.ints.map((x) => `<div class="fallo__int"><p class="fallo__fecha">${fecha(x.creado)} · ${x.aciertos}/${x.total}</p><ul>
+          ${fallosDe(x).map(({ q, v }) => `<li><b>${esc(q.pregunta)}</b><br><span class="fallo__mal">Contestó: ${esc(opc(q, v))}</span><br><span class="fallos__ok">La buena: ${esc(opc(q, q.correcta))}</span></li>`).join('')}
+        </ul></div>`).join('')}</details>`).join('')}</div>`;
+    const ver = caja.querySelector('#verAprob');
+    if (ver) ver.addEventListener('change', () => caja.querySelectorAll('[data-aprobo]').forEach((d) => { d.hidden = !ver.checked; }));
+  }
+
   function exportarExamenesPDF(l) {
     const w = window.open('', '_blank');
     if (!w) { alert('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta web.'); return; }
@@ -439,7 +485,7 @@
 
     /* ---------------- Exámenes ---------------- */
     async examenes(el) {
-      const l = await Datos.gestion.examenes();
+      const [l, qs] = await Promise.all([Datos.gestion.examenes(), Datos.gestion.preguntasExamen().catch(() => [])]);
       const aprob = l.filter((x) => x.aprobado).length;
       el.innerHTML = `<p class="admin__help">Resultados del examen de whitelist. Se corrige solo: hace falta un ${Datos.examen.aprobado} % y, si se suspende, se puede repetir a las ${Datos.examen.esperaHoras} h.
           ${Datos.conectado ? 'Las preguntas se editan en Supabase → Table Editor → <code>examen_preguntas</code>.' : 'Las preguntas de ejemplo están en <code>EXAMEN</code> (js/datos.js).'}</p>
@@ -449,7 +495,9 @@
           <button class="btn btn--danger" id="borrarEx" ${l.length ? '' : 'disabled'}>Borrar intentos…</button></div>
         <p class="admin__help">Borrar intentos no quita el aprobado a nadie: queda guardado en su perfil. Exporta antes a PDF si quieres conservarlos.</p>
         <table class="tbl"><thead><tr><th>Discord</th><th>Aciertos</th><th>Resultado</th><th>Fecha</th></tr></thead>
-        <tbody>${l.map((x) => `<tr class="${x.aprobado ? 'is-in' : ''}"><td>${esc(x.perfil)}</td><td>${x.aciertos} / ${x.total}</td><td>${x.aprobado ? 'Aprobado' : 'Suspendido'}</td><td>${fecha(x.creado)}</td></tr>`).join('') || '<tr><td colspan="4">Todavía no hay exámenes.</td></tr>'}</tbody></table>`;
+        <tbody>${l.map((x) => `<tr class="${x.aprobado ? 'is-in' : ''}"><td>${esc(x.perfil)}</td><td>${x.aciertos} / ${x.total}</td><td>${x.aprobado ? 'Aprobado' : 'Suspendido'}</td><td>${fecha(x.creado)}</td></tr>`).join('') || '<tr><td colspan="4">Todavía no hay exámenes.</td></tr>'}</tbody></table>
+        <div id="fallos"></div>`;
+      pintarFallos(el.querySelector('#fallos'), l, qs);
       el.querySelector('#json').addEventListener('click', () => descargar(`2toxic-examenes-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(l, null, 2)));
       el.querySelector('#pdf').addEventListener('click', () => exportarExamenesPDF(l));
       el.querySelector('#borrarEx').addEventListener('click', async () => {

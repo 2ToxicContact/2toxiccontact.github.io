@@ -161,8 +161,10 @@ const Datos = (() => {
       ],
       casas: { Gryffindor: 40, Hufflepuff: 40, Ravenclaw: 40, Slytherin: 40 },
       examenes: [
-        { id: 'x1', perfil: 'owen_pryce', aciertos: 5, total: 5, aprobado: true, creado: hace(400) },
-        { id: 'x2', perfil: 'kai_m', aciertos: 3, total: 5, aprobado: false, creado: hace(200) }
+        { id: 'x1', perfil: 'owen_pryce', aciertos: 3, total: 3, aprobado: true, respuestas: { 1: 0, 2: 0, 3: 2 }, creado: hace(400) },
+        { id: 'x2', perfil: 'kai_m', aciertos: 1, total: 3, aprobado: false, respuestas: { 1: 0, 2: 1, 3: 0 }, creado: hace(200) },
+        { id: 'x3', perfil: 'lia_r', aciertos: 2, total: 3, aprobado: false, respuestas: { 1: 0, 2: 0, 3: 1 }, creado: hace(150) },
+        { id: 'x4', perfil: 'owen_pryce', aciertos: 2, total: 3, aprobado: false, respuestas: { 1: 0, 2: 3, 3: 2 }, creado: hace(500) }
       ],
       estilo: { marco: 'm-laton', fondo: 'f-noche', color: 'c-tinta', titulo: 't-primer', insignias: [] },
       desbloqueos: ['m-plata', 'c-oro', 'i-cromos'],
@@ -376,7 +378,11 @@ const Datos = (() => {
         }
         guardar();
       },
-      async examenes() { return cargar().examenes.slice().sort((a, b) => b.creado.localeCompare(a.creado)); },
+      async examenes() {
+        const l = cargar().examenes, ok = new Set(l.filter((x) => x.aprobado).map((x) => x.perfil));
+        return l.map((x) => ({ ...x, examen_ok: ok.has(x.perfil) })).sort((a, b) => b.creado.localeCompare(a.creado));
+      },
+      async preguntasExamen() { return EXAMEN.preguntas.map((q) => ({ ...q, activa: true })); },
       async borrar(ids) { cargar().solicitudes = cargar().solicitudes.filter((x) => !ids.includes(x.id)); guardar(); },
       async borrarExamenes(ids) { cargar().examenes = cargar().examenes.filter((x) => !ids.includes(x.id)); guardar(); }
     },
@@ -402,7 +408,7 @@ const Datos = (() => {
         if (!est.examen.abierto && cargar().yo.rol !== 'staff') throw new Error('El examen está cerrado');
         if (est.examen.esperaHasta) throw new Error('Todavía no puedes repetirlo');
         const total = EXAMEN.preguntas.length, aciertos = EXAMEN.preguntas.filter((q) => Number(respuestas[q.id]) === q.correcta).length;
-        const r = { id: uid(), perfil: cargar().yo.usuario, aciertos, total, aprobado: aciertos * 100 >= total * EXAMEN.aprobado, creado: ahora() };
+        const r = { id: uid(), perfil: cargar().yo.usuario, aciertos, total, aprobado: aciertos * 100 >= total * EXAMEN.aprobado, respuestas, creado: ahora() };
         if (r.aprobado) cargar().yo.examen_ok = r.creado;
         cargar().examenes.push(r); guardar(); return r;
       },
@@ -730,9 +736,11 @@ const Datos = (() => {
         ok(await c.from('solicitudes').update(cambios).eq('id', id));
       },
       async examenes() {
-        const rows = ok(await (await cliente()).from('examen_intentos').select('*, perfil:perfiles(usuario)').order('creado', { ascending: false }).limit(500));
-        return rows.map((r) => ({ ...r, perfil: r.perfil ? r.perfil.usuario : '' }));
+        const rows = ok(await (await cliente()).from('examen_intentos').select('*, perfil:perfiles(usuario, examen_ok)').order('creado', { ascending: false }).limit(500));
+        return rows.map((r) => ({ ...r, perfil: r.perfil ? r.perfil.usuario : '', examen_ok: !!(r.perfil && r.perfil.examen_ok) }));
       },
+      /* solo el staff puede leerlas (Supabase lo impide a los demás); no se guardan en la web */
+      async preguntasExamen() { return ok(await (await cliente()).from('examen_preguntas').select('id, pregunta, opciones, correcta, activa').order('id')); },
       async borrar(ids) { ok(await (await cliente()).from('solicitudes').delete().in('id', ids)); },
       async borrarExamenes(ids) { ok(await (await cliente()).from('examen_intentos').delete().in('id', ids)); }
     },

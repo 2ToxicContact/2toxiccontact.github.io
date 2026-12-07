@@ -120,7 +120,7 @@
     if (e.esperaHasta) { panel.innerHTML = `<div class="adm-card"><h2>Muy pronto, su siguiente intento</h2><p>La última vez acertó ${e.ultimo.aciertos} de ${e.ultimo.total} preguntas: le falta muy poco. Aproveche para repasar la normativa con calma; podrá volver a intentarlo ${esc(cuando(e.esperaHasta))}.</p><a class="btn-ink" href="rp.html#normativa">Repasar la normativa</a></div>`; return; }
     const qs = await Datos.admision.preguntas();
     panel.innerHTML = `<form class="adm-card adm-exam" id="f"><h2>Examen de whitelist</h2>
-      <p>${qs.length} preguntas tipo test sobre la normativa. <b>Hay que acertarlas todas</b> para pasar a la ficha. Si falla alguna, no se preocupe: podrá repetirlo en ${horas(Datos.examen.esperaHoras)}.</p>
+      <p>${qs.length} preguntas tipo test sobre la normativa. <b>Hay que acertarlas todas</b> para pasar a la ficha. Si falla alguna, no se preocupe: podrá repetirlo en ${horas(Datos.examen.esperaHoras)}, tantas veces como necesite.</p>
       ${qs.map((q, i) => `<fieldset class="q"><legend><b>${i + 1}.</b> ${esc(q.pregunta)}</legend>${q.opciones.map((o, j) => `<label><input type="radio" name="q${q.id}" value="${j}" required> <b class="q__l">${'abcd'[j] || j + 1})</b> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
       <p class="form-error" id="err" role="alert"></p>
       <button class="btn-ink">Entregar el examen</button></form>`;
