@@ -6,7 +6,10 @@
      ficha. Las funciones alpha() y cuentas() quedan sin pestaña.
    - Exámenes: resultados del examen de whitelist.
    - Fichas: por orden de llegada, con su casa; aprobar, pedir cambios,
-     rehacer en otra casa o rechazar; PDF y copias.
+     rehacer en otra casa o rechazar; PDF y copias. Se leen por bloques
+     (datos, descripciones, historia) para corregir con calma.
+   - Archivo de fichas: copia de cada ficha enviada (todas las versiones)
+     y notas del máster en las aprobadas (actualizacion-18.sql).
    - Negocios y empleos: el resto de solicitudes del Espejo.
    - Casas: equilibrio automático y su margen.
    ========================================================= */
@@ -25,6 +28,7 @@
     ['historia', 'Historia'], ['historia_drive', 'Historia en Google Drive'], ['historia_enlace', 'Enlace a la historia (Drive)'], ['objetivos', 'Qué quiere conseguir'], ['debilidades', 'Miedos y debilidades'], ['imagen', 'Imagen de referencia']];
   let tab = 'panel';
   let aviso = '';   // mensaje que se enseña una vez tras una acción (Cuentas Alpha)
+  let archivoAbrir = null;   // {clave, nombre}: abrir a esta persona al entrar en el Archivo
 
   async function arrancar() {
     const perfil = await Datos.sesion();
@@ -42,7 +46,7 @@
 
   async function pintar() {
     root.innerHTML = `${Datos.conectado ? '' : '<p class="admin__demo">Modo demostración: datos de ejemplo guardados solo en este navegador.</p>'}
-      <nav class="admin__tabs" role="tablist">${[['panel', 'Panel'], ['examenes', 'Exámenes'], ['fichas', 'Fichas'], ['solicitudes', 'Negocios y empleos'], ['casas', 'Casas']]
+      <nav class="admin__tabs" role="tablist">${[['panel', 'Panel'], ['examenes', 'Exámenes'], ['fichas', 'Fichas'], ['archivo', 'Archivo de fichas'], ['solicitudes', 'Negocios y empleos'], ['casas', 'Casas']]
         .map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('')}</nav>
       <section id="panel"></section>`;
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; pintar(); }));
@@ -52,12 +56,13 @@
   }
 
   /* ---------- exportar a PDF: abre una página lista para imprimir o guardar como PDF ---------- */
-  function exportarPDF(solicitudes, titulo) {
+  function exportarPDF(solicitudes, titulo, notas) {
     const w = window.open('', '_blank');
     if (!w) { alert('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta web.'); return; }
     const bloque = (s) => `<article><header><h2>${esc(s.datos && s.datos.nombre || s.personaje || s.perfil)}</h2>
       <p>${esc(TIPOS[s.tipo] || s.tipo)} · Discord: ${esc(s.perfil)} · ${esc(new Date(s.creado).toLocaleString('es-ES'))} · Estado: ${esc(ESTADOS[s.estado] || s.estado)}${s.nota ? ' · Nota: ' + esc(s.nota) : ''}</p></header>
-      ${filas(s.datos).map(([l, v]) => `<section><h3>${esc(l)}</h3><p>${esc(v)}</p></section>`).join('')}</article>`;
+      ${filas(s.datos).map(([l, v]) => `<section><h3>${esc(l)}</h3><p>${esc(v)}</p></section>`).join('')}
+      ${notas && notas.length ? `<section><h3>Notas del máster</h3>${notas.map((n) => `<p><b>${esc(NOTA_TIPOS[n.tipo] || n.tipo)}</b> · ${esc(n.autor || '')} · ${esc(new Date(n.creado).toLocaleDateString('es-ES'))}<br>${esc(n.texto)}</p>`).join('')}</section>` : ''}</article>`;
     w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>
       body{font:12pt/1.5 Georgia,serif;color:#1e1810;margin:2cm} h1{font-size:20pt;border-bottom:3px double #1e1810;padding-bottom:6px}
       article{break-after:page;margin-bottom:2cm} article:last-child{break-after:auto} h2{font-size:18pt;margin:0} header p{font-size:10pt;color:#555;margin:4px 0 14px}
@@ -125,6 +130,49 @@
       ${l.map((x) => `<tr><td>${esc(x.perfil)}</td><td>${x.aciertos} / ${x.total}</td><td class="${x.aprobado ? 'ok' : ''}">${x.aprobado ? 'Aprobado' : 'Suspendido'}</td><td>${esc(new Date(x.creado).toLocaleString('es-ES'))}</td></tr>`).join('')}
       </tbody></table><script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
     w.document.close();
+  }
+  /* ---------- Ficha legible: datos cortos arriba, textos largos en bloques ---------- */
+  const NOTA_TIPOS = { general: 'General', trama: 'Trama', relaciones: 'Relaciones', aviso: 'Aviso' };
+  const CORTOS = [['genero', 'Género'], ['edad', 'Edad'], ['nacionalidad', 'Nacionalidad'], ['sangre', 'Linaje'], ['despertar', 'Su Despertar'], ['velo', 'Ante el Velo']];
+  const LARGOS = [['familia', 'Su familia en la Gran Fractura'], ['fisica', 'Descripción física'], ['psicologica', 'Descripción psicológica'], ['historia', 'Historia'], ['objetivos', 'Qué quiere conseguir'], ['debilidades', 'Miedos, defectos y debilidades']];
+  const OCULTOS = new Set(['nombre', 'casa', 'casa_prevista', 'casa_asignada', 'casas', 'en_espera', 'rehacer_casa', 'historia_drive', 'historia_enlace', 'imagen']);
+  const palabras = (t) => (String(t || '').trim().match(/\S+/g) || []).length;
+  const enlace = (u) => /^https:\/\//.test(String(u || ''));
+  function avisosFicha(d) {
+    const out = [], n = String(d.nombre || '').toLowerCase();
+    const canon = (Datos.apellidosCanon || []).filter((a) => new RegExp(`(^|[\\s-])${a}($|[\\s-])`).test(n));
+    if (canon.length) out.push(`Apellido de la saga en el nombre: ${canon.join(', ')}`);
+    if (Number(d.edad) > 18 && d.despertar && !/^Tard/.test(d.despertar)) out.push('Tiene más de 18 años y su Despertar no es tardío');
+    if (!d.historia_drive && d.historia != null && palabras(d.historia) < 350) out.push(`Historia corta: ${palabras(d.historia)} palabras`);
+    return out;
+  }
+  function vistaFicha(datos) {
+    const d = datos || {};
+    const casa = d.casa_asignada || d.casa_prevista || d.casa || '';
+    const prefs = Array.isArray(d.casas) && d.casas.length ? d.casas : null;
+    const cortos = CORTOS.filter(([k]) => d[k] != null && d[k] !== '');
+    const txt = (v) => esc(Array.isArray(v) ? v.join(', ') : v);
+    const bloque = ([k, l]) => {
+      if (k === 'historia' && d.historia_drive) return `<section class="fx__sec fx__sec--historia"><h4>${l} <small>en Google Drive</small></h4>
+        ${enlace(d.historia_enlace) ? `<p><a class="btn btn--line fx__drive" href="${esc(d.historia_enlace)}" target="_blank" rel="noopener noreferrer">Abrir la historia en Google Drive ↗</a></p>` : '<p class="fx__vacio">No ha pegado el enlace.</p>'}</section>`;
+      if (d[k] == null || d[k] === '') return '';
+      return `<section class="fx__sec ${k === 'historia' ? 'fx__sec--historia' : ''}"><h4>${l}${k === 'historia' ? ` <small>${palabras(d[k])} palabras</small>` : ''}</h4><div class="fx__texto">${txt(d[k])}</div></section>`;
+    };
+    const extras = Object.entries(d).filter(([k, v]) => !OCULTOS.has(k) && !CORTOS.some(([c]) => c === k) && !LARGOS.some(([c]) => c === k) && v !== '' && v != null && v !== false);
+    const av = avisosFicha(d);
+    return `<div class="fx">
+      ${av.length ? `<ul class="fx__avisos">${av.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      <div class="fx__datos">
+        ${casa ? `<div class="fx__dato fx__dato--casa casa--${esc(casa.toLowerCase())}"><span>Casa</span><b>${esc(casa)}</b>${d.casa_asignada && d.casa_prevista && d.casa_asignada !== d.casa_prevista ? `<small>eligió ${esc(d.casa_prevista)}</small>` : ''}</div>` : ''}
+        ${cortos.map(([k, l]) => `<div class="fx__dato ${['velo', 'despertar'].includes(k) ? 'fx__dato--ancho' : ''}"><span>${l}</span><b>${txt(d[k])}</b></div>`).join('')}
+        ${prefs ? `<div class="fx__dato fx__dato--ancho"><span>Casas por preferencia</span><b>${prefs.map((x, i) => `${i + 1}. ${esc(x)}`).join(' · ')}</b></div>` : ''}
+      </div>
+      ${enlace(d.imagen) ? `<p class="fx__img"><a class="btn btn--line" href="${esc(d.imagen)}" target="_blank" rel="noopener noreferrer">Ver la imagen de referencia ↗</a></p>` : ''}
+      <div class="fx__par">${LARGOS.slice(0, 3).map(bloque).join('')}</div>
+      ${bloque(LARGOS[3])}
+      <div class="fx__par">${LARGOS.slice(4).map(bloque).join('')}</div>
+      ${extras.length ? `<dl class="fx__extra">${extras.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${enlace(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>` : txt(v === true ? 'Sí' : v)}</dd></div>`).join('')}</dl>` : ''}
+    </div>`;
   }
   function filas(datos) {
     const d = datos || {}, usados = new Set();
@@ -416,6 +464,36 @@
       }
       // orden de llegada: las pendientes, de la más antigua a la más nueva (el puesto en la cola)
       const cola = todas.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente').sort((a, b) => String(a.creado).localeCompare(String(b.creado))).map((s) => s.id);
+      // envíos anteriores de la misma persona (para saber qué se le pidió antes)
+      const clave = (s) => s.perfil_id || s.perfil;
+      function tarjetaFicha(s, puesto, sug, abierta) {
+        const d = s.datos || {};
+        const antes = todas.filter((x) => x.tipo === 'ficha' && clave(x) === clave(s) && String(x.creado) < String(s.creado)).sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+        const pedido = antes.find((x) => x.nota);
+        return `<article class="req req--ficha ${abierta ? 'is-abierta' : ''}">
+          <header class="fxh">
+            ${puesto ? `<span class="fxh__n" title="Puesto en la cola">${puesto}</span>` : ''}
+            <div class="fxh__main"><h3>${esc(d.nombre || s.personaje || s.perfil)}</h3>
+              <small>Discord: <b>${esc(s.perfil)}</b> · enviada ${fecha(s.creado)}${antes.length ? ` · <b>${antes.length + 1}.º envío</b>` : ''}</small></div>
+            <span class="pill pill--${esc(s.estado)}">${ESTADOS[s.estado] || esc(s.estado)}</span>
+            <button class="linkbtn" data-pdf="${esc(s.id)}">PDF</button>
+          </header>
+          ${abierta && pedido ? `<p class="fx__antes"><b>En el envío anterior se le pidió:</b> ${esc(pedido.nota)}</p>` : ''}
+          <details ${abierta ? 'open' : ''}><summary>${abierta ? 'Ficha completa' : 'Ver la ficha completa'}</summary>${vistaFicha(d)}</details>
+          ${abierta ? `<div class="fxa">
+            ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
+            <label class="fxa__nota">Nota para el jugador <small>(obligatoria si pides cambios o rechazas; la verá en su admisión)</small>
+              <textarea rows="3" data-nota="${esc(s.id)}" placeholder="Qué tiene que cambiar o por qué se rechaza"></textarea></label>
+            <div class="fxa__btns">
+              <button class="btn" data-res="aprobada" data-id="${esc(s.id)}">Aprobar</button>
+              <button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>
+              <button class="btn btn--line" data-rehacer="${esc(s.id)}" title="La ficha vuelve al jugador, su plaza queda libre y tendrá que elegir otra casa con plaza">Rehacer en otra casa</button>
+              <button class="btn btn--line btn--danger" data-res="rechazada" data-id="${esc(s.id)}">Rechazar</button>
+            </div></div>`
+          : `${s.nota ? `<p class="req__nota">Nota al jugador: ${esc(s.nota)}</p>` : ''}
+            ${s.estado === 'aprobada' ? `<p class="fxa__ir"><button class="linkbtn" data-notas="${esc(s.id)}">Notas del máster de este personaje →</button></p>` : ''}`}
+        </article>`;
+      }
       function lista() {
         const l = filtradas().sort((a, b) => estado === 'pendiente' ? String(a.creado).localeCompare(String(b.creado)) : String(b.creado).localeCompare(String(a.creado)));
         el.querySelector('#lista').innerHTML = l.length ? l.map((s) => {
@@ -423,6 +501,7 @@
           const puesto = cola.indexOf(s.id) + 1;
           const sug = ficha && s.datos && (s.datos.casa || s.datos.casas) ? sugerencia(s.datos, casas) : null;
           const abierta = s.estado === 'pendiente';
+          if (ficha) return tarjetaFicha(s, puesto, sug, abierta);
           return `<article class="req">
             <header><span class="tag-s">${esc(TIPOS[s.tipo] || s.tipo)}</span><b>${esc((s.datos && s.datos.nombre) || s.personaje || s.perfil)}</b><small>${esc(s.perfil)} · ${fecha(s.creado)}${puesto ? ` · <b>n.º ${puesto} en la cola</b>` : ''}</small><span class="pill pill--${esc(s.estado)}">${ESTADOS[s.estado] || esc(s.estado)}</span>
               <button class="linkbtn" data-pdf="${esc(s.id)}">PDF</button></header>
@@ -438,6 +517,10 @@
             : (s.nota ? `<p class="req__nota">Nota: ${esc(s.nota)}</p>` : '')}
           </article>`;
         }).join('') : '<p class="admin__empty">No hay solicitudes con estos filtros.</p>';
+        el.querySelectorAll('[data-notas]').forEach((b) => b.addEventListener('click', () => {
+          const s = todas.find((x) => x.id === b.dataset.notas);
+          archivoAbrir = { clave: s.perfil_id || s.perfil, nombre: (s.datos && s.datos.nombre) || s.perfil }; irA('archivo');
+        }));
         el.querySelectorAll('[data-res]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.dataset.id, res = b.dataset.res, nota = el.querySelector(`[data-nota="${id}"]`).value.trim();
           if (res !== 'aprobada' && !nota) { alert('Escribe una nota para que el jugador sepa qué cambiar o por qué se rechaza.'); return; }
@@ -457,7 +540,8 @@
       }
       el.innerHTML = `${soloFichas ? `<p class="admin__help">Las fichas salen <b>por orden de llegada</b> (n.º 1 = la más antigua): revísalas en ese orden. Cada una ya tiene su plaza guardada en la casa que eligió.
           <b>Aprobar</b> crea el personaje, le da el rol Alumn@ y el de su casa y activa su Espejo. <b>Pedir cambios</b> se la devuelve con tu nota y mantiene la casa.
-          <b>Rehacer en otra casa</b> se la devuelve, libera su plaza y le obliga a elegir otra casa con plaza. <b>Rechazar</b> la cierra (puede enviar otra).</p>`
+          <b>Rehacer en otra casa</b> se la devuelve, libera su plaza y le obliga a elegir otra casa con plaza. <b>Rechazar</b> la cierra (puede enviar otra).
+          Las fichas no se borran: todas quedan en el <b>Archivo de fichas</b>.</p>`
           : '<p class="admin__help">Solicitudes de negocios y empleos que los alumnos envían desde Trámites, en el Espejo.</p>'}
         <div class="filters">
           ${soloFichas ? '' : `<label>Tipo <select id="ft"><option value="">Todos</option>${['negocio', 'empleo'].map((k) => `<option value="${k}">${TIPOS[k]}</option>`).join('')}</select></label>`}
@@ -467,14 +551,14 @@
         <div class="filters filters--tools">
           <button class="btn btn--line" id="pdfTodo">Exportar lo filtrado a PDF</button>
           <button class="btn btn--line" id="json">Descargar copia (.json)</button>
-          <button class="btn btn--line btn--danger" id="borrar">Borrar las resueltas…</button>
+          ${soloFichas ? '' : '<button class="btn btn--line btn--danger" id="borrar">Borrar las resueltas…</button>'}
         </div>
         <div id="lista"></div>`;
       const ft = el.querySelector('#ft'); if (ft) ft.addEventListener('change', (e) => { tipo = e.target.value; lista(); });
       el.querySelector('#fe').addEventListener('change', (e) => { estado = e.target.value; lista(); });
       el.querySelector('#pdfTodo').addEventListener('click', () => { const l = filtradas(); if (!l.length) { alert('No hay nada que exportar con estos filtros.'); return; } exportarPDF(l, `${soloFichas ? 'Fichas' : 'Solicitudes'} · ${new Date().toLocaleDateString('es-ES')}`); });
       el.querySelector('#json').addEventListener('click', () => descargar(`2toxic-${soloFichas ? 'fichas' : 'solicitudes'}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(todas, null, 2)));
-      el.querySelector('#borrar').addEventListener('click', async () => {
+      if (!soloFichas) el.querySelector('#borrar').addEventListener('click', async () => {
         const resueltas = todas.filter((s) => s.estado === 'aprobada' || s.estado === 'rechazada');
         if (!resueltas.length) { alert('No hay solicitudes resueltas.'); return; }
         if (!confirm(`Se van a BORRAR para siempre ${resueltas.length} solicitudes resueltas (aprobadas y rechazadas).\n\nAntes, exporta a PDF o descarga la copia.\nLos personajes aprobados NO se borran: su ficha sigue guardada en el personaje.\n\n¿Seguro?`)) return;
@@ -482,6 +566,144 @@
         pintar();
       });
       lista();
+    },
+
+    /* ---------------- Archivo de fichas + notas del máster ---------------- */
+    async archivo(el) {
+      let lista, notas;
+      try { lista = await Datos.gestion.archivo(); }
+      catch (e) {
+        el.innerHTML = `<p class="admin__empty">El archivo todavía no está listo: hay que ejecutar <code>supabase/actualizacion-18.sql</code> en Supabase. (${esc(e.message)})</p>`;
+        return;
+      }
+      try { notas = await Datos.gestion.notas(); } catch (e) { notas = null; }
+      const datosCache = new Map();
+      // una entrada por jugador, con todas sus versiones (la primera = la más antigua)
+      const gente = new Map();
+      lista.forEach((v) => { (gente.get(v.clave) || gente.set(v.clave, []).get(v.clave)).push(v); });
+      const personas = [...gente.entries()].map(([clave, vs]) => {
+        vs.sort((a, b) => String(a.creado).localeCompare(String(b.creado)));
+        const ult = vs[vs.length - 1], aprob = vs.filter((x) => x.estado === 'aprobada').pop();
+        const base = aprob || ult;
+        return { clave, vs, ult, aprob, nombre: base.nombre || ult.nombre || '(sin nombre)', usuario: ult.usuario || '', discord: ult.discord_id || '',
+          estado: aprob ? 'aprobada' : ult.estado, casa: base.casa || '' };
+      }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+      const notasDe = (clave) => (notas || []).filter((n) => n.clave === clave);
+      let q = '', est = archivoAbrir ? '' : 'aprobada', casaF = '';
+      const abrir = archivoAbrir; archivoAbrir = null;
+      if (abrir) q = abrir.nombre || '';
+      const cuenta = (e) => personas.filter((p) => p.estado === e).length;
+      el.innerHTML = `<p class="admin__help">Aquí queda una <b>copia de cada ficha enviada</b>: todas las versiones, también las rechazadas y las que piden cambios. Se guarda sola y no se puede borrar desde la web.
+          En las aprobadas, el staff puede escribir <b>notas del máster</b> (tramas, relaciones, avisos…). Los jugadores no ven nada de esto.</p>
+        <div class="filters">
+          <label>Buscar <input id="aq" type="search" class="arch__q" placeholder="Nombre o Discord" value="${esc(q)}"></label>
+          <label>Estado <select id="ae">
+            <option value="aprobada">Aprobadas (${cuenta('aprobada')})</option><option value="pendiente">En revisión (${cuenta('pendiente')})</option>
+            <option value="cambios">Cambios pedidos (${cuenta('cambios')})</option><option value="rechazada">Rechazadas (${cuenta('rechazada')})</option>
+            <option value="">Todas (${personas.length})</option></select></label>
+          <label>Casa <select id="ac"><option value="">Todas</option>${Datos.casasNombres.map((n) => `<option>${n}</option>`).join('')}</select></label>
+          <span class="filters__count" id="an"></span>
+        </div>
+        ${notas ? '' : '<p class="admin__demo">No se han podido cargar las notas del máster.</p>'}
+        <div id="alista" class="arch__lista"></div>`;
+      el.querySelector('#ae').value = est;
+      const pintarLista = () => {
+        const t = q.trim().toLowerCase();
+        const l = personas.filter((p) => (!est || p.estado === est) && (!casaF || p.casa === casaF)
+          && (!t || [p.nombre, p.usuario, p.discord, ...p.vs.map((v) => v.nombre)].some((x) => String(x || '').toLowerCase().includes(t))));
+        el.querySelector('#an').textContent = `${l.length} ${l.length === 1 ? 'jugador' : 'jugadores'} · ${l.reduce((n, p) => n + p.vs.length, 0)} fichas guardadas`;
+        el.querySelector('#alista').innerHTML = l.length ? l.map((p) => {
+          const nn = notasDe(p.clave).length;
+          return `<details class="arch" data-clave="${esc(p.clave)}">
+            <summary><span class="arch__av casa--${esc((p.casa || 'x').toLowerCase())}">${esc(p.nombre.trim().charAt(0).toUpperCase() || '?')}</span>
+              <span class="arch__n"><b>${esc(p.nombre)}</b><small>${esc(p.usuario)}${p.casa ? ` · ${esc(p.casa)}` : ''} · ${p.vs.length} ${p.vs.length === 1 ? 'versión' : 'versiones'}</small></span>
+              ${nn ? `<span class="arch__cn" title="Notas del máster">${nn} ${nn === 1 ? 'nota' : 'notas'}</span>` : ''}
+              <span class="pill pill--${esc(p.estado)}">${ESTADOS[p.estado] || esc(p.estado)}</span></summary>
+            <div class="arch__body"></div></details>`;
+        }).join('') : '<p class="admin__empty">No hay fichas con estos filtros.</p>';
+        el.querySelectorAll('.arch').forEach((d) => d.addEventListener('toggle', () => { if (d.open && !d.dataset.listo) { d.dataset.listo = '1'; abrirPersona(d); } }));
+        if (abrir && l.length) { const d = el.querySelector(`.arch[data-clave="${CSS.escape(String(abrir.clave))}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }
+      };
+      async function verVersion(d, p, v) {
+        const caja = d.querySelector('.arch__fx');
+        d.querySelectorAll('[data-ver]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === v.id)));
+        d.querySelector('.arch__meta').innerHTML = `${ESTADOS[v.estado] || esc(v.estado)} · enviada ${fecha(v.creado)}${v.revisado_por ? ` · revisó ${esc(v.revisado_por)}` : ''}${v.origen === 'personaje' ? ' · copiada del personaje aprobado' : ''}
+          ${v.nota ? `<br><span class="arch__nota">Nota al jugador: ${esc(v.nota)}</span>` : ''}`;
+        caja.innerHTML = '<p class="admin__empty">Cargando la ficha…</p>';
+        try {
+          if (!datosCache.has(v.id)) datosCache.set(v.id, await Datos.gestion.fichaArchivo(v.id));
+          caja.innerHTML = vistaFicha(datosCache.get(v.id));
+        } catch (e) { caja.innerHTML = `<p class="admin__empty">No se ha podido cargar: ${esc(e.message)}</p>`; }
+        d.dataset.vista = v.id;
+      }
+      function pintarNotas(d, p) {
+        const caja = d.querySelector('.arch__notas');
+        if (!caja) return;
+        const l = notasDe(p.clave);
+        caja.innerHTML = `<h4>Notas del máster</h4>
+          <form class="nota-f"><select name="tipo">${Object.entries(NOTA_TIPOS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
+            <textarea name="texto" rows="4" maxlength="4000" placeholder="Tramas abiertas, relaciones, secretos, avisos para el staff…" required></textarea>
+            <button class="btn">Guardar nota</button></form>
+          ${l.length ? `<ul class="notas">${l.map((n) => `<li class="nota nota--${esc(n.tipo)}" data-nota-id="${esc(n.id)}">
+            <p class="nota__top"><span class="nota__tipo">${esc(NOTA_TIPOS[n.tipo] || n.tipo)}</span><small>${esc(n.autor || 'staff')} · ${fecha(n.creado)}${n.editado ? ' · editada' : ''}</small></p>
+            <div class="nota__txt">${esc(n.texto)}</div>
+            <p class="nota__acc"><button class="linkbtn" data-editar="${esc(n.id)}">Editar</button> <button class="linkbtn" data-quitar="${esc(n.id)}">Borrar</button></p></li>`).join('')}</ul>`
+          : '<p class="admin__empty">Todavía no hay notas.</p>'}`;
+        const recargar = async () => { notas = await Datos.gestion.notas(); pintarNotas(d, p); actualizarCuenta(d, p); };
+        caja.querySelector('.nota-f').addEventListener('submit', async (e) => {
+          e.preventDefault(); const f = e.target, b = f.querySelector('button'), texto = f.texto.value.trim();
+          if (!texto) return;
+          b.disabled = true;
+          try { await Datos.gestion.notaGuardar({ clave: p.clave, tipo: f.tipo.value, texto }); await recargar(); }
+          catch (x) { b.disabled = false; alert(x.message); }
+        });
+        caja.querySelectorAll('[data-editar]').forEach((b) => b.addEventListener('click', () => {
+          const n = l.find((x) => x.id === b.dataset.editar), li = b.closest('.nota');
+          li.innerHTML = `<form class="nota-f"><select name="tipo">${Object.entries(NOTA_TIPOS).map(([k, t]) => `<option value="${k}" ${k === n.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>
+            <textarea name="texto" rows="5" maxlength="4000" required>${esc(n.texto)}</textarea>
+            <div class="fxa__btns"><button class="btn">Guardar</button><button type="button" class="btn btn--line" data-cancelar>Cancelar</button></div></form>`;
+          li.querySelector('[data-cancelar]').addEventListener('click', () => pintarNotas(d, p));
+          li.querySelector('form').addEventListener('submit', async (e) => {
+            e.preventDefault(); const f = e.target, texto = f.texto.value.trim(); if (!texto) return;
+            try { await Datos.gestion.notaGuardar({ id: n.id, clave: p.clave, tipo: f.tipo.value, texto }); await recargar(); } catch (x) { alert(x.message); }
+          });
+        }));
+        caja.querySelectorAll('[data-quitar]').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('¿Borrar esta nota del máster? No se puede deshacer.')) return;
+          try { await Datos.gestion.notaBorrar(b.dataset.quitar); await recargar(); } catch (x) { alert(x.message); }
+        }));
+      }
+      function actualizarCuenta(d, p) {
+        const nn = notasDe(p.clave).length, s = d.querySelector('summary');
+        let c = s.querySelector('.arch__cn');
+        if (!nn) { if (c) c.remove(); return; }
+        if (!c) { c = document.createElement('span'); c.className = 'arch__cn'; c.title = 'Notas del máster'; s.insertBefore(c, s.querySelector('.pill')); }
+        c.textContent = `${nn} ${nn === 1 ? 'nota' : 'notas'}`;
+      }
+      function abrirPersona(d) {
+        const p = personas.find((x) => String(x.clave) === d.dataset.clave);
+        const inicial = p.aprob || p.ult;
+        d.querySelector('.arch__body').innerHTML = `<div class="arch__ficha">
+            ${p.vs.length > 1 ? `<div class="arch__vers"><span>Versiones:</span>${p.vs.map((v, i) => `<button type="button" data-ver="${esc(v.id)}" aria-pressed="false">${i + 1} · ${new Date(v.creado).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · ${ESTADOS[v.estado] || esc(v.estado)}</button>`).join('')}</div>` : ''}
+            <p class="arch__meta"></p>
+            <div class="arch__fx"></div>
+            <p class="arch__pdf"><button class="btn btn--line" data-apdf>Exportar esta ficha a PDF${p.aprob ? ' (con las notas)' : ''}</button></p>
+          </div>
+          ${p.aprob && notas ? '<aside class="arch__notas"></aside>' : ''}`;
+        d.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => verVersion(d, p, p.vs.find((v) => v.id === b.dataset.ver))));
+        d.querySelector('[data-apdf]').addEventListener('click', async () => {
+          const v = p.vs.find((x) => x.id === d.dataset.vista) || inicial;
+          if (!datosCache.has(v.id)) datosCache.set(v.id, await Datos.gestion.fichaArchivo(v.id));
+          exportarPDF([{ ...v, tipo: 'ficha', perfil: p.usuario, datos: datosCache.get(v.id) }], `Ficha · ${p.nombre}`, p.aprob ? notasDe(p.clave) : null);
+        });
+        verVersion(d, p, inicial);
+        if (p.aprob && notas) pintarNotas(d, p);
+      }
+      const aq = el.querySelector('#aq');
+      aq.addEventListener('input', () => { q = aq.value; pintarLista(); });
+      el.querySelector('#ae').addEventListener('change', (e) => { est = e.target.value; pintarLista(); });
+      el.querySelector('#ac').addEventListener('change', (e) => { casaF = e.target.value; pintarLista(); });
+      pintarLista();
     },
 
     /* ---------------- Exámenes ---------------- */

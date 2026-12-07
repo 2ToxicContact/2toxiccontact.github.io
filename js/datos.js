@@ -157,6 +157,10 @@ const Datos = (() => {
       ],
       solicitudes: [
         { id: 's1', tipo: 'ficha', perfil: 'owen_pryce', personaje: 'Owen Pryce', datos: { nombre: 'Owen Pryce', edad: 22, origen: 'Gales', historia: 'Hijo de un fabricante de escobas que quiere abrir su propia tienda.' }, estado: 'pendiente', nota: '', creado: hace(300) },
+        { id: 's3', tipo: 'ficha', perfil: 'mara_q', personaje: '', datos: { nombre: 'Mara Quillon', genero: 'Mujer', edad: 18, despertar: 'A los 18 años, como la mayoría', nacionalidad: 'Gales', sangre: 'Nacida de muggles', velo: 'Puente: hay que volver a convivir con los muggles', familia: 'Su familia es muggle: no sabe nada de la guerra. Su abuela, en secreto, era squib.', fisica: 'Bajita, pelo rizado y pelirrojo, siempre con un jersey de lana enorme y botas de agua.', psicologica: 'Curiosa y testaruda. Habla demasiado cuando está nerviosa y no soporta las injusticias.', historia: 'Creció en una granja de ovejas al norte de Gales, convencida de que los ruidos del granero eran cosa del viento. A los 18 años el Sello se rompió de golpe: el establo entero se llenó de luz y su abuela, que nunca había dicho nada, sacó una varita de una caja de galletas.\n\nDesde entonces vive entre dos mundos. Escribe cartas a su hermano pequeño que nunca puede enviar y guarda en un frasco la lana de la última oveja que esquiló.', historia_drive: false, historia_enlace: '', objetivos: 'Encontrar la forma de volver a ver a su hermano sin romper el Velo.', debilidades: '- Miedo a las alturas\n- Confía demasiado rápido\n- Mala en Pociones', imagen: 'https://i.imgur.com/ejemplo.png', casa: 'Hufflepuff', casa_prevista: 'Hufflepuff', en_espera: false }, estado: 'cambios', nota: 'La historia es muy corta: cuéntanos más sobre cómo llegó al castillo.', creado: hace(3000) },
+        { id: 's4', tipo: 'ficha', perfil: 'mara_q', personaje: '', datos: { nombre: 'Mara Quillon', genero: 'Mujer', edad: 18, despertar: 'A los 18 años, como la mayoría', nacionalidad: 'Gales', sangre: 'Nacida de muggles', velo: 'Puente: hay que volver a convivir con los muggles', familia: 'Su familia es muggle: no sabe nada de la guerra. Su abuela, en secreto, era squib.', fisica: 'Bajita, pelo rizado y pelirrojo, siempre con un jersey de lana enorme y botas de agua.', psicologica: 'Curiosa y testaruda. Habla demasiado cuando está nerviosa y no soporta las injusticias.', historia: 'Creció en una granja de ovejas al norte de Gales, convencida de que los ruidos del granero eran cosa del viento. A los 18 años el Sello se rompió de golpe: el establo entero se llenó de luz y su abuela, que nunca había dicho nada, sacó una varita de una caja de galletas.\n\nDesde entonces vive entre dos mundos. Escribe cartas a su hermano pequeño que nunca puede enviar y guarda en un frasco la lana de la última oveja que esquiló.\n\nLa carta llegó con una lechuza empapada en plena tormenta. Mara la leyó tres veces antes de creérsela.', historia_drive: false, historia_enlace: '', objetivos: 'Encontrar la forma de volver a ver a su hermano sin romper el Velo.', debilidades: '- Miedo a las alturas\n- Confía demasiado rápido\n- Mala en Pociones', imagen: 'https://i.imgur.com/ejemplo.png', casa: 'Hufflepuff', casa_prevista: 'Hufflepuff', en_espera: false }, estado: 'pendiente', nota: '', creado: hace(900) },
+        { id: 's5', tipo: 'ficha', perfil: 'iris.c', personaje: 'Iris Calder', datos: { nombre: 'Iris Calder', genero: 'Mujer', edad: 20, despertar: 'Tardío: su Sello no se rompió a los 18 años', nacionalidad: 'Escocia', sangre: 'Mestiza', velo: 'Neutral', familia: 'Su padre luchó en la Gran Fractura y nunca habla de ello.', fisica: 'Alta, pelo negro muy corto, una cicatriz en la ceja.', psicologica: 'Reservada, observadora, colecciona secretos ajenos.', historia: '', historia_drive: true, historia_enlace: 'https://docs.google.com/document/d/ejemplo', objetivos: 'Descubrir qué hizo su padre en la guerra.', debilidades: 'No sabe pedir ayuda.', casa: 'Ravenclaw', casa_prevista: 'Ravenclaw', casa_asignada: 'Ravenclaw', en_espera: false }, estado: 'aprobada', nota: '', creado: hace(9000) },
+        { id: 's6', tipo: 'ficha', perfil: 'kai_m', personaje: '', datos: { nombre: 'Kai Malfoy', genero: 'Hombre', edad: 18, despertar: 'A los 18 años, como la mayoría', nacionalidad: 'Inglaterra', sangre: 'Sangre limpia', velo: 'Veladora: el Velo debe ser eterno', fisica: 'Rubio.', psicologica: 'Malo.', historia: 'Es malo.', objetivos: 'Ganar.', debilidades: 'Ninguna.', casa: 'Slytherin', casa_prevista: 'Slytherin', en_espera: false }, estado: 'rechazada', nota: 'Apellido de la saga y ficha sin desarrollar.', creado: hace(12000) },
         { id: 's2', tipo: 'negocio', perfil: 'nora.vale', personaje: 'Nora Vale', datos: { negocio: 'Invernadero Vale', tipo: 'Plantas y semillas', descripcion: 'Venta de plantas mágicas y encargos de herbología.' }, estado: 'pendiente', nota: '', creado: hace(1500) }
       ],
       casas: { Gryffindor: 40, Hufflepuff: 40, Ravenclaw: 40, Slytherin: 40 },
@@ -384,7 +388,21 @@ const Datos = (() => {
       },
       async preguntasExamen() { return EXAMEN.preguntas.map((q) => ({ ...q, activa: true })); },
       async borrar(ids) { cargar().solicitudes = cargar().solicitudes.filter((x) => !ids.includes(x.id)); guardar(); },
-      async borrarExamenes(ids) { cargar().examenes = cargar().examenes.filter((x) => !ids.includes(x.id)); guardar(); }
+      async borrarExamenes(ids) { cargar().examenes = cargar().examenes.filter((x) => !ids.includes(x.id)); guardar(); },
+      /* Archivo de fichas: en la demo sale de las fichas guardadas en el navegador */
+      async archivo() {
+        return cargar().solicitudes.filter((s) => s.tipo === 'ficha').map((s) => ({ id: s.id, clave: s.perfil, usuario: s.perfil, nombre: (s.datos || {}).nombre || '', estado: s.estado, nota: s.nota || '',
+          casa: (s.datos || {}).casa_asignada || (s.datos || {}).casa_prevista || '', creado: s.creado, revisado_por: s.estado === 'pendiente' ? '' : 'staff de prueba', origen: 'solicitud' }));
+      },
+      async fichaArchivo(id) { const s = cargar().solicitudes.find((x) => x.id === id); return s ? s.datos || {} : {}; },
+      async notas() { return (cargar().fichaNotas || []).slice().sort((a, b) => b.creado.localeCompare(a.creado)); },
+      async notaGuardar(n) {
+        const l = cargar().fichaNotas = cargar().fichaNotas || [];
+        if (n.id) Object.assign(l.find((x) => x.id === n.id), { texto: n.texto, tipo: n.tipo, editado: ahora() });
+        else l.push({ id: uid(), clave: n.clave, tipo: n.tipo || 'general', texto: n.texto, autor: (cargar().yo || {}).usuario || 'staff', creado: ahora(), editado: null });
+        guardar();
+      },
+      async notaBorrar(id) { cargar().fichaNotas = (cargar().fichaNotas || []).filter((x) => x.id !== id); guardar(); }
     },
 
     admision: {
@@ -742,7 +760,27 @@ const Datos = (() => {
       /* solo el staff puede leerlas (Supabase lo impide a los demás); no se guardan en la web */
       async preguntasExamen() { return ok(await (await cliente()).from('examen_preguntas').select('id, pregunta, opciones, correcta, activa').order('id')); },
       async borrar(ids) { ok(await (await cliente()).from('solicitudes').delete().in('id', ids)); },
-      async borrarExamenes(ids) { ok(await (await cliente()).from('examen_intentos').delete().in('id', ids)); }
+      async borrarExamenes(ids) { ok(await (await cliente()).from('examen_intentos').delete().in('id', ids)); },
+      /* Archivo de fichas (actualizacion-18.sql): copia de cada ficha enviada; solo el staff la lee.
+         La lista llega sin el texto de la ficha (pesa poco); el texto se pide al abrirla. */
+      async archivo() {
+        const c = await cliente(), out = [];
+        for (let i = 0; ; i += 1000) {
+          const rows = ok(await c.from('fichas_archivo').select('id, perfil_id, usuario, discord_id, nombre, estado, nota, revisado_por, origen, creado, actualizado, casa:datos->>casa_asignada, casa_prev:datos->>casa_prevista')
+            .order('creado', { ascending: false }).range(i, i + 999));
+          out.push(...rows);
+          if (rows.length < 1000) break;
+        }
+        return out.map((r) => ({ ...r, clave: r.perfil_id || r.usuario || r.id, casa: r.casa || r.casa_prev || '' }));
+      },
+      async fichaArchivo(id) { return (ok(await (await cliente()).from('fichas_archivo').select('datos').eq('id', id).single()) || {}).datos || {}; },
+      async notas() { return ok(await (await cliente()).from('ficha_notas').select('*').order('creado', { ascending: false })).map((n) => ({ ...n, clave: n.perfil_id })); },
+      async notaGuardar(n) {
+        const c = await cliente();
+        if (n.id) ok(await c.from('ficha_notas').update({ texto: n.texto, tipo: n.tipo }).eq('id', n.id));
+        else ok(await c.from('ficha_notas').insert({ perfil_id: n.clave, tipo: n.tipo || 'general', texto: n.texto }));
+      },
+      async notaBorrar(id) { ok(await (await cliente()).from('ficha_notas').delete().eq('id', id)); }
     },
 
     admision: {
