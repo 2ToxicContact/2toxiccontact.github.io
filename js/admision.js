@@ -43,7 +43,7 @@
     { n: 'historia_enlace', l: 'Enlace a su historia en Google Drive', t: 'drive', ayuda: 'Un documento de Google Docs o Drive. Solo enlaces, nunca archivos.' },
     { n: 'objetivos', l: '¿Qué quiere conseguir?', t: 'area', filas: 3 },
     { n: 'debilidades', l: 'Miedos, defectos y debilidades', t: 'area', filas: 3, ayuda: 'Puedes ponerlos por puntos. Un personaje sin defectos no es creíble.' },
-    { n: 'imagen', l: 'Imagen de referencia (opcional)', t: 'url', ayuda: 'Enlace de Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation). Solo enlaces, nunca archivos.' }
+    { n: 'imagen', l: 'Imagen de referencia del personaje (opcional)', t: 'url', ayuda: 'Una imagen que muestre cómo es su personaje. Puede estar hecha con IA. Pegue solo el enlace, nunca el archivo: Google Drive, Imgur o una página parecida (ImgBB, Postimages, Pinterest, ArtStation). Compruebe que se abre sin iniciar sesión.' }
   ];
   /* lo que no se permite: va arriba del todo de la ficha */
   const AVISO_FICHA = `<div class="adm-aviso">
