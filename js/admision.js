@@ -1,9 +1,9 @@
 /* =========================================================
    Admisión a 2Toxic RP
-   1. Alpha (inscripción)          → alpha.html
-   2. Examen de whitelist          → preguntas sobre la normativa, se corrige solo
-   3. Ficha de personaje           → la revisa el staff en Gestión
-   4. Espejo activo                → cuando el staff aprueba la ficha
+   Para participar en la Alpha (ya no hay inscripción aparte):
+   1. Examen de whitelist          → preguntas sobre la normativa, se corrige solo
+   2. Ficha de personaje           → la revisa el staff en Gestión
+   3. Espejo activo                → cuando el staff aprueba la ficha
    El examen y la ficha se abren y cierran en Gestión → Convocatorias.
    ========================================================= */
 (function () {
@@ -64,7 +64,7 @@
       perfil = await Datos.sesion();
       if (!perfil) {
         pasos.innerHTML = '';
-        panel.innerHTML = `<div class="adm-card adm-card--center"><p class="adm-card__lead">Para ver tu admisión entra con la cuenta de Discord que usas en el servidor.</p><button class="discord-link discord-link--big" id="go">Entrar con Discord</button></div>`;
+        panel.innerHTML = `<div class="adm-card adm-card--center"><p class="adm-card__lead">Para hacer la whitelist y participar en la Alpha, entra con la cuenta de Discord que usas en el servidor.</p><button class="discord-link discord-link--big" id="go">Entrar con Discord</button><p class="adm-card__nota">Al entrar, 2Toxic guarda tu cuenta de Discord para tu admisión y para darte sus roles en el servidor de Discord.</p></div>`;
         document.getElementById('go').addEventListener('click', () => Datos.entrar());
         return;
       }
@@ -78,7 +78,6 @@
   }
 
   function siguientePaso() {
-    if (!est.alpha.apuntado) return 'alpha';
     if (!est.examen.aprobado) return 'examen';
     return 'ficha';
   }
@@ -86,7 +85,6 @@
   function pintarPasos() {
     const e = est;
     const items = [
-      { k: 'alpha', n: 'Alpha', ok: e.alpha.apuntado, txt: e.alpha.apuntado ? (e.alpha.tanda ? `Dentro · tanda ${e.alpha.tanda}` : 'Apuntado · esperando tanda') : 'Pide tu plaza' },
       { k: 'examen', n: 'Examen de whitelist', ok: e.examen.aprobado, lock: !e.examen.abierto && !e.examen.aprobado, txt: e.examen.aprobado ? 'Aprobado' : !e.examen.abierto ? 'Se abrirá más adelante' : e.examen.esperaHasta ? 'Podrás repetirlo pronto' : 'Pendiente' },
       { k: 'ficha', n: 'Ficha de personaje', ok: e.ficha.estado === 'aprobada', lock: !e.ficha.abierta && e.ficha.estado === 'sin', txt: { sin: e.ficha.abierta ? (e.examen.aprobado ? 'Pendiente' : 'Primero, el examen') : 'Se abrirá más adelante', pendiente: 'En revisión', cambios: 'Te piden cambios', aprobada: 'Aprobada', rechazada: 'Rechazada' }[e.ficha.estado] },
       { k: 'espejo', n: 'Tu Espejo', ok: e.ficha.estado === 'aprobada', lock: e.ficha.estado !== 'aprobada', txt: e.ficha.estado === 'aprobada' ? 'Activo' : 'Se activa con la ficha aprobada' }
@@ -100,17 +98,10 @@
 
   function abrir(k) {
     marcar(k);
-    ({ alpha: pAlpha, examen: pExamen, ficha: pFicha, espejo: pEspejo }[k] || pAlpha)();
+    ({ examen: pExamen, ficha: pFicha, espejo: pEspejo }[k] || pExamen)();
   }
 
-  /* ---------- 1 · Alpha ---------- */
-  function pAlpha() {
-    panel.innerHTML = est.alpha.apuntado
-      ? `<div class="adm-card"><h2>Ya estás en la Alpha</h2><p>${est.alpha.tanda ? `Entraste en la tanda ${est.alpha.tanda}: ya puedes jugar.` : 'Te avisaremos por Discord cuando te toque tanda. Mientras, comparte tu enlace para sumar papeletas.'}</p><a class="btn-ink" href="alpha.html">Ver mi enlace de invitación</a></div>`
-      : `<div class="adm-card"><h2>Primero, la Alpha</h2><p>Pide tu plaza conectando tu Discord. Las plazas se abren por tandas.</p><a class="btn-ink" href="alpha.html">Pedir mi plaza</a></div>`;
-  }
-
-  /* ---------- 2 · Examen ---------- */
+  /* ---------- 1 · Examen ---------- */
   async function pExamen() {
     const e = est.examen;
     const horas = (n) => (Number(n) === 1 ? '1 hora' : `${n} horas`);
@@ -120,7 +111,7 @@
     if (e.esperaHasta) { panel.innerHTML = `<div class="adm-card"><h2>Muy pronto, su siguiente intento</h2><p>La última vez acertó ${e.ultimo.aciertos} de ${e.ultimo.total} preguntas: le falta muy poco. Aproveche para repasar la normativa con calma; podrá volver a intentarlo ${esc(cuando(e.esperaHasta))}.</p><a class="btn-ink" href="rp.html#normativa">Repasar la normativa</a></div>`; return; }
     const qs = await Datos.admision.preguntas();
     panel.innerHTML = `<form class="adm-card adm-exam" id="f"><h2>Examen de whitelist</h2>
-      <p>${qs.length} preguntas tipo test sobre la normativa. <b>Hay que acertarlas todas</b> para pasar a la ficha. Si falla alguna, no se preocupe: podrá repetirlo en ${horas(Datos.examen.esperaHoras)}, tantas veces como necesite.</p>
+      <p>Es el primer paso para participar en la Alpha. ${qs.length} preguntas tipo test sobre la normativa. <b>Hay que acertarlas todas</b> para pasar a la ficha. Si falla alguna, no se preocupe: podrá repetirlo en ${horas(Datos.examen.esperaHoras)}, tantas veces como necesite.</p>
       ${qs.map((q, i) => `<fieldset class="q"><legend><b>${i + 1}.</b> ${esc(q.pregunta)}</legend>${q.opciones.map((o, j) => `<label><input type="radio" name="q${q.id}" value="${j}" required> <b class="q__l">${'abcd'[j] || j + 1})</b> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
       <p class="form-error" id="err" role="alert"></p>
       <button class="btn-ink">Entregar el examen</button></form>`;

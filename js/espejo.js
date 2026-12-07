@@ -250,20 +250,18 @@
       let est = null;
       try { est = await Datos.admision.estado(); } catch (e) { est = null; }
       const paso = (ok, abierto, t, d) => `<li class="camino__paso ${ok ? 'is-ok' : abierto ? 'is-now' : 'is-lock'}"><span class="camino__n">${ok ? '✓' : abierto ? '•' : '·'}</span><span><b>${t}</b><small>${d}</small></span></li>`;
-      const a = est ? est.alpha : {}, x = est ? est.examen : {}, f = est ? est.ficha : {};
+      const x = est ? est.examen : {}, f = est ? est.ficha : {};
       const fichaTxt = { sin: f.abierta ? 'Abierta: ya puedes escribirla.' : 'Se abrirá más adelante.', pendiente: 'Enviada. El staff la está revisando.', cambios: 'El staff te pide cambios.', rechazada: 'Rechazada. Lee la nota del staff.', aprobada: 'Aprobada.' }[f.estado || 'sin'];
       pintar(`<div class="camino">
           <img src="assets/emblem.webp" alt="" width="84" class="camino__emblem">
           <p class="camino__t">Tu Espejo todavía está dormido</p>
           <p class="camino__d">Despierta cuando el staff aprueba la ficha de tu personaje. Hasta entonces, este es tu camino:</p>
           <ol class="camino__pasos">
-            ${paso(a.apuntado, true, 'Alpha', a.apuntado ? 'Estás apuntado.' : 'Apúntate desde la carta de la Alpha.')}
             ${paso(x.aprobado, x.abierto, 'Examen de whitelist', x.aprobado ? 'Aprobado.' : x.abierto ? 'Abierto.' : 'Se abrirá más adelante.')}
             ${paso(f.estado === 'aprobada', f.abierta || (f.estado && f.estado !== 'sin'), 'Ficha de personaje', fichaTxt)}
             ${paso(false, false, 'Carta de la ceremonia', 'Te llega al aprobarse la ficha.')}
           </ol>
-          <a class="mbtn mbtn--wide" href="admision.html">Ver mi admisión</a>
-          ${a.apuntado ? '' : '<a class="mbtn mbtn--ghost mbtn--wide" href="alpha.html">Apuntarme a la Alpha</a>'}
+          <a class="mbtn mbtn--wide" href="admision.html">${x.aprobado ? 'Ver mi admisión' : 'Hacer la whitelist'}</a>
           ${Datos.conectado ? (soyStaff() ? '<button class="mbtn mbtn--ghost mbtn--wide" id="vista">Volver a la vista de staff</button>' : '') : '<button class="mbtn mbtn--ghost mbtn--wide" id="staffDemo">Ver como staff (demo)</button>'}
           <button class="mbtn mbtn--ghost mbtn--wide" id="out">Cerrar sesión</button>
         </div>`, { clase: 'is-welcome' });
@@ -862,7 +860,6 @@
             <span class="row__main"><b>${esc(k.titulo)}</b><small>${esc(k.texto || '')}${k.cupo ? ` · ${k.cupo} plazas` : ''}</small></span>
             ${!k.abierta ? '<span class="pill">Cerrada</span>' : ['ficha', 'whitelist'].includes(k.tipo) ? '<a class="mbtn mbtn--s" href="admision.html">Ir</a>' : `<button class="mbtn mbtn--s" data-tipo="${esc(k.tipo)}">Solicitar</button>`}
           </li>`).join('')}
-          <li class="conv is-open"><span class="row__main"><b>Alpha</b><small>Se pide desde la carta de la Alpha.</small></span><a class="mbtn mbtn--s" href="alpha.html">Ir</a></li>
           ${yo.estado === 'aprobada' ? '<li class="conv is-open"><span class="row__main"><b>Carta de la ceremonia</b><small>Tu invitación a la Ruptura del Sello.</small></span><a class="mbtn mbtn--s" href="carta.html">Ver</a></li>' : ''}
         </ul>
         <h3 class="sub">Mis solicitudes</h3>

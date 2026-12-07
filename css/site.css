@@ -2233,3 +2233,6 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 .fallo__fecha { margin: 0 0 4px; color: #7f897c; font-size: 13px; }
 .fallo ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; }
 .fallo__mal { color: #ff8f85; }
+
+/* Admisión · nota bajo «Entrar con Discord» */
+.adm-card__nota { margin: 14px auto 0; max-width: 46ch; font-size: 13px; opacity: .7; }

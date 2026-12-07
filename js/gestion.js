@@ -1,8 +1,9 @@
 /* =========================================================
    Panel de gestión del staff
-   - Panel: abrir y cerrar cada proceso (Alpha, examen, fichas,
-     negocios, empleos), sus textos, la fase del Espejo y un resumen.
-   - Alpha: sorteo de tandas. Cuentas Alpha: traspasos y bloqueos.
+   - Panel: abrir y cerrar cada proceso (examen, fichas, negocios,
+     empleos), sus textos, la fase del Espejo y un resumen.
+   - La inscripción en la Alpha se quitó (07/12): se entra con whitelist +
+     ficha. Las funciones alpha() y cuentas() quedan sin pestaña.
    - Exámenes: resultados del examen de whitelist.
    - Fichas: por orden de llegada, con su casa; aprobar, pedir cambios,
      rehacer en otra casa o rechazar; PDF y copias.
@@ -16,7 +17,7 @@
   const fecha = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const TIPOS = { alpha: 'Alpha', ficha: 'Ficha de personaje', whitelist: 'Examen de whitelist', negocio: 'Negocio', empleo: 'Empleo' };
   const PROCESOS = { alpha: 'Alpha', whitelist: 'Examen de whitelist', ficha: 'Fichas de personaje', negocio: 'Negocios', empleo: 'Empleos' };
-  const ORDEN = ['alpha', 'whitelist', 'ficha', 'negocio', 'empleo'];
+  const ORDEN = ['whitelist', 'ficha', 'negocio', 'empleo'];   // la Alpha ya no tiene inscripción: se entra con whitelist + ficha
   const ESTADOS = { pendiente: 'Pendiente', cambios: 'Cambios pedidos', aprobada: 'Aprobada', rechazada: 'Rechazada' };
   /* nombres bonitos para los campos de la ficha (en este orden) */
   const CAMPOS_FICHA = [['nombre', 'Nombre y apellidos'], ['edad', 'Edad'], ['genero', 'Género'], ['nacionalidad', 'Nacionalidad'], ['sangre', 'Linaje'], ['velo', 'Ante el Velo'],
@@ -41,7 +42,7 @@
 
   async function pintar() {
     root.innerHTML = `${Datos.conectado ? '' : '<p class="admin__demo">Modo demostración: datos de ejemplo guardados solo en este navegador.</p>'}
-      <nav class="admin__tabs" role="tablist">${[['panel', 'Panel'], ['alpha', 'Alpha'], ['cuentas', 'Cuentas Alpha'], ['examenes', 'Exámenes'], ['fichas', 'Fichas'], ['solicitudes', 'Negocios y empleos'], ['casas', 'Casas']]
+      <nav class="admin__tabs" role="tablist">${[['panel', 'Panel'], ['examenes', 'Exámenes'], ['fichas', 'Fichas'], ['solicitudes', 'Negocios y empleos'], ['casas', 'Casas']]
         .map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('')}</nav>
       <section id="panel"></section>`;
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; pintar(); }));
@@ -148,14 +149,14 @@
       const cuenta = (tipo, estado) => sols.filter((s) => s.tipo === tipo && (!estado || s.estado === estado)).length;
       const DATOS = {
         alpha: { ir: 'alpha', txt: `${alpha.length} apuntados · ${alpha.filter((x) => x.tanda).length} invitados en tandas`, ayuda: 'Si está abierta, la gente puede apuntarse a la Alpha desde la web.' },
-        whitelist: { ir: 'examenes', txt: `${exs.length} intentos · ${exs.filter((x) => x.aprobado).length} aprobados`, ayuda: `Si está abierto, quien tenga la Alpha puede hacer el examen. Hace falta el ${Datos.examen.aprobado} % y se repite a la ${Datos.examen.esperaHoras} h. Aprobar da el rol Whitelist.` },
+        whitelist: { ir: 'examenes', txt: `${exs.length} intentos · ${exs.filter((x) => x.aprobado).length} aprobados`, ayuda: `Si está abierto, cualquiera que entre con su Discord puede hacer el examen. Hace falta el ${Datos.examen.aprobado} % y se repite a la ${Datos.examen.esperaHoras} h. Aprobar da el rol Whitelist.` },
         ficha: { ir: 'fichas', txt: `${cuenta('ficha', 'pendiente')} en la cola · ${cuenta('ficha', 'cambios')} con cambios pedidos · ${cuenta('ficha', 'aprobada')} aprobadas`, ayuda: 'Si está abierta, quien aprobó el examen puede enviar su ficha. Aprobarla da el rol Alumn@, el de su casa y activa su Espejo.' },
         negocio: { ir: 'solicitudes', txt: `${cuenta('negocio', 'pendiente')} pendientes · ${cuenta('negocio', 'aprobada')} aprobados`, ayuda: 'Si está abierta, los alumnos pueden pedir un local desde Trámites, en el Espejo.' },
         empleo: { ir: 'solicitudes', txt: `${cuenta('empleo', 'pendiente')} pendientes · ${cuenta('empleo', 'aprobada')} aprobados`, ayuda: 'Si está abierta, los alumnos pueden pedir trabajo (tiendas, castillo, ministerio…) desde Trámites, en el Espejo.' }
       };
-      const lista = conv.slice().sort((a, b) => ORDEN.indexOf(a.tipo) - ORDEN.indexOf(b.tipo));
+      const lista = conv.filter((k) => ORDEN.includes(k.tipo)).sort((a, b) => ORDEN.indexOf(a.tipo) - ORDEN.indexOf(b.tipo));
       const llenas = casas.filter((c) => c.llena).map((c) => c.nombre);
-      el.innerHTML = `<p class="admin__help">Abre o cierra cada proceso con su interruptor: el cambio es inmediato. Orden para los jugadores: <b>Alpha → Examen de whitelist → Ficha de personaje → Espejo activo</b>.</p>
+      el.innerHTML = `<p class="admin__help">Abre o cierra cada proceso con su interruptor: el cambio es inmediato. Para entrar en la Alpha: <b>Examen de whitelist → Ficha de personaje → Espejo activo</b>.</p>
         <div class="convs">${lista.map((k) => { const x = DATOS[k.tipo] || { txt: '', ayuda: '' }; return `<form class="conv-card ${k.abierta ? 'is-open' : ''}" data-id="${esc(k.id)}" data-tipo="${esc(k.tipo)}">
           <header><b class="conv-card__t">${esc(PROCESOS[k.tipo] || k.tipo)}</b>
             <label class="switch"><input type="checkbox" name="abierta" data-switch ${k.abierta ? 'checked' : ''}><span></span>${k.abierta ? 'Abierta' : 'Cerrada'}</label></header>
