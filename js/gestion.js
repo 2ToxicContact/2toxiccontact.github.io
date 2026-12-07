@@ -482,8 +482,8 @@
           <details ${abierta ? 'open' : ''}><summary>${abierta ? 'Ficha completa' : 'Ver la ficha completa'}</summary>${vistaFicha(d)}</details>
           ${abierta ? `<div class="fxa">
             ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
-            <label class="fxa__nota">Nota para el jugador <small>(obligatoria si pides cambios o rechazas; la verá en su admisión)</small>
-              <textarea rows="3" data-nota="${esc(s.id)}" placeholder="Qué tiene que cambiar o por qué se rechaza"></textarea></label>
+            <label class="fxa__nota">Nota para el jugador <small>(obligatoria si pides cambios o rechazas: la verá solo en la web. Si apruebas, es su enhorabuena: <b>se publica en Discord</b>)</small>
+              <textarea rows="3" data-nota="${esc(s.id)}" placeholder="Qué tiene que cambiar, por qué se rechaza o, si la apruebas, su enhorabuena"></textarea></label>
             <div class="fxa__btns">
               <button class="btn" data-res="aprobada" data-id="${esc(s.id)}">Aprobar</button>
               <button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>
@@ -539,7 +539,7 @@
         el.querySelectorAll('[data-pdf]').forEach((b) => b.addEventListener('click', () => { const s = todas.find((x) => x.id === b.dataset.pdf); exportarPDF([s], `${TIPOS[s.tipo] || s.tipo} · ${(s.datos && s.datos.nombre) || s.perfil}`); }));
       }
       el.innerHTML = `${soloFichas ? `<p class="admin__help">Las fichas salen <b>por orden de llegada</b> (n.º 1 = la más antigua): revísalas en ese orden. Cada una ya tiene su plaza guardada en la casa que eligió.
-          <b>Aprobar</b> crea el personaje, le da el rol Alumn@ y el de su casa y activa su Espejo. <b>Pedir cambios</b> se la devuelve con tu nota y mantiene la casa.
+          <b>Aprobar</b> crea el personaje, le da el rol Alumn@ y el de su casa y activa su Espejo; tu nota sale en Discord como su enhorabuena. <b>Pedir cambios</b> se la devuelve con tu nota y mantiene la casa.
           <b>Rehacer en otra casa</b> se la devuelve, libera su plaza y le obliga a elegir otra casa con plaza. <b>Rechazar</b> la cierra (puede enviar otra).
           Las fichas no se borran: todas quedan en el <b>Archivo de fichas</b>.</p>`
           : '<p class="admin__help">Solicitudes de negocios y empleos que los alumnos envían desde Trámites, en el Espejo.</p>'}
