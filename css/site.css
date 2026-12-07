@@ -2332,3 +2332,6 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
   .arch__body { grid-template-columns: 1fr; }
   .arch__notas { position: static; }
 }
+.fxa__notaed { display: grid; gap: 8px; }
+.fxa__notaed > span { white-space: pre-wrap; }
+.fxa__notaed .linkbtn { justify-self: start; margin: 0; font-style: normal; }

@@ -191,12 +191,18 @@ const Datos = (() => {
     };
   }
   function reservaDemo() { const r = cargar().reservaCasa; return r && new Date(r.hasta) > new Date() ? r : null; }
+  /* plaza guardada: su última ficha tiene cambios pedidos (sin «rehacer en otra casa») */
+  function guardadaDemo(usuario) {
+    const f = cargar().solicitudes.filter((s) => s.tipo === 'ficha' && s.perfil === usuario).sort((a, b) => b.creado.localeCompare(a.creado))[0];
+    return f && f.estado === 'cambios' && f.datos && !f.datos.rehacer_casa ? (f.datos.casa_prevista || f.datos.casa || null) : null;
+  }
   function casasDemo() {
     const d = cargar();
     const base = CASAS.map((nombre) => ({
       nombre,
       aprobadas: d.personajes.filter((c) => c.casa === nombre && c.estado === 'aprobada').length,
-      en_revision: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && !s.datos.en_espera).length,
+      en_revision: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && !s.datos.en_espera).length
+        + [...new Set(d.solicitudes.filter((s) => s.tipo === 'ficha').map((s) => s.perfil))].filter((u) => guardadaDemo(u) === nombre).length,
       en_espera: d.solicitudes.filter((s) => s.tipo === 'ficha' && s.estado === 'pendiente' && s.datos && s.datos.casa_prevista === nombre && s.datos.en_espera).length,
       reservadas: reservaDemo() && reservaDemo().casa === nombre ? 1 : 0
     }));
@@ -388,6 +394,7 @@ const Datos = (() => {
       },
       async preguntasExamen() { return EXAMEN.preguntas.map((q) => ({ ...q, activa: true })); },
       async borrar(ids) { cargar().solicitudes = cargar().solicitudes.filter((x) => !ids.includes(x.id)); guardar(); },
+      async editarNota(id, nota) { cargar().solicitudes.find((x) => x.id === id).nota = nota; guardar(); },
       async borrarExamenes(ids) { cargar().examenes = cargar().examenes.filter((x) => !ids.includes(x.id)); guardar(); },
       /* Archivo de fichas: en la demo sale de las fichas guardadas en el navegador */
       async archivo() {
@@ -431,10 +438,11 @@ const Datos = (() => {
         cargar().examenes.push(r); guardar(); return r;
       },
       async casas() { return casasDemo(); },
-      async miReserva() { return reservaDemo(); },
+      async miReserva() { const g = guardadaDemo(cargar().yo.usuario); return reservaDemo() || (g ? { casa: g, hasta: null, guardada: true } : null); },
       async reservarCasa(c) {
         const d = cargar();
         if (!c) { delete d.reservaCasa; guardar(); return null; }
+        if (guardadaDemo(d.yo.usuario) === c) { delete d.reservaCasa; guardar(); return { casa: c, hasta: null, guardada: true }; }
         const mia = reservaDemo();
         if (!mia || mia.casa !== c) {
           delete d.reservaCasa;
@@ -456,7 +464,7 @@ const Datos = (() => {
         const casas = casasDemo();
         const llena = !!(casas.find((c) => c.nombre === datos.casa) || {}).llena;
         const reservada = !!(reservaDemo() && reservaDemo().casa === datos.casa);
-        if (llena && !reservada) throw new Error(`${datos.casa} está llena ahora mismo: elige otra casa con plaza`);
+        if (llena && !reservada && guardadaDemo(cargar().yo.usuario) !== datos.casa) throw new Error(`${datos.casa} está llena ahora mismo: elige otra casa con plaza`);
         delete cargar().reservaCasa;
         const d = { ...datos, edad: anos, casa_prevista: datos.casa, en_espera: false };
         delete d.esperar; delete d.casa_asignada; delete d.casas; delete d.rehacer_casa;
@@ -760,6 +768,8 @@ const Datos = (() => {
       /* solo el staff puede leerlas (Supabase lo impide a los demás); no se guardan en la web */
       async preguntasExamen() { return ok(await (await cliente()).from('examen_preguntas').select('id, pregunta, opciones, correcta, activa').order('id')); },
       async borrar(ids) { ok(await (await cliente()).from('solicitudes').delete().in('id', ids)); },
+      /* solo cambia el texto de la nota: no cambia el estado ni vuelve a avisar en Discord */
+      async editarNota(id, nota) { ok(await (await cliente()).from('solicitudes').update({ nota }).eq('id', id)); },
       async borrarExamenes(ids) { ok(await (await cliente()).from('examen_intentos').delete().in('id', ids)); },
       /* Archivo de fichas (actualizacion-18.sql): copia de cada ficha enviada; solo el staff la lee.
          La lista llega sin el texto de la ficha (pesa poco); el texto se pide al abrirla. */

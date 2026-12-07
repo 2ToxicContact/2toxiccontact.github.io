@@ -155,7 +155,7 @@
     const casaPrevia = otraCasa ? (reserva && reserva.casa !== otraCasa ? reserva.casa : '') : (previos.casa || previos.casa_prevista || (Array.isArray(previos.casas) ? previos.casas[0] : '') || (reserva ? reserva.casa : ''));
     const llenaDe = (n) => !!info(n).llena && !mia(n);        // su propia reserva no le cierra la casa
     const llena = (n) => llenaDe(n) || vetada(n);
-    const estadoCasa = (n) => mia(n) ? { t: 'Reservada para ti', k: 'is-mia' } : vetada(n) ? { t: 'Elige otra', k: 'is-llena' } : info(n).llena ? { t: 'Llena ahora', k: 'is-llena' } : { t: 'Con plaza', k: '' };
+    const estadoCasa = (n) => mia(n) ? { t: reserva.guardada ? 'Tu plaza guardada' : 'Reservada para ti', k: 'is-mia' } : vetada(n) ? { t: 'Elige otra', k: 'is-llena' } : info(n).llena ? { t: 'Llena ahora', k: 'is-llena' } : { t: 'Con plaza', k: '' };
     const aviso = otraCasa ? `<p class="adm-note adm-note--rehacer"><b>El staff te pide rehacer la ficha en otra casa${otraCasa ? ` (no ${esc(otraCasa)})` : ''}.</b>${f.nota ? ` <i>${esc(String(f.nota).replace(/[.\s]+$/, ''))}.</i>` : ''} Elige una casa con plaza y adapta la historia y la personalidad a lo que busca. Lo demás lo puedes mantener.</p>`
       : f.estado === 'cambios' ? `<p class="adm-note">El staff te pide cambios: <i>${esc(f.nota || 'mira el mensaje en Discord')}</i></p>` : f.estado === 'rechazada' ? `<p class="adm-note adm-note--bad">Tu ficha anterior se rechazó${f.nota ? `: <i>${esc(String(f.nota).replace(/[.\s]+$/, ''))}</i>` : ''}. Puedes enviar otra.</p>` : '';
     panel.innerHTML = `<form class="adm-card adm-form" id="f" novalidate>
@@ -203,6 +203,11 @@
       if (!elegida) { caja.innerHTML = ''; return; }
       if (!llena(elegida)) {
         if (!mia(elegida)) { caja.innerHTML = '<p class="adm-help">Reservando tu plaza…</p>'; reservar(elegida); return; }
+        if (reserva.guardada) {
+          caja.innerHTML = `<div class="adm-note adm-reserva"><p>✓ <b>Tu plaza en ${esc(elegida)} sigue guardada</b> mientras haces los cambios que te ha pedido el staff, aunque la casa se llene.</p>
+            <p>No caduca: envía la ficha corregida cuando la tengas lista. Si eliges otra casa, perderás esta plaza.</p></div>`;
+          return;
+        }
         caja.innerHTML = `<div class="adm-note adm-reserva"><p>✓ <b>Plaza reservada en ${esc(elegida)} durante 2 horas</b>, hasta ${esc(hastaTxt(reserva.hasta))}, para que nadie te la quite mientras escribes.</p>
           <p>Si no envías la ficha antes, la plaza se libera y, si la casa se llena, tendrás que elegir otra. Consejo: escribe la historia antes en un documento y pégala aquí.</p>
           <button type="button" class="btn-ink btn-ink--line" data-renovar>Necesito más tiempo: renovar 2 horas</button></div>`;

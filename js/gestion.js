@@ -486,11 +486,11 @@
               <textarea rows="3" data-nota="${esc(s.id)}" placeholder="Qué tiene que cambiar, por qué se rechaza o, si la apruebas, su enhorabuena"></textarea></label>
             <div class="fxa__btns">
               <button class="btn" data-res="aprobada" data-id="${esc(s.id)}">Aprobar</button>
-              <button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>
+              <button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}" title="Cambios pequeños: se le guarda su plaza en la casa hasta que la reenvíe">Pedir cambios</button>
               <button class="btn btn--line" data-rehacer="${esc(s.id)}" title="La ficha vuelve al jugador, su plaza queda libre y tendrá que elegir otra casa con plaza">Rehacer en otra casa</button>
               <button class="btn btn--line btn--danger" data-res="rechazada" data-id="${esc(s.id)}">Rechazar</button>
             </div></div>`
-          : `${s.nota ? `<p class="req__nota">Nota al jugador: ${esc(s.nota)}</p>` : ''}
+          : `<div class="req__nota fxa__notaed" data-notabox="${esc(s.id)}"><span>${s.nota ? `Nota al jugador: ${esc(s.nota)}` : 'Sin nota al jugador.'}</span> <button class="linkbtn" data-editnota="${esc(s.id)}">Editar nota</button></div>
             ${s.estado === 'aprobada' ? `<p class="fxa__ir"><button class="linkbtn" data-notas="${esc(s.id)}">Notas del máster de este personaje →</button></p>` : ''}`}
         </article>`;
       }
@@ -517,6 +517,19 @@
             : (s.nota ? `<p class="req__nota">Nota: ${esc(s.nota)}</p>` : '')}
           </article>`;
         }).join('') : '<p class="admin__empty">No hay solicitudes con estos filtros.</p>';
+        el.querySelectorAll('[data-editnota]').forEach((b) => b.addEventListener('click', () => {
+          const s = todas.find((x) => x.id === b.dataset.editnota), caja = el.querySelector(`[data-notabox="${CSS.escape(s.id)}"]`);
+          caja.innerHTML = `<label class="fxa__nota">Nota al jugador <small>(${s.estado === 'aprobada' ? 'su enhorabuena ya salió en Discord: cambiarla aquí no la vuelve a publicar' : 'la verá en su admisión'})</small>
+            <textarea rows="3">${esc(s.nota || '')}</textarea></label>
+            <div class="fxa__btns"><button class="btn" data-g>Guardar nota</button><button class="btn btn--line" data-c>Cancelar</button></div>`;
+          caja.querySelector('[data-c]').addEventListener('click', () => lista());
+          caja.querySelector('[data-g]').addEventListener('click', async (e) => {
+            const nota = caja.querySelector('textarea').value.trim();
+            if (s.estado !== 'aprobada' && !nota) { alert('Con cambios pedidos o rechazada, la nota no puede quedar vacía: el jugador necesita saber qué hacer.'); return; }
+            e.target.disabled = true;
+            try { await Datos.gestion.editarNota(s.id, nota); s.nota = nota; lista(); } catch (x) { e.target.disabled = false; alert(x.message); }
+          });
+        }));
         el.querySelectorAll('[data-notas]').forEach((b) => b.addEventListener('click', () => {
           const s = todas.find((x) => x.id === b.dataset.notas);
           archivoAbrir = { clave: s.perfil_id || s.perfil, nombre: (s.datos && s.datos.nombre) || s.perfil }; irA('archivo');
@@ -539,7 +552,7 @@
         el.querySelectorAll('[data-pdf]').forEach((b) => b.addEventListener('click', () => { const s = todas.find((x) => x.id === b.dataset.pdf); exportarPDF([s], `${TIPOS[s.tipo] || s.tipo} · ${(s.datos && s.datos.nombre) || s.perfil}`); }));
       }
       el.innerHTML = `${soloFichas ? `<p class="admin__help">Las fichas salen <b>por orden de llegada</b> (n.º 1 = la más antigua): revísalas en ese orden. Cada una ya tiene su plaza guardada en la casa que eligió.
-          <b>Aprobar</b> crea el personaje, le da el rol Alumn@ y el de su casa y activa su Espejo; tu nota sale en Discord como su enhorabuena. <b>Pedir cambios</b> se la devuelve con tu nota y mantiene la casa.
+          <b>Aprobar</b> crea el personaje, le da el rol Alumn@ y el de su casa y activa su Espejo; tu nota sale en Discord como su enhorabuena. <b>Pedir cambios</b> (cambios pequeños) se la devuelve con tu nota y <b>le guarda su plaza en la casa</b>, aunque se llene, hasta que la reenvíe.
           <b>Rehacer en otra casa</b> se la devuelve, libera su plaza y le obliga a elegir otra casa con plaza. <b>Rechazar</b> la cierra (puede enviar otra).
           Las fichas no se borran: todas quedan en el <b>Archivo de fichas</b>.</p>`
           : '<p class="admin__help">Solicitudes de negocios y empleos que los alumnos envían desde Trámites, en el Espejo.</p>'}
@@ -734,11 +747,11 @@
     async casas(el) {
       const casas = await Datos.gestion.casas();
       const m = casas[0] ? casas[0].margen : 10, max = Math.max(1, ...casas.map((x) => x.total));
-      el.innerHTML = `<p class="admin__help"><b>Cómo funciona.</b> No hay plazas fijas: las casas se equilibran solas. Cada casa cuenta sus <b>fichas aprobadas</b>, las que están <b>en revisión</b> y las <b>plazas reservadas</b> (2 horas mientras alguien escribe su ficha).
+      el.innerHTML = `<p class="admin__help"><b>Cómo funciona.</b> No hay plazas fijas: las casas se equilibran solas. Cada casa cuenta sus <b>fichas aprobadas</b>, las que están <b>en revisión</b> (también las que tienen <b>cambios pedidos</b>: su plaza queda guardada) y las <b>plazas reservadas</b> (2 horas mientras alguien escribe su ficha).
           Una casa está <b>llena</b> cuando tiene <b>${m} o más</b> que la casa con menos: entonces no admite fichas ni reservas nuevas hasta que las demás la alcancen. La casa con menos alumnos siempre tiene plaza, así que nunca se atasca.</p>
         <div class="casas">${casas.map((c) => `<div class="casa casa--${esc(c.nombre.toLowerCase())} ${c.llena ? 'is-llena' : ''}"><b>${esc(c.nombre)}</b> <span class="casa__estado">${c.llena ? 'Llena ahora' : 'Con plaza'}</span>
             <div class="casa__bar"><i style="width:${Math.round(c.total / max * 100)}%"></i></div>
-            <small>${c.total} en total: ${c.aprobadas} aprobados · ${c.en_revision} en revisión · ${c.reservadas} reservadas</small></div>`).join('')}</div>
+            <small>${c.total} en total: ${c.aprobadas} aprobados · ${c.en_revision} en revisión o corrigiendo · ${c.reservadas} reservadas</small></div>`).join('')}</div>
         <form class="casas-margen" id="margen"><label>Margen mínimo <input name="m" type="number" min="1" max="50" value="${esc(m)}"></label>
           <button class="btn btn--line">Guardar</button></form>
         <p class="admin__help">El margen real es el mayor entre este número y el 10 % de la media de alumnos por casa. Con los ~600 de la Alpha (unos 150 por casa) sube solo a 15. Más bajo = casas más iguales pero más gente redirigida; más alto = más libertad para elegir pero casas más desiguales.</p>`;
