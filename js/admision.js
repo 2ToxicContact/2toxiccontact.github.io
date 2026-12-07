@@ -86,7 +86,7 @@
     const e = est;
     const items = [
       { k: 'examen', n: 'Examen de whitelist', ok: e.examen.aprobado, lock: !e.examen.abierto && !e.examen.aprobado, txt: e.examen.aprobado ? 'Aprobado' : !e.examen.abierto ? 'Se abrirá más adelante' : e.examen.esperaHasta ? 'Podrás repetirlo pronto' : 'Pendiente' },
-      { k: 'ficha', n: 'Ficha de personaje', ok: e.ficha.estado === 'aprobada', lock: !e.ficha.abierta && e.ficha.estado === 'sin', txt: { sin: e.ficha.abierta ? (e.examen.aprobado ? 'Pendiente' : 'Primero, el examen') : 'Se abrirá más adelante', pendiente: 'En revisión', cambios: 'Te piden cambios', aprobada: 'Aprobada', rechazada: 'Rechazada' }[e.ficha.estado] },
+      { k: 'ficha', n: 'Ficha de personaje', ok: e.ficha.estado === 'aprobada', lock: !e.ficha.abierta && e.ficha.estado === 'sin', txt: { sin: e.ficha.abierta ? (e.examen.aprobado ? 'Pendiente' : 'Primero, el examen') : 'Se abrirá más adelante', pendiente: 'En revisión', cambios: 'Te piden cambios', aprobada: 'Aprobada', rechazada: e.ficha.bloqueada ? 'Incompatible' : 'Rechazada' }[e.ficha.estado] },
       { k: 'espejo', n: 'Tu Espejo', ok: e.ficha.estado === 'aprobada', lock: e.ficha.estado !== 'aprobada', txt: e.ficha.estado === 'aprobada' ? 'Activo' : 'Se activa con la ficha aprobada' }
     ];
     pasos.innerHTML = items.map((it, i) => `<li><button class="adm-step ${it.ok ? 'is-ok' : ''} ${it.lock ? 'is-lock' : ''}" data-paso="${it.k}">
@@ -140,6 +140,10 @@
     if (f.estado === 'pendiente') {
       const dd = f.datos || {};
       panel.innerHTML = `<div class="adm-card"><h2>Ficha en revisión</h2><p>El staff está leyendo la ficha de ${esc(dd.nombre || '')}${dd.casa_prevista ? ` para <b>${esc(dd.casa_prevista)}</b>` : ''}. Las fichas se revisan por orden de llegada y tu plaza en la casa ya está guardada. Aquí verás la respuesta.</p></div>`;
+      return;
+    }
+    if (f.bloqueada) {
+      panel.innerHTML = `<div class="adm-card"><h2>Ficha incompatible</h2><p class="adm-note adm-note--bad">El staff ha calificado tu ficha como <b>incompatible con el servidor</b>${f.nota ? `: <i>${esc(String(f.nota).replace(/[.\s]+$/, ''))}</i>` : ''}.</p><p>No puedes enviar más fichas. Si crees que es un error, habla con el staff por Discord.</p></div>`;
       return;
     }
     if (!f.abierta && !staff) { panel.innerHTML = cerrado('Ficha de personaje', 'Todavía no está abierta.'); return; }
@@ -208,10 +212,14 @@
             <p>No caduca: envía la ficha corregida cuando la tengas lista. Si eliges otra casa, perderás esta plaza.</p></div>`;
           return;
         }
-        caja.innerHTML = `<div class="adm-note adm-reserva"><p>✓ <b>Plaza reservada en ${esc(elegida)} durante 2 horas</b>, hasta ${esc(hastaTxt(reserva.hasta))}, para que nadie te la quite mientras escribes.</p>
+        caja.innerHTML = `<div class="adm-note adm-reserva"><p>✓ <b>Plaza reservada en ${esc(elegida)}</b> hasta ${esc(hastaTxt(reserva.hasta))}, para que nadie te la quite mientras escribes.</p>
           <p>Si no envías la ficha antes, la plaza se libera y, si la casa se llena, tendrás que elegir otra. Consejo: escribe la historia antes en un documento y pégala aquí.</p>
-          <button type="button" class="btn-ink btn-ink--line" data-renovar>Necesito más tiempo: renovar 2 horas</button></div>`;
-        caja.querySelector('[data-renovar]').addEventListener('click', () => { caja.innerHTML = '<p class="adm-help">Renovando tu plaza…</p>'; reservar(elegida); });
+          ${reserva.ampliada ? '<p><b>Ya has ampliado tu reserva:</b> solo se puede ampliar una vez.</p>' : '<button type="button" class="btn-ink btn-ink--line" data-renovar>Necesito más tiempo: ampliar 2 horas (solo una vez)</button>'}</div>`;
+        const amp = caja.querySelector('[data-renovar]');
+        if (amp) amp.addEventListener('click', () => {
+          if (!confirm('La reserva solo se puede ampliar UNA vez (2 horas más). ¿Ampliarla ahora?')) return;
+          caja.innerHTML = '<p class="adm-help">Ampliando tu reserva…</p>'; reservar(elegida);
+        });
         return;
       }
       const libres = casas.filter((c) => !llena(c.nombre)).map((c) => c.nombre);
@@ -292,7 +300,7 @@
   function campoCasa(valor, estadoCasa) {
     const LEMA = { Gryffindor: 'el Deber', Slytherin: 'los Puentes', Ravenclaw: 'el Silencio', Hufflepuff: 'la Cosecha' };
     return `<fieldset class="adm-casa"><legend>Su casa</legend>
-      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>. Solo se pueden elegir casas con plaza. Al elegir una, <b>te la guardamos 2 horas</b> mientras escribes la ficha; si necesitas más, la puedes renovar. Las plazas van por orden de llegada.</p>
+      <p class="adm-help">Elígela antes de escribir: tu personaje tiene que encajar con lo que busca esa casa. Lee <a href="rp.html#casas" target="_blank" rel="noopener">cómo es cada casa hoy</a>. Solo se pueden elegir casas con plaza. Al elegir una, <b>te la guardamos 2 horas</b> mientras escribes la ficha; si necesitas más, la puedes ampliar 2 horas más, una sola vez. Las plazas van por orden de llegada.</p>
       <div class="adm-casa__ops">${['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].map((n) => `<label class="casa-op casa-op--${n.toLowerCase()} ${valor === n ? 'is-on' : ''}">
         <input type="radio" name="casa" value="${n}" ${valor === n ? 'checked' : ''}><b>${n}</b><i>${LEMA[n]}</i><span class="casa-op__est ${estadoCasa(n).k}">${estadoCasa(n).t}</span></label>`).join('')}</div>
       <div id="casaLlena"></div></fieldset>`;

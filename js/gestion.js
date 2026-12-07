@@ -21,7 +21,9 @@
   const TIPOS = { alpha: 'Alpha', ficha: 'Ficha de personaje', whitelist: 'Examen de whitelist', negocio: 'Negocio', empleo: 'Empleo' };
   const PROCESOS = { alpha: 'Alpha', whitelist: 'Examen de whitelist', ficha: 'Fichas de personaje', negocio: 'Negocios', empleo: 'Empleos' };
   const ORDEN = ['whitelist', 'ficha', 'negocio', 'empleo'];   // la Alpha ya no tiene inscripción: se entra con whitelist + ficha
-  const ESTADOS = { pendiente: 'Pendiente', cambios: 'Cambios pedidos', aprobada: 'Aprobada', rechazada: 'Rechazada' };
+  const ESTADOS = { pendiente: 'Pendiente', cambios: 'Cambios pedidos', aprobada: 'Aprobada', rechazada: 'Rechazada', incompatible: 'Incompatible' };
+  // ficha incompatible (troll): rechazada y esa persona ya no puede enviar más
+  const estadoDe = (s) => (s.incompatible || (s.datos && s.datos.incompatible)) && s.estado === 'rechazada' ? 'incompatible' : s.estado;
   /* nombres bonitos para los campos de la ficha (en este orden) */
   const CAMPOS_FICHA = [['nombre', 'Nombre y apellidos'], ['edad', 'Edad'], ['genero', 'Género'], ['nacionalidad', 'Nacionalidad'], ['sangre', 'Linaje'], ['velo', 'Ante el Velo'],
     ['casa', 'Casa elegida'], ['casa_prevista', 'Casa prevista'], ['casas', 'Casas (por preferencia)'], ['casa_asignada', 'Casa asignada'], ['despertar', 'Su Despertar'], ['familia', 'Su familia en la Gran Fractura'], ['fisica', 'Descripción física'], ['psicologica', 'Descripción psicológica'],
@@ -455,7 +457,7 @@
       const [todasBase, casas] = await Promise.all([Datos.gestion.solicitudes(), Datos.gestion.casas()]);
       const todas = todasBase.filter((s) => soloFichas ? s.tipo === 'ficha' : s.tipo !== 'ficha');
       let tipo = '', estado = 'pendiente';
-      const filtradas = () => todas.filter((s) => (!tipo || s.tipo === tipo) && (!estado || s.estado === estado));
+      const filtradas = () => todas.filter((s) => (!tipo || s.tipo === tipo) && (!estado || (estado === 'incompatible' ? estadoDe(s) === 'incompatible' : s.estado === estado)));
       // la casa que le toca: la que eligió (tenía plaza y quedó guardada al enviar)
       function sugerencia(d, casas) {
         if (d.casa) return { casa: d.casa, motivo: 'La casa que eligió (tenía plaza al enviar la ficha)' };
@@ -475,7 +477,7 @@
             ${puesto ? `<span class="fxh__n" title="Puesto en la cola">${puesto}</span>` : ''}
             <div class="fxh__main"><h3>${esc(d.nombre || s.personaje || s.perfil)}</h3>
               <small>Discord: <b>${esc(s.perfil)}</b> · enviada ${fecha(s.creado)}${antes.length ? ` · <b>${antes.length + 1}.º envío</b>` : ''}</small></div>
-            <span class="pill pill--${esc(s.estado)}">${ESTADOS[s.estado] || esc(s.estado)}</span>
+            <span class="pill pill--${esc(estadoDe(s))}">${ESTADOS[estadoDe(s)] || esc(s.estado)}</span>
             <button class="linkbtn" data-pdf="${esc(s.id)}">PDF</button>
           </header>
           ${abierta && pedido ? `<p class="fx__antes"><b>En el envío anterior se le pidió:</b> ${esc(pedido.nota)}</p>` : ''}
@@ -489,8 +491,10 @@
               <button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}" title="Cambios pequeños: se le guarda su plaza en la casa hasta que la reenvíe">Pedir cambios</button>
               <button class="btn btn--line" data-rehacer="${esc(s.id)}" title="La ficha vuelve al jugador, su plaza queda libre y tendrá que elegir otra casa con plaza">Rehacer en otra casa</button>
               <button class="btn btn--line btn--danger" data-res="rechazada" data-id="${esc(s.id)}">Rechazar</button>
+              <button class="btn btn--line btn--danger" data-incompatible="${esc(s.id)}" title="Ficha troll: se rechaza y esa persona ya no podrá enviar más fichas">Incompatible</button>
             </div></div>`
           : `<div class="req__nota fxa__notaed" data-notabox="${esc(s.id)}"><span>${s.nota ? `Nota al jugador: ${esc(s.nota)}` : 'Sin nota al jugador.'}</span> <button class="linkbtn" data-editnota="${esc(s.id)}">Editar nota</button></div>
+            ${estadoDe(s) === 'incompatible' ? `<p class="fxa__incomp">⛔ <b>Incompatible:</b> esta persona no puede enviar más fichas. <button class="linkbtn" data-desmarcar="${esc(s.id)}">Quitar «incompatible»</button></p>` : ''}
             ${s.estado === 'aprobada' ? `<p class="fxa__ir"><button class="linkbtn" data-notas="${esc(s.id)}">Notas del máster de este personaje →</button></p>` : ''}`}
         </article>`;
       }
@@ -541,6 +545,19 @@
           await Datos.gestion.resolver(id, res, nota, sel && res === 'aprobada' ? { casa: sel.value } : null);
           pintar();
         }));
+        el.querySelectorAll('[data-incompatible]').forEach((b) => b.addEventListener('click', async () => {
+          const id = b.dataset.incompatible, s = todas.find((x) => x.id === id), nota = el.querySelector(`[data-nota="${id}"]`).value.trim();
+          if (!nota) { alert('Escribe en la nota por qué la ficha es incompatible: el jugador la verá en la web.'); return; }
+          if (!confirm(`¿Marcar la ficha de ${(s.datos && s.datos.nombre) || s.perfil} como INCOMPATIBLE?\n\nSe rechaza y ${s.perfil} ya no podrá enviar más fichas. En Discord se le avisa de que es incompatible.\nSe puede deshacer después con «Quitar incompatible».`)) return;
+          b.disabled = true;
+          try { await Datos.gestion.resolver(id, 'rechazada', nota, { incompatible: true }); pintar(); } catch (x) { b.disabled = false; alert(x.message); }
+        }));
+        el.querySelectorAll('[data-desmarcar]').forEach((b) => b.addEventListener('click', async () => {
+          const s = todas.find((x) => x.id === b.dataset.desmarcar);
+          if (!confirm(`¿Quitar «incompatible» a ${s.perfil}?\n\nLa ficha sigue rechazada, pero podrá volver a enviar otra. No se avisa en Discord.`)) return;
+          b.disabled = true;
+          try { await Datos.gestion.marcarIncompatible(s.id, false); pintar(); } catch (x) { b.disabled = false; alert(x.message); }
+        }));
         el.querySelectorAll('[data-rehacer]').forEach((b) => b.addEventListener('click', async () => {
           const id = b.dataset.rehacer, s = todas.find((x) => x.id === id), d = s.datos || {};
           const casa = d.casa_prevista || d.casa || 'su casa';
@@ -553,12 +570,12 @@
       }
       el.innerHTML = `${soloFichas ? `<p class="admin__help">Las fichas salen <b>por orden de llegada</b> (n.º 1 = la más antigua): revísalas en ese orden. Cada una ya tiene su plaza guardada en la casa que eligió.
           <b>Aprobar</b> crea el personaje, le da el rol Alumn@ y el de su casa y activa su Espejo; tu nota sale en Discord como su enhorabuena. <b>Pedir cambios</b> (cambios pequeños) se la devuelve con tu nota y <b>le guarda su plaza en la casa</b>, aunque se llene, hasta que la reenvíe.
-          <b>Rehacer en otra casa</b> se la devuelve, libera su plaza y le obliga a elegir otra casa con plaza. <b>Rechazar</b> la cierra (puede enviar otra).
+          <b>Rehacer en otra casa</b> se la devuelve, libera su plaza y le obliga a elegir otra casa con plaza. <b>Rechazar</b> la cierra (puede enviar otra). <b>Incompatible</b> (fichas troll) la rechaza y esa persona <b>ya no puede enviar más fichas</b>; se puede deshacer.
           Las fichas no se borran: todas quedan en el <b>Archivo de fichas</b>.</p>`
           : '<p class="admin__help">Solicitudes de negocios y empleos que los alumnos envían desde Trámites, en el Espejo.</p>'}
         <div class="filters">
           ${soloFichas ? '' : `<label>Tipo <select id="ft"><option value="">Todos</option>${['negocio', 'empleo'].map((k) => `<option value="${k}">${TIPOS[k]}</option>`).join('')}</select></label>`}
-          <label>Estado <select id="fe"><option value="pendiente">Pendientes</option><option value="cambios">Cambios pedidos</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option><option value="">Todas</option></select></label>
+          <label>Estado <select id="fe"><option value="pendiente">Pendientes</option><option value="cambios">Cambios pedidos</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option>${soloFichas ? '<option value="incompatible">Incompatibles</option>' : ''}<option value="">Todas</option></select></label>
           <span class="filters__count">${todas.filter((s) => s.estado === 'pendiente').length} pendientes</span>
         </div>
         <div class="filters filters--tools">
@@ -599,7 +616,7 @@
         const ult = vs[vs.length - 1], aprob = vs.filter((x) => x.estado === 'aprobada').pop();
         const base = aprob || ult;
         return { clave, vs, ult, aprob, nombre: base.nombre || ult.nombre || '(sin nombre)', usuario: ult.usuario || '', discord: ult.discord_id || '',
-          estado: aprob ? 'aprobada' : ult.estado, casa: base.casa || '' };
+          estado: aprob ? 'aprobada' : estadoDe(ult), casa: base.casa || '' };
       }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
       const notasDe = (clave) => (notas || []).filter((n) => n.clave === clave);
       let q = '', est = archivoAbrir ? '' : 'aprobada', casaF = '';
@@ -612,7 +629,7 @@
           <label>Buscar <input id="aq" type="search" class="arch__q" placeholder="Nombre o Discord" value="${esc(q)}"></label>
           <label>Estado <select id="ae">
             <option value="aprobada">Aprobadas (${cuenta('aprobada')})</option><option value="pendiente">En revisión (${cuenta('pendiente')})</option>
-            <option value="cambios">Cambios pedidos (${cuenta('cambios')})</option><option value="rechazada">Rechazadas (${cuenta('rechazada')})</option>
+            <option value="cambios">Cambios pedidos (${cuenta('cambios')})</option><option value="rechazada">Rechazadas (${cuenta('rechazada')})</option><option value="incompatible">Incompatibles (${cuenta('incompatible')})</option>
             <option value="">Todas (${personas.length})</option></select></label>
           <label>Casa <select id="ac"><option value="">Todas</option>${Datos.casasNombres.map((n) => `<option>${n}</option>`).join('')}</select></label>
           <span class="filters__count" id="an"></span>
@@ -640,7 +657,7 @@
       async function verVersion(d, p, v) {
         const caja = d.querySelector('.arch__fx');
         d.querySelectorAll('[data-ver]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === v.id)));
-        d.querySelector('.arch__meta').innerHTML = `${ESTADOS[v.estado] || esc(v.estado)} · enviada ${fecha(v.creado)}${v.revisado_por ? ` · revisó ${esc(v.revisado_por)}` : ''}${v.origen === 'personaje' ? ' · copiada del personaje aprobado' : ''}
+        d.querySelector('.arch__meta').innerHTML = `${ESTADOS[estadoDe(v)] || esc(v.estado)} · enviada ${fecha(v.creado)}${v.revisado_por ? ` · revisó ${esc(v.revisado_por)}` : ''}${v.origen === 'personaje' ? ' · copiada del personaje aprobado' : ''}
           ${v.nota ? `<br><span class="arch__nota">Nota al jugador: ${esc(v.nota)}</span>` : ''}`;
         caja.innerHTML = '<p class="admin__empty">Cargando la ficha…</p>';
         try {
@@ -697,7 +714,7 @@
         const p = personas.find((x) => String(x.clave) === d.dataset.clave);
         const inicial = p.aprob || p.ult;
         d.querySelector('.arch__body').innerHTML = `<div class="arch__ficha">
-            ${p.vs.length > 1 ? `<div class="arch__vers"><span>Versiones:</span>${p.vs.map((v, i) => `<button type="button" data-ver="${esc(v.id)}" aria-pressed="false">${i + 1} · ${new Date(v.creado).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · ${ESTADOS[v.estado] || esc(v.estado)}</button>`).join('')}</div>` : ''}
+            ${p.vs.length > 1 ? `<div class="arch__vers"><span>Versiones:</span>${p.vs.map((v, i) => `<button type="button" data-ver="${esc(v.id)}" aria-pressed="false">${i + 1} · ${new Date(v.creado).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · ${ESTADOS[estadoDe(v)] || esc(v.estado)}</button>`).join('')}</div>` : ''}
             <p class="arch__meta"></p>
             <div class="arch__fx"></div>
             <p class="arch__pdf"><button class="btn btn--line" data-apdf>Exportar esta ficha a PDF${p.aprob ? ' (con las notas)' : ''}</button></p>

@@ -524,6 +524,8 @@ body[data-page="espejo"] { background: radial-gradient(1000px 640px at 75% 10%, 
 .pill--pendiente { background: rgba(226,189,98,.15); color: #e2bd62; }
 .pill--aprobada { background: rgba(132,245,77,.14); color: var(--venom); }
 .pill--rechazada { background: rgba(255,90,110,.14); color: #ff8a98; }
+.pill--incompatible { background: rgba(255,60,80,.3); color: #ffd0d6; font-weight: 700; }
+.fxa__incomp { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: rgba(255,60,80,.1); border: 1px solid rgba(255,90,110,.35); color: #ffc2ca; font-size: 13.5px; }
 .conv { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid rgba(255,255,255,.07); }
 .conv.is-open b::after { content: " ●"; color: var(--venom); font-size: 10px; vertical-align: 2px; }
 

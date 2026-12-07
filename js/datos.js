@@ -190,6 +190,8 @@ const Datos = (() => {
       ]
     };
   }
+  /* ficha incompatible: esa persona ya no puede enviar más fichas */
+  function bloqueadaDemo(usuario) { return cargar().solicitudes.some((s) => s.tipo === 'ficha' && s.perfil === usuario && (s.datos || {}).incompatible); }
   function reservaDemo() { const r = cargar().reservaCasa; return r && new Date(r.hasta) > new Date() ? r : null; }
   /* plaza guardada: su última ficha tiene cambios pedidos (sin «rehacer en otra casa») */
   function guardadaDemo(usuario) {
@@ -380,6 +382,7 @@ const Datos = (() => {
         const s = cargar().solicitudes.find((x) => x.id === id); s.estado = estado; s.nota = nota || '';
         if (extra && extra.casa) s.datos = { ...s.datos, casa_asignada: extra.casa };
         if (extra && extra.rehacer) s.datos = { ...s.datos, rehacer_casa: true };
+        if (extra && extra.incompatible) s.datos = { ...s.datos, incompatible: true };
         // ficha aprobada → el personaje existe y su Espejo se activa
         if (s.tipo === 'ficha' && estado === 'aprobada' && s.perfil === (cargar().yo || {}).usuario) {
           let c = miPj();
@@ -395,10 +398,11 @@ const Datos = (() => {
       async preguntasExamen() { return EXAMEN.preguntas.map((q) => ({ ...q, activa: true })); },
       async borrar(ids) { cargar().solicitudes = cargar().solicitudes.filter((x) => !ids.includes(x.id)); guardar(); },
       async editarNota(id, nota) { cargar().solicitudes.find((x) => x.id === id).nota = nota; guardar(); },
+      async marcarIncompatible(id, si) { const s = cargar().solicitudes.find((x) => x.id === id); s.datos = { ...s.datos, incompatible: !!si }; guardar(); },
       async borrarExamenes(ids) { cargar().examenes = cargar().examenes.filter((x) => !ids.includes(x.id)); guardar(); },
       /* Archivo de fichas: en la demo sale de las fichas guardadas en el navegador */
       async archivo() {
-        return cargar().solicitudes.filter((s) => s.tipo === 'ficha').map((s) => ({ id: s.id, clave: s.perfil, usuario: s.perfil, nombre: (s.datos || {}).nombre || '', estado: s.estado, nota: s.nota || '',
+        return cargar().solicitudes.filter((s) => s.tipo === 'ficha').map((s) => ({ id: s.id, clave: s.perfil, usuario: s.perfil, nombre: (s.datos || {}).nombre || '', estado: s.estado, nota: s.nota || '', incompatible: !!(s.datos || {}).incompatible,
           casa: (s.datos || {}).casa_asignada || (s.datos || {}).casa_prevista || '', creado: s.creado, revisado_por: s.estado === 'pendiente' ? '' : 'staff de prueba', origen: 'solicitud' }));
       },
       async fichaArchivo(id) { const s = cargar().solicitudes.find((x) => x.id === id); return s ? s.datos || {} : {}; },
@@ -424,7 +428,7 @@ const Datos = (() => {
         return {
           alpha: { apuntado: !!mia, tanda: mia ? (cargar().alpha.find((x) => (x.codigo || x.discord) === mia.codigo) || {}).tanda : null },
           examen: { abierto: !!conv('whitelist').abierta, aprobado, ultimo, esperaHasta: espera && espera > new Date() ? espera.toISOString() : null },
-          ficha: { abierta: !!conv('ficha').abierta, estado: fichaOk ? 'aprobada' : ficha ? ficha.estado : 'sin', nota: ficha ? ficha.nota : '', datos: ficha ? ficha.datos : (pjA && pjA.ficha) || null }
+          ficha: { abierta: !!conv('ficha').abierta, estado: fichaOk ? 'aprobada' : ficha ? ficha.estado : 'sin', nota: ficha ? ficha.nota : '', datos: ficha ? ficha.datos : (pjA && pjA.ficha) || null, bloqueada: bloqueadaDemo(yo.usuario) }
         };
       },
       async preguntas() { return EXAMEN.preguntas.map(({ id, pregunta, opciones, primera }) => ({ id, pregunta, opciones, primera: !!primera, r: Math.random() })).sort((a, b) => (b.primera - a.primera) || (a.r - b.r)); },
@@ -442,19 +446,24 @@ const Datos = (() => {
       async reservarCasa(c) {
         const d = cargar();
         if (!c) { delete d.reservaCasa; guardar(); return null; }
+        if (bloqueadaDemo(d.yo.usuario)) throw new Error('Tu ficha se calificó como incompatible con el servidor: no puedes enviar más fichas');
         if (guardadaDemo(d.yo.usuario) === c) { delete d.reservaCasa; guardar(); return { casa: c, hasta: null, guardada: true }; }
         const mia = reservaDemo();
-        if (!mia || mia.casa !== c) {
-          delete d.reservaCasa;
-          if ((casasDemo().find((x) => x.nombre === c) || {}).llena) throw new Error(`${c} acaba de llenarse: espera plaza en ella o elige otra casa`);
+        if (mia && mia.casa === c) {
+          if (mia.ampliada) throw new Error('Ya ampliaste tu reserva una vez: no se puede ampliar más');
+          d.reservaCasa = { casa: c, hasta: new Date(new Date(mia.hasta).getTime() + 2 * 3600000).toISOString(), ampliada: true }; guardar();
+          return d.reservaCasa;
         }
-        d.reservaCasa = { casa: c, hasta: new Date(Date.now() + 2 * 3600000).toISOString() }; guardar();
+        delete d.reservaCasa;
+        if ((casasDemo().find((x) => x.nombre === c) || {}).llena) throw new Error(`${c} acaba de llenarse: elige otra casa con plaza`);
+        d.reservaCasa = mia ? { casa: c, hasta: mia.hasta, ampliada: !!mia.ampliada } : { casa: c, hasta: new Date(Date.now() + 2 * 3600000).toISOString(), ampliada: false }; guardar();
         return d.reservaCasa;
       },
       async enviarFicha(datos) {
         const est = await demo.admision.estado(), staff = cargar().yo.rol === 'staff';
         if (!est.ficha.abierta && !staff) throw new Error('Las fichas están cerradas');
         if (!est.examen.aprobado && !staff) throw new Error('Primero hay que aprobar el examen de whitelist');
+        if (est.ficha.bloqueada) throw new Error('Tu ficha se calificó como incompatible con el servidor: no puedes enviar más fichas');
         if (est.ficha.estado === 'pendiente') throw new Error('Ya tienes una ficha esperando revisión');
         const anos = Number(datos.edad);
         if (!Number.isInteger(anos) || anos < 18 || anos > 120) throw new Error('El personaje tiene que tener 18 años o más');
@@ -467,7 +476,7 @@ const Datos = (() => {
         if (llena && !reservada && guardadaDemo(cargar().yo.usuario) !== datos.casa) throw new Error(`${datos.casa} está llena ahora mismo: elige otra casa con plaza`);
         delete cargar().reservaCasa;
         const d = { ...datos, edad: anos, casa_prevista: datos.casa, en_espera: false };
-        delete d.esperar; delete d.casa_asignada; delete d.casas; delete d.rehacer_casa;
+        delete d.esperar; delete d.casa_asignada; delete d.casas; delete d.rehacer_casa; delete d.incompatible;
         cargar().solicitudes.push({ id: uid(), tipo: 'ficha', perfil: cargar().yo.usuario, personaje: datos.nombre, datos: d, estado: 'pendiente', nota: '', creado: ahora() }); guardar();
       }
     },
@@ -755,9 +764,9 @@ const Datos = (() => {
       async guardarMascota(si) { ok(await (await cliente()).from('ajustes_web').update({ valor: si ? 'true' : 'false' }).eq('clave', 'mascota_abierta')); },
       async resolver(id, estado, nota, extra) {
         const p = await perfil(), c = await cliente(), cambios = { estado, nota, revisado_por: p.id };
-        if (extra && (extra.casa || extra.rehacer)) {
+        if (extra && (extra.casa || extra.rehacer || extra.incompatible)) {
           const s = ok(await c.from('solicitudes').select('datos').eq('id', id).single());
-          cambios.datos = { ...s.datos, ...(extra.casa ? { casa_asignada: extra.casa } : {}), ...(extra.rehacer ? { rehacer_casa: true } : {}) };
+          cambios.datos = { ...s.datos, ...(extra.casa ? { casa_asignada: extra.casa } : {}), ...(extra.rehacer ? { rehacer_casa: true } : {}), ...(extra.incompatible ? { incompatible: true } : {}) };
         }
         ok(await c.from('solicitudes').update(cambios).eq('id', id));
       },
@@ -770,18 +779,23 @@ const Datos = (() => {
       async borrar(ids) { ok(await (await cliente()).from('solicitudes').delete().in('id', ids)); },
       /* solo cambia el texto de la nota: no cambia el estado ni vuelve a avisar en Discord */
       async editarNota(id, nota) { ok(await (await cliente()).from('solicitudes').update({ nota }).eq('id', id)); },
+      /* ficha incompatible (actualizacion-23.sql): marcada, esa persona no puede enviar más fichas; desmarcada, vuelve a poder */
+      async marcarIncompatible(id, si) {
+        const c = await cliente(), s = ok(await c.from('solicitudes').select('datos').eq('id', id).single());
+        ok(await c.from('solicitudes').update({ datos: { ...s.datos, incompatible: !!si } }).eq('id', id));
+      },
       async borrarExamenes(ids) { ok(await (await cliente()).from('examen_intentos').delete().in('id', ids)); },
       /* Archivo de fichas (actualizacion-18.sql): copia de cada ficha enviada; solo el staff la lee.
          La lista llega sin el texto de la ficha (pesa poco); el texto se pide al abrirla. */
       async archivo() {
         const c = await cliente(), out = [];
         for (let i = 0; ; i += 1000) {
-          const rows = ok(await c.from('fichas_archivo').select('id, perfil_id, usuario, discord_id, nombre, estado, nota, revisado_por, origen, creado, actualizado, casa:datos->>casa_asignada, casa_prev:datos->>casa_prevista')
+          const rows = ok(await c.from('fichas_archivo').select('id, perfil_id, usuario, discord_id, nombre, estado, nota, revisado_por, origen, creado, actualizado, casa:datos->>casa_asignada, casa_prev:datos->>casa_prevista, incompatible:datos->>incompatible')
             .order('creado', { ascending: false }).range(i, i + 999));
           out.push(...rows);
           if (rows.length < 1000) break;
         }
-        return out.map((r) => ({ ...r, clave: r.perfil_id || r.usuario || r.id, casa: r.casa || r.casa_prev || '' }));
+        return out.map((r) => ({ ...r, clave: r.perfil_id || r.usuario || r.id, casa: r.casa || r.casa_prev || '', incompatible: r.incompatible === 'true' }));
       },
       async fichaArchivo(id) { return (ok(await (await cliente()).from('fichas_archivo').select('datos').eq('id', id).single()) || {}).datos || {}; },
       async notas() { return ok(await (await cliente()).from('ficha_notas').select('*').order('creado', { ascending: false })).map((n) => ({ ...n, clave: n.perfil_id })); },
