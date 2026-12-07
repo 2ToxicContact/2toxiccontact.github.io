@@ -192,6 +192,8 @@ const Datos = (() => {
   }
   /* ficha incompatible: esa persona ya no puede enviar más fichas */
   function bloqueadaDemo(usuario) { return cargar().solicitudes.some((s) => s.tipo === 'ficha' && s.perfil === usuario && (s.datos || {}).incompatible); }
+  /* solo el nombre exacto de la casa («Slytherin · llena» → «Slytherin»): personajes solo acepta los cuatro nombres */
+  function casaExacta(t) { const c = CASAS.find((n) => String(t || '').trim().startsWith(n)); if (!c) throw new Error(`Casa no válida: ${t}`); return c; }
   function reservaDemo() { const r = cargar().reservaCasa; return r && new Date(r.hasta) > new Date() ? r : null; }
   /* plaza guardada: su última ficha tiene cambios pedidos (sin «rehacer en otra casa») */
   function guardadaDemo(usuario) {
@@ -380,7 +382,7 @@ const Datos = (() => {
       async guardarMascota(si) { cargar().mascotaAbierta = !!si; guardar(); },
       async resolver(id, estado, nota, extra) {
         const s = cargar().solicitudes.find((x) => x.id === id); s.estado = estado; s.nota = nota || '';
-        if (extra && extra.casa) s.datos = { ...s.datos, casa_asignada: extra.casa };
+        if (extra && extra.casa) s.datos = { ...s.datos, casa_asignada: casaExacta(extra.casa) };
         if (extra && extra.rehacer) s.datos = { ...s.datos, rehacer_casa: true };
         if (extra && extra.incompatible) s.datos = { ...s.datos, incompatible: true };
         // ficha aprobada → el personaje existe y su Espejo se activa
@@ -766,7 +768,7 @@ const Datos = (() => {
         const p = await perfil(), c = await cliente(), cambios = { estado, nota, revisado_por: p.id };
         if (extra && (extra.casa || extra.rehacer || extra.incompatible)) {
           const s = ok(await c.from('solicitudes').select('datos').eq('id', id).single());
-          cambios.datos = { ...s.datos, ...(extra.casa ? { casa_asignada: extra.casa } : {}), ...(extra.rehacer ? { rehacer_casa: true } : {}), ...(extra.incompatible ? { incompatible: true } : {}) };
+          cambios.datos = { ...s.datos, ...(extra.casa ? { casa_asignada: casaExacta(extra.casa) } : {}), ...(extra.rehacer ? { rehacer_casa: true } : {}), ...(extra.incompatible ? { incompatible: true } : {}) };
         }
         ok(await c.from('solicitudes').update(cambios).eq('id', id));
       },

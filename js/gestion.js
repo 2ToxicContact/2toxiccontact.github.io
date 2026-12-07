@@ -483,7 +483,7 @@
           ${abierta && pedido ? `<p class="fx__antes"><b>En el envío anterior se le pidió:</b> ${esc(pedido.nota)}</p>` : ''}
           <details ${abierta ? 'open' : ''}><summary>${abierta ? 'Ficha completa' : 'Ver la ficha completa'}</summary>${vistaFicha(d)}</details>
           ${abierta ? `<div class="fxa">
-            ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
+            ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option value="${n}" ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
             <label class="fxa__nota">Nota para el jugador <small>(obligatoria si pides cambios o rechazas: la verá solo en la web. Si apruebas, es su enhorabuena: <b>se publica en Discord</b>)</small>
               <textarea rows="3" data-nota="${esc(s.id)}" placeholder="Qué tiene que cambiar, por qué se rechaza o, si la apruebas, su enhorabuena"></textarea></label>
             <div class="fxa__btns">
@@ -512,7 +512,7 @@
             <details ${abierta ? 'open' : ''}><summary>Ver la ${ficha ? 'ficha completa' : 'solicitud'}</summary>
               <dl>${filas(s.datos).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${/^https:\/\//.test(String(v)) ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>` : esc(v)}</dd></div>`).join('')}</dl></details>
             ${abierta ? `<div class="req__act">
-              ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
+              ${sug ? `<label class="casa-pick ${sug.espera ? 'is-espera' : ''}">Casa <select data-casa="${esc(s.id)}">${Datos.casasNombres.map((n) => `<option value="${n}" ${n === sug.casa ? 'selected' : ''}>${n}${(casas.find((c) => c.nombre === n) || {}).llena ? ' · llena' : ''}</option>`).join('')}</select><small>${esc(sug.motivo)}</small></label>` : ''}
               <input placeholder="Nota para el jugador (obligatoria si pides cambios o rechazas)" data-nota="${esc(s.id)}">
               <button class="btn" data-res="aprobada" data-id="${esc(s.id)}">Aprobar</button>
               ${ficha ? `<button class="btn btn--line" data-res="cambios" data-id="${esc(s.id)}">Pedir cambios</button>
