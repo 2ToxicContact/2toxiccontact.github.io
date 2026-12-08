@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://nofldkjyecwdgrnskpmr.supabase.co wss://nofldkjyecwdgrnskpmr.supabase.co https://base.2toxic.com wss://base.2toxic.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mi Espejo · 2Toxic RP</title>
+  <title>En mantenimiento · 2Toxic RP</title>
   <meta name="description" content="El Espejo de Comunicación de 2Toxic RP en la web: lechuzas, retratos, Amortentia y trámites.">
   <meta name="theme-color" content="#07090a">
   <meta property="og:title" content="Mi Espejo · 2Toxic RP">
@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/site.css?v=b73247fd">
 </head>
-<body data-page="espejo">
+<body data-page="admision">
   <header class="nav nav--rp" id="nav">
     <a href="index.html" class="nav__brand" aria-label="2Toxic, inicio">
       <img src="assets/emblem.webp" alt="" width="42" height="35" class="nav__emblem">
@@ -36,110 +36,20 @@
     <button class="nav__burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
   </header>
 
-  <main class="mirror-page">
-    <section class="mirror-intro">
-      <p class="kicker">2Toxic RP · Espejo de Comunicación</p>
-      <h1>Tu Espejo, también fuera del juego</h1>
-      <p>El mismo Espejo que llevas en el castillo, desde el navegador. Entras con tu Discord, el mismo de la whitelist, y todo queda ligado a tu personaje.</p>
-      <ul class="mirror-list">
-        <li><b>Lechuzas</b>Mensajes con otros personajes.</li>
-        <li><b>Futuros alumnos</b>Charla global con los demás personajes (todo IC).</li>
-        <li><b>Amortentia</b>Encuentra con quién tomar algo en Hogsmeade.</li>
-        <li><b>Trámites</b>Fichas de personaje, whitelist y negocios.</li>
-      </ul>
-      <p class="mirror-status" id="modoAviso"></p>
+  <main class="adm">
+    <header class="adm__head">
+      <p class="alpha__kicker">2Toxic RP · Mi Espejo</p>
+      <h1>En mantenimiento</h1>
+    </header>
+    <section class="adm__panel" aria-live="polite">
+      <div class="adm-card adm-card--closed">
+        <h2>Volvemos muy pronto</h2>
+        <p class="adm-card__lead">Estamos trabajando en el servidor de la web. Mientras tanto, la whitelist, las fichas y el Espejo están cerrados.</p>
+        <p><strong>No se ha perdido nada.</strong> Exámenes, fichas, personajes y progreso siguen guardados tal cual estaban.</p>
+        <p>Os avisaremos en Discord en cuanto vuelva a estar abierto.</p>
+        <p><a class="btn-ink" href="https://discord.com/invite/V8RfXCKj9a" target="_blank" rel="noopener">Ir al Discord</a></p>
+      </div>
     </section>
-    <div class="mirror" role="region" aria-label="Espejo de Comunicación">
-      <div class="mirror__frame"><div class="mirror__glass">
-        <div class="mstatus" aria-hidden="true">
-          <span class="mstatus__orn">✦</span><span class="mstatus__hora" id="mhora">--:--</span><span class="mstatus__orn">✦</span>
-        </div>
-        <div class="screen" id="screen" aria-live="polite"></div>
-      </div></div>
-      <svg class="eo eo--cresta" viewBox="0 0 240 104" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="eoOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5414"/><stop offset=".2" stop-color="#f6dc86"/><stop offset=".38" stop-color="#b5862a"/><stop offset=".55" stop-color="#fff1b5"/><stop offset=".75" stop-color="#9c6c1c"/><stop offset="1" stop-color="#e9c464"/></linearGradient>
-          <linearGradient id="eoOroV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#c9972f"/><stop offset="1" stop-color="#7a5414"/></linearGradient>
-          <radialGradient id="eoGema" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d6ffe6"/><stop offset=".35" stop-color="#3ddc8c"/><stop offset=".75" stop-color="#0b6a3c"/><stop offset="1" stop-color="#03281a"/></radialGradient>
-          <radialGradient id="eoFondo" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#2c3a30"/><stop offset="1" stop-color="#0a0f0c"/></radialGradient>
-        </defs>
-        <!-- hojas y volutas a los lados del medallón -->
-        <g fill="none" stroke="url(#eoOroV)" stroke-width="3.2" stroke-linecap="round">
-          <path d="M84 62 C64 48 42 50 30 64 C22 74 32 86 42 79 C50 73 44 65 37 69"/>
-          <path d="M156 62 C176 48 198 50 210 64 C218 74 208 86 198 79 C190 73 196 65 203 69"/>
-          <path d="M82 74 C66 80 54 92 50 100"/>
-          <path d="M158 74 C174 80 186 92 190 100"/>
-        </g>
-        <g fill="url(#eoOro)">
-          <path d="M62 52 C58 42 64 34 74 36 C70 42 68 48 62 52 Z"/>
-          <path d="M178 52 C182 42 176 34 166 36 C170 42 172 48 178 52 Z"/>
-          <path d="M48 60 C40 54 40 46 46 42 C48 48 50 54 48 60 Z"/>
-          <path d="M192 60 C200 54 200 46 194 42 C192 48 190 54 192 60 Z"/>
-        </g>
-        <!-- remate de arriba -->
-        <path d="M120 2 L127 18 L120 14 L113 18 Z" fill="url(#eoOro)"/>
-        <circle cx="120" cy="22" r="4" fill="url(#eoGema)" stroke="url(#eoOro)" stroke-width="1.5"/>
-        <!-- medallón con el emblema -->
-        <circle cx="120" cy="62" r="38" fill="url(#eoOro)"/>
-        <circle cx="120" cy="62" r="33" fill="none" stroke="#5a3d0d" stroke-width="1" opacity=".7"/>
-        <circle cx="120" cy="62" r="30" fill="url(#eoFondo)"/>
-        <circle cx="120" cy="62" r="30" fill="none" stroke="#fff3c4" stroke-width="1" stroke-dasharray="1.5 3.5" opacity=".7"/>
-        <image href="assets/emblem.webp" x="99" y="43" width="42" height="36" preserveAspectRatio="xMidYMid meet"/>
-      </svg>
-      <svg class="eo eo--lado eo--izq" viewBox="0 0 44 170" aria-hidden="true" focusable="false">
-        <g fill="none" stroke="url(#eoOroV)" stroke-width="4" stroke-linecap="round">
-          <path d="M34 4 C8 30 6 58 26 85 C6 112 8 140 34 166"/>
-          <path d="M34 4 C24 6 22 16 30 18"/>
-          <path d="M34 166 C24 164 22 154 30 152"/>
-        </g>
-        <g fill="url(#eoOro)">
-          <path d="M20 46 C10 40 10 30 18 26 C20 34 22 40 20 46 Z"/>
-          <path d="M20 124 C10 130 10 140 18 144 C20 136 22 130 20 124 Z"/>
-        </g>
-        <circle cx="24" cy="85" r="9" fill="url(#eoOro)"/>
-        <circle cx="24" cy="85" r="6" fill="url(#eoGema)"/>
-        <circle cx="22" cy="83" r="1.6" fill="#fff" opacity=".85"/>
-      </svg>
-      <svg class="eo eo--lado eo--der" viewBox="0 0 44 170" aria-hidden="true" focusable="false">
-        <g fill="none" stroke="url(#eoOroV)" stroke-width="4" stroke-linecap="round">
-          <path d="M34 4 C8 30 6 58 26 85 C6 112 8 140 34 166"/>
-          <path d="M34 4 C24 6 22 16 30 18"/>
-          <path d="M34 166 C24 164 22 154 30 152"/>
-        </g>
-        <g fill="url(#eoOro)">
-          <path d="M20 46 C10 40 10 30 18 26 C20 34 22 40 20 46 Z"/>
-          <path d="M20 124 C10 130 10 140 18 144 C20 136 22 130 20 124 Z"/>
-        </g>
-        <circle cx="24" cy="85" r="9" fill="url(#eoOro)"/>
-        <circle cx="24" cy="85" r="6" fill="url(#eoGema)"/>
-        <circle cx="22" cy="83" r="1.6" fill="#fff" opacity=".85"/>
-      </svg>
-      <svg class="eo eo--mango" viewBox="0 0 140 230" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="eoBarra" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e4c14"/><stop offset=".22" stop-color="#e8c46f"/><stop offset=".4" stop-color="#fff1b5"/><stop offset=".6" stop-color="#a27a2c"/><stop offset=".85" stop-color="#e2b95c"/><stop offset="1" stop-color="#5a3d0d"/></linearGradient>
-        </defs>
-        <!-- cuello: une el marco con el mango -->
-        <path d="M18 0 H122 C116 14 98 22 86 26 L84 40 H56 L54 26 C42 22 24 14 18 0 Z" fill="url(#eoOro)"/>
-        <path d="M30 4 H110 C104 12 94 17 84 20 H56 C46 17 36 12 30 4 Z" fill="none" stroke="#5a3d0d" stroke-width="1" opacity=".55"/>
-        <circle cx="70" cy="14" r="6" fill="url(#eoGema)" stroke="url(#eoOro)" stroke-width="1.5"/>
-        <!-- mango -->
-        <path d="M56 40 H84 L80 190 H60 Z" fill="url(#eoBarra)"/>
-        <g fill="url(#eoBarra)" stroke="#5a3d0d" stroke-width=".8">
-          <rect x="50" y="52" width="40" height="10" rx="5"/>
-          <rect x="52" y="112" width="36" height="9" rx="4.5"/>
-          <rect x="54" y="168" width="32" height="9" rx="4.5"/>
-        </g>
-        <g fill="none" stroke="#5a3d0d" stroke-width="1" opacity=".45">
-          <path d="M60 68 C70 76 74 84 62 96 C74 104 72 108 64 112"/>
-          <path d="M80 124 C70 132 66 140 78 152 C66 160 68 164 76 168"/>
-        </g>
-        <!-- remate -->
-        <circle cx="70" cy="204" r="16" fill="url(#eoOro)"/>
-        <circle cx="70" cy="204" r="9" fill="url(#eoGema)"/>
-        <circle cx="66" cy="200" r="2.4" fill="#fff" opacity=".85"/>
-        <path d="M70 220 L75 230 H65 Z" fill="url(#eoOro)"/>
-      </svg>
-    </div>
   </main>
 
   <footer class="foot">
@@ -158,8 +68,5 @@
   </footer>
 
   <script src="js/site.js?v=92ed1fb1" defer></script>
-  <script src="js/datos.js?v=1c17b1b6" defer></script>
-  <script src="js/juegos.js?v=916f9050" defer></script>
-  <script src="js/espejo.js?v=f581ab61" defer></script>
 </body>
 </html>
