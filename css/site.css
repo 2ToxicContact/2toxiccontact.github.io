@@ -2340,3 +2340,79 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 .fxa__notaed { display: grid; gap: 8px; }
 .fxa__notaed > span { white-space: pre-wrap; }
 .fxa__notaed .linkbtn { justify-self: start; margin: 0; font-style: normal; }
+
+/* ===================== minijuegos del Espejo (js/juegos.js) ===================== */
+.pi { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; flex: none; }
+.pi--muestra { display: inline-block; width: 22px; height: 22px; border-radius: 4px; flex: none; background: var(--a); box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+/* el «vivario de bolsillo»: marco de latón con la pantalla */
+.viv { display: grid; gap: 12px; }
+.viv__marco { padding: 12px 12px 10px; border-radius: 26px 26px 18px 18px;
+  background: radial-gradient(120% 80% at 30% 0%, #6b4a22, #3a2610 60%, #24170a);
+  box-shadow: inset 0 0 0 2px #c9a14f, inset 0 0 0 5px #3a2610, inset 0 0 0 6px rgba(240,213,138,.35), 0 10px 26px rgba(0,0,0,.45); }
+.viv__cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 2px 8px 8px; color: #f4e3b2; }
+.viv__cab > b { font: 400 21px/1.1 var(--f-fell); }
+.viv__cab > span { font-size: 12px; color: #d7c08a; }
+.viv__chispas { margin-left: auto; font: 600 13px var(--f-mono); color: #ffe9a8 !important; }
+.viv__lcd, .basi__lcd { position: relative; padding: 8px; border-radius: 12px; background: #1b1510;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.8), 0 0 0 1px rgba(240,213,138,.25); }
+.viv__lcd canvas, .basi__lcd canvas { display: block; width: 100%; height: auto; border-radius: 4px; image-rendering: pixelated; touch-action: none; cursor: pointer; }
+.viv__msg { min-height: 1.4em; margin: 8px 6px 0; font: 600 13px/1.35 var(--f-mono); color: #f4e3b2; text-align: center; }
+.viv__acc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.viv__acc button { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border: 0; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(#2c3a2c, #1d271d); color: #e9efe6; font: 600 11.5px var(--f-body); box-shadow: inset 0 0 0 1px rgba(240,213,138,.22), 0 2px 0 #0d130d; }
+.viv__acc button:hover { background: linear-gradient(#36483a, #24302a); }
+.viv__acc button:active { transform: translateY(1px); box-shadow: inset 0 0 0 1px rgba(240,213,138,.3); }
+.viv__acc button .pi { color: #f0d58a; }
+.viv__acc button.is-aviso::after { content: ''; position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b; box-shadow: 0 0 0 2px #1d271d; animation: viv-latido 1s infinite; }
+.viv__acc.is-juego { grid-template-columns: 1fr 1fr 80px; }
+.viv__acc.is-juego button { padding: 16px 4px; font-size: 13px; }
+@keyframes viv-latido { 50% { transform: scale(1.35); } }
+.viv__panel { padding: 12px; border-radius: 14px; background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(240,213,138,.16); }
+.viv__panel .sub { margin-top: 0; }
+.viv__panel .sub small { float: right; font: 600 12px var(--f-mono); color: #ffe9a8; }
+.viv__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.viv__lista button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 10px; border: 0; border-radius: 12px; text-align: left; cursor: pointer;
+  background: rgba(255,255,255,.06); color: #e9efe6; font: 13px var(--f-body); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.viv__lista button .pi, .viv__lista button .pi--muestra { grid-row: span 2; color: #f0d58a; }
+.viv__lista button small { color: #aab4a7; font-size: 11.5px; }
+.viv__lista button.is-on { box-shadow: inset 0 0 0 2px #f0d58a; }
+.viv__lista button:disabled { opacity: .45; cursor: not-allowed; }
+.viv__tienda .tienda__it .pi, .viv__tienda .pi--muestra { color: #f0d58a; }
+.viv__estado { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; }
+.viv__estado dt { color: #aab4a7; font-size: 13px; }
+.viv__estado dd { margin: 0; font-weight: 600; }
+.viv__cor { display: inline-flex; gap: 4px; vertical-align: middle; }
+.viv__cor i { width: 16px; height: 14px; background: rgba(255,255,255,.12);
+  clip-path: polygon(14% 0, 43% 0, 50% 14%, 57% 0, 86% 0, 100% 21%, 100% 50%, 50% 100%, 0 50%, 0 21%); }
+.viv__cor i.is-on { background: #ff7a8a; }
+/* el Basilisco */
+.basi { display: grid; gap: 10px; }
+.basi__hud { display: flex; justify-content: space-between; font: 600 13px var(--f-mono); color: #d7c08a; }
+.basi__hud b { color: #ffe9a8; font-size: 16px; }
+.basi__lcd { max-width: 420px; width: 100%; margin: 0 auto; }
+.basi__capa { position: absolute; inset: 8px; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; border-radius: 4px; text-align: center;
+  background: rgba(20,20,20,.72); color: #f4e3b2; }
+.basi__capa[hidden] { display: none; }
+.basi__capa p { margin: 0; max-width: 28ch; font-size: 13.5px; }
+.basi__capa small { color: #cfc2a0; font-size: 11.5px; }
+.basi__tit { font: 400 26px/1 var(--f-fell) !important; color: #ffe9a8; }
+.basi__pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-areas: ". ar ." "iz pa de" ". ab ."; gap: 6px; justify-content: center; user-select: none; }
+.basi__pad button { height: 50px; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation; background: linear-gradient(#2c3a2c, #1d271d); color: #f0d58a; font-size: 17px;
+  box-shadow: inset 0 0 0 1px rgba(240,213,138,.22), 0 3px 0 #0d130d; }
+.basi__pad button:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(240,213,138,.3); }
+.basi__pad [data-d="arriba"] { grid-area: ar; } .basi__pad [data-d="izq"] { grid-area: iz; } .basi__pad [data-d="pausa"] { grid-area: pa; font-size: 12px; }
+.basi__pad [data-d="dcha"] { grid-area: de; } .basi__pad [data-d="abajo"] { grid-area: ab; }
+.basi__leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: #cfd6cb; }
+.basi__leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+.basi__leyenda canvas { width: 14px; height: 14px; padding: 3px; border-radius: 4px; background: #c7d1bd; image-rendering: pixelated; box-sizing: content-box; }
+.basi__leyenda b { color: #ffe9a8; }
+/* tabla de récords */
+.rank .sub { margin-bottom: 6px; }
+.rank__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.rank__lista li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
+.rank__pos { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 700 12px var(--f-mono); background: rgba(255,255,255,.08); }
+.rank__pts { font: 700 14px var(--f-mono); color: #ffe9a8; }
+.rank--1 .rank__pos { background: linear-gradient(135deg, #fff3c4, #e2b24c 45%, #9a6a17); color: #3a2405; }
+.rank--2 .rank__pos { background: linear-gradient(135deg, #fff, #c3cad1 45%, #6f7881); color: #222; }
+.rank--3 .rank__pos { background: linear-gradient(135deg, #ffd9b0, #c47f45 45%, #6e3d17); color: #2a1406; }
+.rank__lista li.is-mio { box-shadow: inset 0 0 0 1.5px #84f54d; background: rgba(132,245,77,.08); }
