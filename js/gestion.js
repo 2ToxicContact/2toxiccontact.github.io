@@ -500,6 +500,14 @@
       }
       function lista() {
         const l = filtradas().sort((a, b) => estado === 'pendiente' ? String(a.creado).localeCompare(String(b.creado)) : String(b.creado).localeCompare(String(a.creado)));
+        // las ya resueltas llegan sin el texto de la ficha: se pide ahora, solo las que se van a ver
+        if (l.some((s) => s.datosParcial)) {
+          const pedidas = estado + '|' + tipo;
+          el.querySelector('#lista').innerHTML = '<p class="empty">Cargando…</p>';
+          Datos.gestion.completar(l).then(() => { if (pedidas === estado + '|' + tipo) lista(); },
+            (x) => { el.querySelector('#lista').innerHTML = `<p class="empty">No se han podido cargar: ${esc(x.message)}</p>`; });
+          return;
+        }
         el.querySelector('#lista').innerHTML = l.length ? l.map((s) => {
           const ficha = s.tipo === 'ficha';
           const puesto = cola.indexOf(s.id) + 1;
@@ -586,8 +594,11 @@
         <div id="lista"></div>`;
       const ft = el.querySelector('#ft'); if (ft) ft.addEventListener('change', (e) => { tipo = e.target.value; lista(); });
       el.querySelector('#fe').addEventListener('change', (e) => { estado = e.target.value; lista(); });
-      el.querySelector('#pdfTodo').addEventListener('click', () => { const l = filtradas(); if (!l.length) { alert('No hay nada que exportar con estos filtros.'); return; } exportarPDF(l, `${soloFichas ? 'Fichas' : 'Solicitudes'} · ${new Date().toLocaleDateString('es-ES')}`); });
-      el.querySelector('#json').addEventListener('click', () => descargar(`2toxic-${soloFichas ? 'fichas' : 'solicitudes'}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(todas, null, 2)));
+      el.querySelector('#pdfTodo').addEventListener('click', async () => { const l = filtradas(); if (!l.length) { alert('No hay nada que exportar con estos filtros.'); return; } try { await Datos.gestion.completar(l); } catch (x) { alert('No se ha podido cargar todo: ' + x.message); return; } exportarPDF(l, `${soloFichas ? 'Fichas' : 'Solicitudes'} · ${new Date().toLocaleDateString('es-ES')}`); });
+      el.querySelector('#json').addEventListener('click', async () => {
+        try { await Datos.gestion.completar(todas); } catch (x) { alert('No se ha podido cargar todo: ' + x.message); return; }
+        descargar(`2toxic-${soloFichas ? 'fichas' : 'solicitudes'}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(todas.map(({ datosParcial, ...s }) => s), null, 2));
+      });
       if (!soloFichas) el.querySelector('#borrar').addEventListener('click', async () => {
         const resueltas = todas.filter((s) => s.estado === 'aprobada' || s.estado === 'rechazada');
         if (!resueltas.length) { alert('No hay solicitudes resueltas.'); return; }

@@ -213,6 +213,13 @@
       clearTimeout(t);
       const grupo = grupos[g]; if (!grupo) return cerrar();
       const h = grupo.items[i]; if (!h) { g++; i = 0; return mostrar(); }
+      // la foto llega al abrir la historia (la lista viene sin fotos para no gastar datos)
+      if (h.imagen === undefined && !h.fondo && Datos.historias.imagen) {
+        capa.innerHTML = '<div class="hvisor__solo"><p>Cargando…</p></div><button class="hvisor__x" aria-label="Cerrar">✕</button>';
+        capa.querySelector('.hvisor__x').addEventListener('click', cerrar);
+        Datos.historias.imagen(h.id).then((im) => { h.imagen = im; }, () => { h.imagen = null; }).then(() => { if (capa.isConnected) mostrar(); });
+        return;
+      }
       capa.innerHTML = `<div class="hvisor__barras">${grupo.items.map((_, k) => `<span class="${k < i ? 'is-vista' : k === i ? 'is-ahora' : ''}"><i></i></span>`).join('')}</div>
         <header class="hvisor__cab">${avatar(grupo.autor, 32)}<b>${esc(grupo.mia ? 'Usted' : (grupo.autor && grupo.autor.nombre) || '')}</b><small>${hace(h.creado)}</small>
           ${grupo.mia ? '<button class="hvisor__borrar" data-borrar>Borrar</button>' : ''}<button class="hvisor__x" aria-label="Cerrar">✕</button></header>
@@ -520,18 +527,26 @@
         }));
         caja.querySelectorAll('[data-borrar-msg]').forEach((b) => b.addEventListener('click', async () => {
           if (!confirm('¿Borrar este mensaje?')) return;
-          try { await Datos.charla.borrar(b.dataset.borrarMsg); await refrescar(true); } catch (x) { tostada('No se ha podido borrar: ' + x.message); }
+          try { await Datos.charla.borrar(b.dataset.borrarMsg); await refrescar(true, true); } catch (x) { tostada('No se ha podido borrar: ' + x.message); }
         }));
       };
-      async function refrescar(abajo) {
+      // cada vuelta pide solo los mensajes nuevos; la lista entera (para ver los borrados), cada 3 minutos
+      async function refrescar(abajo, entera) {
         if (!caja.isConnected) return;
-        const nueva = await Datos.charla.listar().catch(() => null); if (!nueva || !caja.isConnected) return;
+        const ult = ultimos.length ? ultimos[ultimos.length - 1].creado : null;
+        let nueva;
+        if (!entera && ult && Datos.charla.nuevos) {
+          const mas = await Datos.charla.nuevos(ult).catch(() => null); if (!mas || !caja.isConnected) return;
+          const ya = new Set(ultimos.map((m) => m.id)), llegan = mas.filter((m) => !ya.has(m.id));
+          nueva = llegan.length ? ultimos.concat(llegan).slice(-80) : ultimos;
+        } else { nueva = await Datos.charla.listar().catch(() => null); if (!nueva || !caja.isConnected) return; }
         const alFinal = abajo || caja.scrollHeight - caja.scrollTop - caja.clientHeight < 60;
         if (nueva.map((m) => m.id).join() !== ultimos.map((m) => m.id).join()) { ultimos = nueva; caja.innerHTML = nueva.map(burbuja).join('') || '<p class="empty">Nadie ha escrito todavía. ¡Salude!</p>'; enlazar(); }
         if (alFinal) caja.scrollTop = caja.scrollHeight;
       }
       enlazar();
-      const reloj = setInterval(() => { if (!caja.isConnected) { clearInterval(reloj); return; } if (!document.hidden) refrescar(); }, 6000);
+      let vueltas = 0;
+      const reloj = setInterval(() => { if (!caja.isConnected) { clearInterval(reloj); return; } if (!document.hidden) refrescar(false, ++vueltas % 30 === 0); }, 6000);
       $('#f').addEventListener('submit', async (ev) => {
         ev.preventDefault(); const t = ev.target.t.value.trim(); if (!t) return;
         const b = ev.target.querySelector('button'); b.disabled = true;

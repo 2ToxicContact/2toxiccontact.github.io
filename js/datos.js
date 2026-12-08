@@ -376,6 +376,7 @@ const Datos = (() => {
       async convocatorias() { return cargar().convocatorias.slice(); },
       async guardarConvocatoria(id, cambios) { Object.assign(cargar().convocatorias.find((k) => k.id === id), cambios); guardar(); },
       async solicitudes() { return cargar().solicitudes.slice().sort((a, b) => b.creado.localeCompare(a.creado)); },
+      async completar() {},
       async casas() { return casasDemo(); },
       async guardarMargen(n) { cargar().margenCasas = Math.max(1, Number(n) || 10); guardar(); },
       async guardarFase(f) { cargar().fase = f; demo.fase = f; guardar(); },
@@ -609,10 +610,46 @@ const Datos = (() => {
     perfilCache = ok(await c.from('perfiles').select('*').eq('id', session.user.id).single());
     return perfilCache;
   }
+  /* columnas de un personaje que puede ver cualquiera: SIN la ficha (historia, debilidades…),
+     para que nadie lea la ficha de otro ni se descargue de más (actualizacion-26.sql) */
+  const PJ = 'id, perfil_id, nombre, edad, bio, bio_fecha, color, foto_v, casa, estado, creado';
+  /* Fotos de personaje: las listas traen solo «foto_v» (una huella de la foto) y la foto se guarda
+     en este navegador. Solo se descarga si es nueva o ha cambiado (actualizacion-25.sql). */
+  const fotos = (() => {
+    let memP = null, dbP = null;
+    const db = () => dbP = dbP || new Promise((res) => {
+      try { const r = indexedDB.open('2toxic-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null); } catch (e) { res(null); }
+    });
+    const mem = () => memP = memP || (async () => {
+      const m = new Map(), d = await db(); if (!d) return m;
+      await new Promise((res) => { try { const rq = d.transaction('fotos').objectStore('fotos').openCursor(); rq.onsuccess = () => { const cur = rq.result; if (cur) { m.set(cur.key, cur.value); cur.continue(); } else res(); }; rq.onerror = () => res(); } catch (e) { res(); } });
+      return m;
+    })();
+    async function guardar(m, id, v, f) { m.set(id, { v, f }); const d = await db(); if (d) try { d.transaction('fotos', 'readwrite').objectStore('fotos').put({ v, f }, id); } catch (e) { /* sin caché: no pasa nada */ } }
+    // rellena .foto en todos los personajes que haya dentro de «datos» (listas, autores, miembros…)
+    return async function conFotos(datos) {
+      const pjs = [], ver = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) { o.forEach(ver); return; } if (o.id && 'foto_v' in o) pjs.push(o); for (const k in o) if (o[k] && typeof o[k] === 'object') ver(o[k]); };
+      ver(datos); if (!pjs.length) return datos;
+      const m = await mem(), faltan = new Set();
+      for (const o of pjs) {
+        if (!o.foto_v) { o.foto = null; continue; }
+        if (typeof o.foto === 'string') { const e = m.get(o.id); if (!e || e.v !== o.foto_v) await guardar(m, o.id, o.foto_v, o.foto); continue; }
+        const e = m.get(o.id); if (e && e.v === o.foto_v) o.foto = e.f; else faltan.add(o.id);
+      }
+      if (faltan.size) {
+        const ids = [...faltan], c = await cliente();
+        for (let i = 0; i < ids.length; i += 40) {
+          try { for (const r of ok(await c.from('personajes').select('id, foto, foto_v').in('id', ids.slice(i, i + 40)))) await guardar(m, r.id, r.foto_v, r.foto || null); } catch (e) { /* sin foto esta vez */ }
+        }
+        for (const o of pjs) if (faltan.has(o.id)) { const e = m.get(o.id); o.foto = e ? e.f : null; }
+      }
+      return datos;
+    };
+  })();
   async function miPersonajeSb() {
     if (pjCache !== undefined) return pjCache;
     const p = await perfil(); if (!p) return null;
-    pjCache = ok(await (await cliente()).from('personajes').select('*').eq('perfil_id', p.id).maybeSingle());
+    pjCache = await fotos(ok(await (await cliente()).from('personajes').select(PJ).eq('perfil_id', p.id).maybeSingle()));
     return pjCache;
   }
 
@@ -631,10 +668,17 @@ const Datos = (() => {
     async verComoStaff() { /* solo en la demostración */ },
     async borrarTodo() { /* solo existe en la demostración */ },
 
-    async miPersonaje() { return miPersonajeSb(); },
+    /* su propia ficha (la carta la usa) llega por su admisión, no leyendo la tabla */
+    async miPersonaje() {
+      const c = await miPersonajeSb();
+      if (c && c.ficha === undefined && c.estado === 'aprobada') {
+        try { const e = ok(await (await cliente()).rpc('admision_estado')); c.ficha = (e && e.ficha && e.ficha.datos) || null; } catch (x) { c.ficha = null; }
+      }
+      return c;
+    },
     async crearPersonaje({ nombre, edad }) {
       const p = await perfil();
-      pjCache = ok(await (await cliente()).from('personajes').insert({ perfil_id: p.id, nombre, edad }).select().single());
+      pjCache = await fotos(ok(await (await cliente()).from('personajes').insert({ perfil_id: p.id, nombre, edad }).select(PJ).single()));
       return pjCache;
     },
     async guardarBio(bio) { const c = await miPersonajeSb(); ok(await (await cliente()).from('personajes').update({ bio }).eq('id', c.id)); c.bio = bio; },
@@ -646,32 +690,34 @@ const Datos = (() => {
       async listar() {
         const c = await cliente(), yo = await miPersonajeSb();
         const desde = new Date(Date.now() - 864e5).toISOString();
-        const rows = ok(await c.from('historias').select('*, autor:personajes(*)').gt('creado', desde).order('creado', { ascending: true }).limit(200));
-        return rows.map((h) => ({ ...h, mia: !!yo && h.personaje_id === yo.id }));
+        // sin la foto (hasta 450 KB cada una): se pide al verla, de una en una
+        const rows = ok(await c.from('historias').select(`id, personaje_id, texto, fondo, creado, autor:personajes(${PJ})`).gt('creado', desde).order('creado', { ascending: true }).limit(200));
+        return fotos(rows.map((h) => ({ ...h, mia: !!yo && h.personaje_id === yo.id })));
       },
+      async imagen(id) { return (ok(await (await cliente()).from('historias').select('imagen').eq('id', id).maybeSingle()) || {}).imagen || null; },
       async publicar({ imagen, texto, fondo }) {
         const yo = await miPersonajeSb(); if (!yo) throw new Error('Primero necesita un personaje');
         ok(await (await cliente()).from('historias').insert({ personaje_id: yo.id, imagen: imagen || null, texto: texto || null, fondo: fondo || null }));
       },
       async borrar(id) { ok(await (await cliente()).from('historias').delete().eq('id', id)); }
     },
-    async personajes() { const c = await miPersonajeSb(); return ok(await (await cliente()).from('personajes').select('*').neq('id', c ? c.id : '00000000-0000-0000-0000-000000000000')); },
+    async personajes() { const c = await miPersonajeSb(); return fotos(ok(await (await cliente()).from('personajes').select(PJ).neq('id', c ? c.id : '00000000-0000-0000-0000-000000000000'))); },
 
     retratos: {
       // retratos y personajes tienen varias relaciones (autor, me gusta, comentarios): se dice cuál usar
       async listar(de) {
         const c = await cliente(), yo = await miPersonajeSb();
-        let q = c.from('retratos').select('*, autor:personajes!retratos_personaje_id_fkey(*), likes:retrato_likes(personaje_id), comentarios:retrato_comentarios(count)');
+        let q = c.from('retratos').select(`*, autor:personajes!retratos_personaje_id_fkey(${PJ}), likes:retrato_likes(personaje_id), comentarios:retrato_comentarios(count)`);
         if (de) q = q.eq('personaje_id', de);
-        const rows = ok(await q.order('creado', { ascending: false }).limit(de ? 60 : 50));
+        const rows = await fotos(ok(await q.order('creado', { ascending: false }).limit(de ? 60 : 50)));
         return rows.map((r) => ({ ...r, imagen: r.imagen_url, mio: !!yo && r.personaje_id === yo.id, total: r.likes.length, meGusta: !!yo && r.likes.some((l) => l.personaje_id === yo.id),
           nComentarios: (r.comentarios && r.comentarios[0] && r.comentarios[0].count) || 0 }));
       },
       async ver(id) {
         const c = await cliente(), yo = await miPersonajeSb();
-        const r = ok(await c.from('retratos').select('*, autor:personajes!retratos_personaje_id_fkey(*), likes:retrato_likes(personaje_id)').eq('id', id).maybeSingle());
+        const r = await fotos(ok(await c.from('retratos').select(`*, autor:personajes!retratos_personaje_id_fkey(${PJ}), likes:retrato_likes(personaje_id)`).eq('id', id).maybeSingle()));
         if (!r) throw new Error('Este retrato ya no existe');
-        const com = ok(await c.from('retrato_comentarios').select('*, autor:personajes!retrato_comentarios_personaje_id_fkey(id, nombre, color, foto)').eq('retrato_id', id).order('creado').limit(200));
+        const com = await fotos(ok(await c.from('retrato_comentarios').select('*, autor:personajes!retrato_comentarios_personaje_id_fkey(id, nombre, color, foto_v)').eq('retrato_id', id).order('creado').limit(200)));
         return { ...r, imagen: r.imagen_url, mio: !!yo && r.personaje_id === yo.id, total: r.likes.length, meGusta: !!yo && r.likes.some((l) => l.personaje_id === yo.id),
           nComentarios: com.length, comentarios: com.map((m) => ({ ...m, mio: !!yo && m.personaje_id === yo.id })) };
       },
@@ -717,8 +763,14 @@ const Datos = (() => {
     charla: {
       async listar() {
         const c = await cliente(), yo = await miPersonajeSb();
-        const rows = ok(await c.from('charla').select('*, autor:personajes!charla_personaje_id_fkey(id, nombre, color, foto, bio)').order('creado', { ascending: false }).limit(80));
+        const rows = ok(await c.from('charla').select('*, autor:personajes!charla_personaje_id_fkey(id, nombre, color)').order('creado', { ascending: false }).limit(80));
         return rows.reverse().map((m) => ({ ...m, mio: !!yo && m.personaje_id === yo.id }));
+      },
+      // solo los mensajes posteriores a «desde» (casi siempre ninguno: la respuesta pesa casi nada)
+      async nuevos(desde) {
+        const c = await cliente(), yo = await miPersonajeSb();
+        const rows = ok(await c.from('charla').select('*, autor:personajes!charla_personaje_id_fkey(id, nombre, color)').gt('creado', desde).order('creado', { ascending: true }).limit(80));
+        return rows.map((m) => ({ ...m, mio: !!yo && m.personaje_id === yo.id }));
       },
       async enviar(texto) {
         const yo = await miPersonajeSb(); if (!yo) throw new Error('Primero necesita un personaje');
@@ -756,9 +808,28 @@ const Datos = (() => {
     gestion: {
       async convocatorias() { return supa.tramites.convocatorias(); },
       async guardarConvocatoria(id, cambios) { ok(await (await cliente()).from('convocatorias').update(cambios).eq('id', id)); },
+      /* La lista llega sin el texto de las fichas ya resueltas (pesan mucho y se piden a menudo):
+         solo vienen completas las pendientes y las de cambios pedidos. Las demás se completan con
+         completar() al verlas, exportarlas o copiarlas. */
       async solicitudes() {
-        const rows = ok(await (await cliente()).from('solicitudes').select('*, perfil:perfiles!solicitudes_perfil_id_fkey(usuario), pj:personajes(nombre)').order('creado', { ascending: false }));
-        return rows.map((s) => ({ ...s, perfil: s.perfil ? s.perfil.usuario : '', personaje: s.pj ? s.pj.nombre : '' }));
+        const c = await cliente();
+        const [rows, enCola] = await Promise.all([
+          c.from('solicitudes').select('id, tipo, perfil_id, personaje_id, estado, nota, revisado_por, creado, d_nombre:datos->>nombre, d_incompatible:datos->>incompatible, perfil:perfiles!solicitudes_perfil_id_fkey(usuario), pj:personajes(nombre)').order('creado', { ascending: false }),
+          c.from('solicitudes').select('id, datos').in('estado', ['pendiente', 'cambios'])]);
+        const completos = new Map(ok(enCola).map((x) => [x.id, x.datos]));
+        return ok(rows).map(({ d_nombre, d_incompatible, ...s }) => {
+          const datos = completos.get(s.id);
+          return { ...s, perfil: s.perfil ? s.perfil.usuario : '', personaje: s.pj ? s.pj.nombre : '',
+            datos: datos || { nombre: d_nombre || undefined, incompatible: d_incompatible === 'true' }, datosParcial: !datos };
+        });
+      },
+      async completar(lista) {
+        const faltan = (lista || []).filter((s) => s && s.datosParcial), c = await cliente();
+        for (let i = 0; i < faltan.length; i += 100) {
+          const lote = faltan.slice(i, i + 100);
+          const m = new Map(ok(await c.from('solicitudes').select('id, datos').in('id', lote.map((s) => s.id))).map((x) => [x.id, x.datos]));
+          for (const s of lote) if (m.has(s.id)) { s.datos = m.get(s.id) || {}; s.datosParcial = false; }
+        }
       },
       async casas() { return ok(await (await cliente()).rpc('casas_estado')); },
       async guardarMargen(n) { ok(await (await cliente()).from('ajustes_web').update({ valor: String(Math.max(1, Number(n) || 10)) }).eq('clave', 'casas_margen')); },
@@ -836,11 +907,11 @@ const Datos = (() => {
       async crear(nombre, miembros) { return ok(await (await cliente()).rpc('grupos_crear', { nombre_grupo: nombre, miembros })); },
       async mensajes(id) {
         const yo = await miPersonajeSb();
-        const rows = ok(await (await cliente()).from('grupo_mensajes').select('*, autor:personajes(*)').eq('grupo_id', id).order('creado'));
+        const rows = await fotos(ok(await (await cliente()).from('grupo_mensajes').select(`*, autor:personajes(${PJ})`).eq('grupo_id', id).order('creado')));
         return rows.map((m) => ({ ...m, mio: m.de === yo.id }));
       },
       async enviar(id, texto) { const yo = await miPersonajeSb(); ok(await (await cliente()).from('grupo_mensajes').insert({ grupo_id: id, de: yo.id, texto })); },
-      async info(id) { const g = ok(await (await cliente()).from('grupos').select('*, gente:grupo_miembros(personajes(*))').eq('id', id).single()); return { ...g, gente: g.gente.map((x) => x.personajes) }; }
+      async info(id) { const g = await fotos(ok(await (await cliente()).from('grupos').select(`*, gente:grupo_miembros(personajes(${PJ}))`).eq('id', id).single())); return { ...g, gente: g.gente.map((x) => x.personajes) }; }
     },
 
     alpha: {
