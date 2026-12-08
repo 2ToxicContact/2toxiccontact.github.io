@@ -1,16 +1,4 @@
-/* =========================================================
-   Fondo de veneno de la portada (WebGL, sin librerías).
-   Ruido fractal con distorsión que sigue al ratón.
-   Sin WebGL queda el fondo negro del CSS.
-   ========================================================= */
-(function () {
-  const canvas = document.getElementById('venom');
-  if (!canvas) return;
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
-  if (!gl) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const frag = `
+(function(){const r=document.getElementById("venom");if(!r)return;const e=r.getContext("webgl",{antialias:!1,alpha:!1,powerPreference:"low-power"});if(!e)return;const x=matchMedia("(prefers-reduced-motion: reduce)").matches,A=`
     precision highp float;
     uniform vec2 r; uniform float t; uniform vec2 m;
     float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -33,45 +21,4 @@
       col += vec3(.52,.96,.30) * pow(smoothstep(.75,1.,f), 3.) * .55;
       col *= 1. - .75*length(uv - vec2(.5, .5));
       gl_FragColor = vec4(col, 1.);
-    }`;
-  const vert = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
-
-  function sh(type, src) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
-  }
-  const vs = sh(gl.VERTEX_SHADER, vert), fs = sh(gl.FRAGMENT_SHADER, frag);
-  if (!vs || !fs) return;
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'p');
-  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const uR = gl.getUniformLocation(prog, 'r'), uT = gl.getUniformLocation(prog, 't'), uM = gl.getUniformLocation(prog, 'm');
-
-  const SCALE = .5; // media resolución: es un fondo difuso y así va fluido en cualquier equipo
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  function resize() {
-    const b = canvas.getBoundingClientRect();
-    canvas.width = Math.max(1, b.width * SCALE | 0); canvas.height = Math.max(1, b.height * SCALE | 0);
-    gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(uR, canvas.width, canvas.height);
-    if (!mouse.x) { mouse.x = mouse.tx = canvas.width * .5; mouse.y = mouse.ty = canvas.height * .55; }
-  }
-  resize(); addEventListener('resize', resize);
-  addEventListener('pointermove', (e) => {
-    const b = canvas.getBoundingClientRect();
-    mouse.tx = (e.clientX - b.left) * SCALE; mouse.ty = (b.height - (e.clientY - b.top)) * SCALE;
-  }, { passive: true });
-
-  const t0 = performance.now();
-  function draw(now) {
-    mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
-    gl.uniform1f(uT, (now - t0) / 1000); gl.uniform2f(uM, mouse.x, mouse.y);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-  if (reduced) return draw(t0 + 15000);
-  let on = true, raf = 0;
-  const loop = (now) => { if (!on) return; draw(now); raf = requestAnimationFrame(loop); };
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); } }).observe(canvas);
-})();
+    }`,b="attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";function m(o,i){const a=e.createShader(o);return e.shaderSource(a,i),e.compileShader(a),e.getShaderParameter(a,e.COMPILE_STATUS)?a:null}const l=m(e.VERTEX_SHADER,b),v=m(e.FRAGMENT_SHADER,A);if(!l||!v)return;const n=e.createProgram();e.attachShader(n,l),e.attachShader(n,v),e.linkProgram(n),e.useProgram(n),e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),e.STATIC_DRAW);const h=e.getAttribLocation(n,"p");e.enableVertexAttribArray(h),e.vertexAttribPointer(h,2,e.FLOAT,!1,0,0);const w=e.getUniformLocation(n,"r"),y=e.getUniformLocation(n,"t"),R=e.getUniformLocation(n,"m"),c=.5,t={x:0,y:0,tx:0,ty:0};function u(){const o=r.getBoundingClientRect();r.width=Math.max(1,o.width*c|0),r.height=Math.max(1,o.height*c|0),e.viewport(0,0,r.width,r.height),e.uniform2f(w,r.width,r.height),t.x||(t.x=t.tx=r.width*.5,t.y=t.ty=r.height*.55)}u(),addEventListener("resize",u),addEventListener("pointermove",o=>{const i=r.getBoundingClientRect();t.tx=(o.clientX-i.left)*c,t.ty=(i.height-(o.clientY-i.top))*c},{passive:!0});const p=performance.now();function d(o){t.x+=(t.tx-t.x)*.05,t.y+=(t.ty-t.y)*.05,e.uniform1f(y,(o-p)/1e3),e.uniform2f(R,t.x,t.y),e.drawArrays(e.TRIANGLE_STRIP,0,4)}if(x)return d(p+15e3);let f=!0,s=0;const g=o=>{f&&(d(o),s=requestAnimationFrame(g))};new IntersectionObserver(([o])=>{f=o.isIntersecting,f&&(cancelAnimationFrame(s),s=requestAnimationFrame(g))}).observe(r)})();
