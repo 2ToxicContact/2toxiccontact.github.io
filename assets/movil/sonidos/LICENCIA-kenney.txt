@@ -1,0 +1,31 @@
+	
+
+	Interface Sounds (1.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 11-02-2020
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL
+
+			------------------------------
+
+	Qué archivos son de Kenney y cuáles propios (12/12/2026):
+
+	  - De «Interface Sounds» de Kenney (CC0): abrir.mp3 (ya no se usa) y tono-*.mp3.
+	  - Propios de 2Toxic, generados por síntesis con herramientas/generar-sonidos.py
+	    (no copian ningún sonido de nadie): toque, atras, interruptor, enviar, error
+	    y juego-*.mp3.

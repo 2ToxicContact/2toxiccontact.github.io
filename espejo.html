@@ -2,22 +2,23 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://nofldkjyecwdgrnskpmr.supabase.co wss://nofldkjyecwdgrnskpmr.supabase.co https://base.2toxic.com wss://base.2toxic.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://base.2toxic.com wss://base.2toxic.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>En mantenimiento · 2Toxic RP</title>
-  <meta name="description" content="El Espejo de Comunicación de 2Toxic RP en la web: lechuzas, retratos, Amortentia y trámites.">
+  <title>Mi Espejo · 2Toxic RP</title>
+  <meta name="description" content="El móvil de tu personaje en 2Toxic RP: mensajes, contactos, grupos y trámites.">
   <meta name="theme-color" content="#07090a">
   <meta property="og:title" content="Mi Espejo · 2Toxic RP">
-  <meta property="og:description" content="El Espejo de Comunicación de 2Toxic RP en la web: lechuzas, retratos, Amortentia y trámites.">
+  <meta property="og:description" content="El móvil de tu personaje en 2Toxic RP: mensajes, contactos, grupos y trámites.">
   <meta property="og:image" content="assets/logo-og.png">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=b73247fd">
+  <link rel="stylesheet" href="css/site.css?v=175798ae">
+  <link rel="stylesheet" href="css/movil.css?v=a7e41c8e">
 </head>
-<body data-page="admision">
+<body data-page="espejo">
   <header class="nav nav--rp" id="nav">
     <a href="index.html" class="nav__brand" aria-label="2Toxic, inicio">
       <img src="assets/emblem.webp" alt="" width="42" height="35" class="nav__emblem">
@@ -36,20 +37,34 @@
     <button class="nav__burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
   </header>
 
-  <main class="adm">
-    <header class="adm__head">
-      <p class="alpha__kicker">2Toxic RP · Mi Espejo</p>
-      <h1>En mantenimiento</h1>
-    </header>
-    <section class="adm__panel" aria-live="polite">
-      <div class="adm-card adm-card--closed">
-        <h2>Volvemos muy pronto</h2>
-        <p class="adm-card__lead">Estamos trabajando en el servidor de la web. Mientras tanto, la whitelist, las fichas y el Espejo están cerrados.</p>
-        <p><strong>No se ha perdido nada.</strong> Exámenes, fichas, personajes y progreso siguen guardados tal cual estaban.</p>
-        <p>Os avisaremos en Discord en cuanto vuelva a estar abierto.</p>
-        <p><a class="btn-ink" href="https://discord.com/invite/V8RfXCKj9a" target="_blank" rel="noopener">Ir al Discord</a></p>
-      </div>
+  <main class="mirror-page">
+    <section class="mirror-intro">
+      <p class="kicker">2Toxic RP · Espejo de Comunicación</p>
+      <h1>El móvil de tu personaje</h1>
+      <p>Cada personaje tiene su móvil, con su propio número. Úsalo desde aquí con tu Discord, el mismo de la whitelist. Cuando abra el juego, será el mismo móvil dentro del castillo: tus contactos y tus chats irán contigo.</p>
+      <ul class="mirror-list">
+        <li><b>Mensajes</b>Chats con otros personajes y grupos de hasta 50.</li>
+        <li><b>Contactos</b>Tu agenda: guarda a quien te dé su número.</li>
+        <li><b>Futuros alumnos</b>Charla global con los demás personajes (todo IC).</li>
+        <li><b>Trámites</b>Fichas de personaje, whitelist y negocios.</li>
+      </ul>
+      <p class="mirror-status" id="modoAviso"></p>
     </section>
+    <div class="phone" role="region" aria-label="Móvil de tu personaje">
+      <div class="phone__body">
+        <span class="phone__btn phone__btn--a"></span><span class="phone__btn phone__btn--b"></span><span class="phone__btn phone__btn--c"></span><span class="phone__btn phone__btn--d"></span>
+        <div class="phone__screen">
+          <div class="pstatus" aria-hidden="true">
+            <span class="pstatus__hora" id="mhora">--:--</span>
+            <span class="pstatus__isla"><img src="assets/emblem.webp" alt="" width="18" height="15"></span>
+            <span class="pstatus__ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><b>2T</b><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="2"/><rect x="24.6" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span>
+          </div>
+          <div class="pbanner" id="pbanner" role="status" hidden></div>
+          <div class="screen" id="screen" aria-live="polite"></div>
+          <button class="phome" id="phome" aria-label="Ir al inicio del móvil"></button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer class="foot">
@@ -68,5 +83,9 @@
   </footer>
 
   <script src="js/site.js?v=92ed1fb1" defer></script>
+  <script src="js/datos.js?v=fd85008b" defer></script>
+  <script src="js/juegos.js?v=d501d7d1" defer></script>
+  <script src="js/caldero.js?v=53df31a8" defer></script>
+  <script src="js/espejo.js?v=89ae3db5" defer></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=b73247fd">
+  <link rel="stylesheet" href="css/site.css?v=175798ae">
 </head>
 <body data-page="rp" data-wand="paper">
   <header class="nav nav--rp" id="nav">
@@ -34,7 +34,7 @@
     <button class="nav__burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
   </header>
 
-  <div class="veil" id="veil" hidden>
+  <div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="La gaceta está hechizada" hidden>
     <p class="veil__hint">Esta gaceta está protegida con un encantamiento.</p>
     <button class="veil__spell" type="button">Revelio</button>
     <p class="veil__hint">Pulse en cualquier parte para lanzar el hechizo.</p>
@@ -147,7 +147,7 @@
           <p>2Toxic RP es la prueba de esa forma de hacer las cosas. Y queremos dejarlo claro: no pretendemos ser ni parecernos a ningún otro servidor. El staff está para ayudarle a crear historias, no para tener protagonismo por encima de nadie.</p>
         </div>
 
-        <h3 class="section-title">Nuestros ideales</h3>
+        <h3 class="section-title" id="ideales">Nuestros ideales</h3>
         <ol class="ideals">
           <li><b>Rol serio</b><span>La historia y los personajes van por delante del «farmeo».</span></li>
           <li><b>Toxicidad cero</b><span>Respeto dentro y fuera del rol. El staff actúa con rapidez.</span></li>
@@ -265,7 +265,7 @@
           <figcaption>Un castillo que fue refugio, hospital y campo de batalla. <span class="credit">Imagen en movimiento: tráiler oficial de Hogwarts Legacy (Warner Bros. Games).</span></figcaption>
         </figure>
 
-        <h3 class="section-title">Cronología</h3>
+        <h3 class="section-title" id="lore-cronologia">Cronología</h3>
         <ol class="timeline-ink">
           <li><b>2271</b><span><i>La Revelación.</i> El secreto mágico se rompe en todo el mundo en cuestión de días.</span></li>
           <li><b>2271–2283</b><span><i>La Gran Fractura.</i> Guerra entre muggles y magos, y de los magos entre sí.</span></li>
@@ -310,23 +310,39 @@
         <!-- ===== II · El Velo ===== -->
         <h3 class="section-title lore-ancla" id="lore-velo">El Velo</h3>
         <p class="lore-entrada">Una barrera mágica invisible rodea los territorios mágicos. Los muggles saben que la magia existe, pero no pueden cruzarla ni verla: al acercarse, el camino simplemente los devuelve al punto de partida.</p>
-        <div class="cols">
-          <h4 class="col-title">El mundo muggle hoy</h4>
-          <p>Diecisiete años después, los muggles jóvenes no han visto un mago en su vida. Para unos somos una amenaza que espera al otro lado; para otros, propaganda de guerra. Sus gobiernos vigilan la frontera y siguen fabricando supresores.</p>
-          <h4 class="col-title">Por qué parece el siglo XIX</h4>
-          <p>Dentro del Velo, la tecnología muggle deja de funcionar: no hay electricidad, redes ni máquinas. Cuando el mundo mágico se cerró, volvió a sus costumbres antiguas: velas, lechuzas, carruajes y castillos.</p>
-          <h4 class="col-title">Cruzar el Velo</h4>
-          <p>Solo el Ministerio puede autorizar a un mago a salir, y casi nunca lo hace. Quien lo cruza sin permiso es un velador ilegal: contrabandistas, espías o gente que busca a la familia que dejó fuera.</p>
-          <h4 class="col-title">Los nacidos de muggles</h4>
-          <p>Siguen naciendo niños mágicos al otro lado. El Ministerio los localiza, los sella y, al cumplir 18 años, les envía una carta con una única opción: cruzar el Velo para siempre o renunciar a su magia. Muchos alumnos de Hogwarts dejaron atrás a sus familias para estar aquí.</p>
-          <h4 class="col-title">Un Velo mundial</h4>
-          <p>El Velo no rodea solo Gran Bretaña: envuelve todos los territorios mágicos del planeta como un único hechizo. Y no es solo un muro: también escucha. Cada vez que un niño manifiesta magia por primera vez, esté donde esté, el Velo lo registra.</p>
-          <h4 class="col-title">La Custodia al otro lado</h4>
-          <p>Cuando el Velo detecta a un niño fuera, el Departamento de Custodia envía agentes a cruzar. Su misión es sellar al niño, borrar la memoria de los testigos y registrarlo para que a los 18 años reciba su carta. Cada país mágico que sigue en pie tiene su propia Custodia.</p>
-          <h4 class="col-title">Los niños perdidos</h4>
-          <p>Los gobiernos muggles también tienen detectores, y a veces llegan antes. Cuando eso pasa, el niño desaparece del registro y nunca recibe carta. Nadie sabe qué hacen con ellos. El Ministerio prefiere no hablar del tema.</p>
-          <h4 class="col-title">El Correo del Velo</h4>
-          <p>Los nacidos de muggles que cruzan no pueden volver a ver a sus padres, porque ellos no pueden entrar. Solo les quedan las cartas del Correo del Velo, que la Custodia lee y censura, y algún permiso de visita muy raro, corto y vigilado. Por eso los Grajos también pasan cartas sin censurar y, a veces, personas.</p>
+        <div class="fichas">
+          <section class="ficha">
+            <h4 class="col-title">El mundo muggle hoy</h4>
+            <p>Diecisiete años después, los muggles jóvenes no han visto un mago en su vida. Para unos somos una amenaza que espera al otro lado; para otros, propaganda de guerra. Sus gobiernos vigilan la frontera y siguen fabricando supresores.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Por qué parece el siglo XIX</h4>
+            <p>Dentro del Velo, la tecnología muggle deja de funcionar: no hay electricidad, redes ni máquinas. Cuando el mundo mágico se cerró, volvió a sus costumbres antiguas: velas, lechuzas, carruajes y castillos.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Cruzar el Velo</h4>
+            <p>Solo el Ministerio puede autorizar a un mago a salir, y casi nunca lo hace. Quien lo cruza sin permiso es un velador ilegal: contrabandistas, espías o gente que busca a la familia que dejó fuera.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Los nacidos de muggles</h4>
+            <p>Siguen naciendo niños mágicos al otro lado. El Ministerio los localiza, los sella y, al cumplir 18 años, les envía una carta con una única opción: cruzar el Velo para siempre o renunciar a su magia. Muchos alumnos de Hogwarts dejaron atrás a sus familias para estar aquí.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Un Velo mundial</h4>
+            <p>El Velo no rodea solo Gran Bretaña: envuelve todos los territorios mágicos del planeta como un único hechizo. Y no es solo un muro: también escucha. Cada vez que un niño manifiesta magia por primera vez, esté donde esté, el Velo lo registra.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">La Custodia al otro lado</h4>
+            <p>Cuando el Velo detecta a un niño fuera, el Departamento de Custodia envía agentes a cruzar. Su misión es sellar al niño, borrar la memoria de los testigos y registrarlo para que a los 18 años reciba su carta. Cada país mágico que sigue en pie tiene su propia Custodia.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Los niños perdidos</h4>
+            <p>Los gobiernos muggles también tienen detectores, y a veces llegan antes. Cuando eso pasa, el niño desaparece del registro y nunca recibe carta. Nadie sabe qué hacen con ellos. El Ministerio prefiere no hablar del tema.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">El Correo del Velo</h4>
+            <p>Los nacidos de muggles que cruzan no pueden volver a ver a sus padres, porque ellos no pueden entrar. Solo les quedan las cartas del Correo del Velo, que la Custodia lee y censura, y algún permiso de visita muy raro, corto y vigilado. Por eso los Grajos también pasan cartas sin censurar y, a veces, personas.</p>
+          </section>
         </div>
         <p class="lore-ooc"><b>Nota fuera del rol:</b> por esto no hay muggles jugables. Los muggles existen en el lore, pero viven al otro lado del Velo.</p>
 
@@ -352,19 +368,31 @@
         <!-- ===== IV · El Sello ===== -->
         <h3 class="section-title lore-ancla" id="lore-sello">El Sello</h3>
         <p class="lore-entrada">Desde la Ley de Custodia de 2286, todo niño mágico recibe el Sello en cuanto su magia se manifiesta, nazca dentro o fuera del Velo, y también los hijos de magos. El Sello duerme la magia hasta los 18 años: el niño sigue siendo mago, pero no puede lanzar ni un hechizo.</p>
-        <div class="cols">
-          <h4 class="col-title">Por qué existe</h4>
-          <p>Tras lo que pasó con los niños de la guerra, el mundo mágico juró que ningún menor volvería a ser un arma. Sin magia, un niño no le sirve a nadie que quiera usarlo.</p>
-          <h4 class="col-title">El despertar</h4>
-          <p>A los 18 años, o más tarde en el caso de los despertares tardíos, el Sello se rompe en una ceremonia oficial. Para muchos es el día más importante de su vida: sienten su magia por primera vez. Por eso la mayoría de alumnos llega a Hogwarts sin haber lanzado nunca un hechizo de verdad.</p>
-          <h4 class="col-title">Duerme la magia, no la reprime</h4>
-          <p>Un obscurial nace de una magia reprimida por miedo, odio o vergüenza. El Sello no la encierra: la deja en reposo, como hibernando. Con un Sello bien puesto no aparecen obscuriales.</p>
-          <h4 class="col-title">Los Quebrados</h4>
-          <p>Cuando un Sello falla, o cuando un rompesellos lo arranca antes de tiempo, la magia despierta de golpe y sin control. De ahí salen los Quebrados, jóvenes con magia salvaje que a veces se vuelve oscura y destructiva. El Ministerio los trata como incidentes aislados. Cada año hay más.</p>
-          <h4 class="col-title">No afecta a las maldiciones</h4>
-          <p>El Sello actúa sobre la magia propia de la persona, no sobre lo que es. Un menor mordido por un hombre lobo se transforma igual, y el Ministerio lo registra y le da poción matalobos.</p>
-          <h4 class="col-title">Los hijos de magos</h4>
-          <p>Nacen dentro del Velo y crecen rodeados de magia, pero el Sello no hace excepciones: ni un hechizo, ni una poción, ni un gesto involuntario. Además, nubla la mente para que nadie pueda obligar a un niño a usar ni a revelar magia. Por eso sus recuerdos de la magia son dispersos, como un sueño a medio olvidar: recuerdan que su madre encendía las velas con la varita, pero no las palabras. Al romperse el Sello, esos recuerdos vuelven a trozos, a veces durante meses.</p>
+        <div class="fichas">
+          <section class="ficha">
+            <h4 class="col-title">Por qué existe</h4>
+            <p>Tras lo que pasó con los niños de la guerra, el mundo mágico juró que ningún menor volvería a ser un arma. Sin magia, un niño no le sirve a nadie que quiera usarlo.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">El despertar</h4>
+            <p>A los 18 años, o más tarde en el caso de los despertares tardíos, el Sello se rompe en una ceremonia oficial. Para muchos es el día más importante de su vida: sienten su magia por primera vez. Por eso la mayoría de alumnos llega a Hogwarts sin haber lanzado nunca un hechizo de verdad.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Duerme la magia, no la reprime</h4>
+            <p>Un obscurial nace de una magia reprimida por miedo, odio o vergüenza. El Sello no la encierra: la deja en reposo, como hibernando. Con un Sello bien puesto no aparecen obscuriales.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Los Quebrados</h4>
+            <p>Cuando un Sello falla, o cuando un rompesellos lo arranca antes de tiempo, la magia despierta de golpe y sin control. De ahí salen los Quebrados, jóvenes con magia salvaje que a veces se vuelve oscura y destructiva. El Ministerio los trata como incidentes aislados. Cada año hay más.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">No afecta a las maldiciones</h4>
+            <p>El Sello actúa sobre la magia propia de la persona, no sobre lo que es. Un menor mordido por un hombre lobo se transforma igual, y el Ministerio lo registra y le da poción matalobos.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Los hijos de magos</h4>
+            <p>Nacen dentro del Velo y crecen rodeados de magia, pero el Sello no hace excepciones: ni un hechizo, ni una poción, ni un gesto involuntario. Además, nubla la mente para que nadie pueda obligar a un niño a usar ni a revelar magia. Por eso sus recuerdos de la magia son dispersos, como un sueño a medio olvidar: recuerdan que su madre encendía las velas con la varita, pero no las palabras. Al romperse el Sello, esos recuerdos vuelven a trozos, a veces durante meses.</p>
+          </section>
         </div>
         <div class="lore-recuadro lore-recuadro--rumor">
           <p class="lore-recuadro__t">Lo que se dice en voz baja <span class="rumor">Rumor</span></p>
@@ -374,32 +402,48 @@
         </div>
         <h4 class="casas-sub lore-ancla" id="lore-tardio">El Despertar tardío</h4>
         <p class="lore-entrada">No todo el mundo despierta a los 18 años. La magia tiene sus propios tiempos, y hay magos que la descubren mucho después. Por eso en la universidad hay alumnos de todas las edades.</p>
-        <div class="cols cols--2">
-          <h4 class="col-title">Sellos que no se rompen</h4>
-          <p>En algunos alumnos, el Sello no cede en la ceremonia de los 18 años. La magia sigue dormida, a veces durante años, hasta que un día se rompe sola: a los 25, a los 40 o a los 60. Nadie sabe por qué. Unos dicen que la magia espera a que la persona esté preparada; otros, que es otra señal de que los Sellos no funcionan como el Ministerio asegura.</p>
-          <h4 class="col-title">Magia que llega tarde</h4>
-          <p>Hay personas cuya magia nunca se manifestó de niños. Crecieron creyendo que eran squibs o muggles, y un día, ya adultos, la magia aparece. El Velo lo detecta igual que con un niño, y la Custodia les aplica el Sello para que su magia no se desborde hasta la ceremonia.</p>
-          <h4 class="col-title">La carta</h4>
-          <p>En ambos casos, cuando el Velo registra el despertar, la Universidad Mágica de Hogwarts envía una carta de invitación. Allí, en la ceremonia del Despertar, se rompe el Sello de forma segura y la magia elige su casa, como con cualquier otro alumno.</p>
-          <h4 class="col-title">Una promoción sin edad</h4>
-          <p>La promoción la marca el día del Despertar, no el año de nacimiento. Un herrero de 45 años puede compartir promoción, pupitre y residencia con una chica de 18.</p>
-          <h4 class="col-title">Vidas a medias</h4>
-          <p>Un alumno tardío llega con una vida hecha: oficio, familia, deudas y, si tiene edad, recuerdos de la Gran Fractura. Algunos lucharon en ella sin magia. Empezar de cero, rodeado de jóvenes, con la varita temblando en una mano que ya ha vivido mucho, es su propio tipo de valor.</p>
+        <div class="fichas fichas--2">
+          <section class="ficha">
+            <h4 class="col-title">Sellos que no se rompen</h4>
+            <p>En algunos alumnos, el Sello no cede en la ceremonia de los 18 años. La magia sigue dormida, a veces durante años, hasta que un día se rompe sola: a los 25, a los 40 o a los 60. Nadie sabe por qué. Unos dicen que la magia espera a que la persona esté preparada; otros, que es otra señal de que los Sellos no funcionan como el Ministerio asegura.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Magia que llega tarde</h4>
+            <p>Hay personas cuya magia nunca se manifestó de niños. Crecieron creyendo que eran squibs o muggles, y un día, ya adultos, la magia aparece. El Velo lo detecta igual que con un niño, y la Custodia les aplica el Sello para que su magia no se desborde hasta la ceremonia.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">La carta</h4>
+            <p>En ambos casos, cuando el Velo registra el despertar, la Universidad Mágica de Hogwarts envía una carta de invitación. Allí, en la ceremonia del Despertar, se rompe el Sello de forma segura y la magia elige su casa, como con cualquier otro alumno.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Una promoción sin edad</h4>
+            <p>La promoción la marca el día del Despertar, no el año de nacimiento. Un herrero de 45 años puede compartir promoción, pupitre y residencia con una chica de 18.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Vidas a medias</h4>
+            <p>Un alumno tardío llega con una vida hecha: oficio, familia, deudas y, si tiene edad, recuerdos de la Gran Fractura. Algunos lucharon en ella sin magia. Empezar de cero, rodeado de jóvenes, con la varita temblando en una mano que ya ha vivido mucho, es su propio tipo de valor.</p>
+          </section>
         </div>
 
         <!-- ===== V · La Universidad y la Sala ===== -->
         <h3 class="section-title lore-ancla" id="lore-universidad">La Universidad Mágica de Hogwarts</h3>
         <p class="lore-entrada">Durante la guerra, Hogwarts fue refugio, hospital y, al final, campo de batalla. El ala oeste todavía lleva las marcas. En 2291 reabrió como Universidad Mágica: solo admite adultos y forma a los magos que tendrán que reconstruir el mundo.</p>
-        <div class="cols cols--2">
-          <h4 class="col-title">Cómo funciona hoy</h4>
-          <p>Las cuatro casas siguen existiendo, aunque muchas familias aún no han perdonado lo que hicieron otras casas en la guerra. Los alumnos son adultos: asisten a clase, pero también trabajan, pagan sus gastos y viven su vida dentro y fuera del castillo.</p>
-          <p>Los profesores son, en su mayoría, veteranos de guerra. Algunos lucharon en bandos que hoy prefieren no mencionar. Hogsmeade y los pueblos de alrededor dependen de la universidad para sobrevivir, y la universidad depende de ellos.</p>
-          <h4 class="col-title">Alumnos de todo el mundo</h4>
-          <p>Muchas escuelas mágicas fueron destruidas en la Gran Fractura y nunca se reconstruyeron. Hogwarts es de las pocas que siguen en pie, así que recibe alumnos de muchos países. En sus pasillos se oyen muchos idiomas; cada alumno trae las costumbres y la magia de su tierra y, a veces, también las heridas de su bando en la guerra. Su personaje puede tener la nacionalidad que usted desee.</p>
-          <h4 class="col-title">La Sala de los Menesteres</h4>
-          <p>En la guerra, la Sala escondió a cientos de refugiados. Cuando se alzó el Velo, algo se rompió en ella y quedó casi dormida. Hoy solo despierta para quien trabaja por el castillo.</p>
-          <p>Es una sola Sala para todos. Cada mejora la hacen los alumnos juntos y, cuando la Sala recupera fuerza, el castillo y sus alrededores lo notan. Pero hay quien no quiere que despierte: las mejoras desaparecen, alguien sabotea el trabajo y nadie sabe quién.</p>
-          <p><span class="rumor">Rumor</span> La Sala no está dormida: está vigilando algo que escondió durante la guerra.</p>
+        <div class="fichas fichas--2">
+          <section class="ficha">
+            <h4 class="col-title">Cómo funciona hoy</h4>
+            <p>Las cuatro casas siguen existiendo, aunque muchas familias aún no han perdonado lo que hicieron otras casas en la guerra. Los alumnos son adultos: asisten a clase, pero también trabajan, pagan sus gastos y viven su vida dentro y fuera del castillo.</p>
+            <p>Los profesores son, en su mayoría, veteranos de guerra. Algunos lucharon en bandos que hoy prefieren no mencionar. Hogsmeade y los pueblos de alrededor dependen de la universidad para sobrevivir, y la universidad depende de ellos.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Alumnos de todo el mundo</h4>
+            <p>Muchas escuelas mágicas fueron destruidas en la Gran Fractura y nunca se reconstruyeron. Hogwarts es de las pocas que siguen en pie, así que recibe alumnos de muchos países. En sus pasillos se oyen muchos idiomas; cada alumno trae las costumbres y la magia de su tierra y, a veces, también las heridas de su bando en la guerra. Su personaje puede tener la nacionalidad que usted desee.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">La Sala de los Menesteres</h4>
+            <p>En la guerra, la Sala escondió a cientos de refugiados. Cuando se alzó el Velo, algo se rompió en ella y quedó casi dormida. Hoy solo despierta para quien trabaja por el castillo.</p>
+            <p>Es una sola Sala para todos. Cada mejora la hacen los alumnos juntos y, cuando la Sala recupera fuerza, el castillo y sus alrededores lo notan. Pero hay quien no quiere que despierte: las mejoras desaparecen, alguien sabotea el trabajo y nadie sabe quién.</p>
+            <p><span class="rumor">Rumor</span> La Sala no está dormida: está vigilando algo que escondió durante la guerra.</p>
+          </section>
         </div>
 
         <!-- ===== VI · Las casas (resumen; la historia completa está en la página «Las casas») ===== -->
@@ -602,13 +646,19 @@
 
         <h3 class="section-title lore-ancla" id="casas-despertar">El Despertar: cómo se elige la casa</h3>
         <p class="lore-entrada">El Sombrero Seleccionador desapareció en la Última Noche de 2283, cuando el castillo fue asaltado. Nadie sabe quién se lo llevó ni si sigue existiendo, y con él se perdió un conocimiento de siglos sobre cómo leer el alma de un alumno. Desde 2291, la casa la decide el Sello.</p>
-        <div class="cols cols--2">
-          <h4 class="col-title">Cómo funciona</h4>
-          <p>Durante los años que pasa dormida, la magia de un niño no está quieta: absorbe lo que él vive, teme y desea. En la ceremonia del Despertar, a los 18 años o más tarde en los despertares tardíos, el Sello se rompe delante de los profesores y la magia sale por primera vez. Esa primera descarga tiene una forma, y esa forma es la casa.</p>
-          <h4 class="col-title">La polémica</h4>
-          <p>La ceremonia es pública, pero el Sello lo pone y lo rompe el Departamento de Custodia. Hay quien sostiene que la Custodia puede inclinar el resultado, y que el Ministerio decide desde hace años quién va a cada casa. También se sabe que los contratos de lealtad marcan la magia de quien los firma (véase Slytherin). Nadie ha logrado demostrar que la ceremonia esté amañada. Tampoco que no lo esté.</p>
-          <h4 class="col-title">El Sombrero</h4>
-          <p>Para muchos, encontrarlo es la única forma de volver a una selección justa. Para otros, es mejor que siga perdido, por todo lo que podría contar de la Última Noche.</p>
+        <div class="fichas fichas--2">
+          <section class="ficha">
+            <h4 class="col-title">Cómo funciona</h4>
+            <p>Durante los años que pasa dormida, la magia de un niño no está quieta: absorbe lo que él vive, teme y desea. En la ceremonia del Despertar, a los 18 años o más tarde en los despertares tardíos, el Sello se rompe delante de los profesores y la magia sale por primera vez. Esa primera descarga tiene una forma, y esa forma es la casa.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">La polémica</h4>
+            <p>La ceremonia es pública, pero el Sello lo pone y lo rompe el Departamento de Custodia. Hay quien sostiene que la Custodia puede inclinar el resultado, y que el Ministerio decide desde hace años quién va a cada casa. También se sabe que los contratos de lealtad marcan la magia de quien los firma (véase Slytherin). Nadie ha logrado demostrar que la ceremonia esté amañada. Tampoco que no lo esté.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">El Sombrero</h4>
+            <p>Para muchos, encontrarlo es la única forma de volver a una selección justa. Para otros, es mejor que siga perdido, por todo lo que podría contar de la Última Noche.</p>
+          </section>
         </div>
         <table class="ink-table casas-despertar">
           <thead><tr><th>Casa</th><th>Cómo se manifiesta el Despertar</th></tr></thead>
@@ -933,14 +983,14 @@
 
         <div class="rule-now">
           <p class="rule-now__k">Norma del Espejo</p>
-          <h3>El Espejo de Comunicación es siempre IC</h3>
-          <p>Todo lo que ocurre en el Espejo, tanto en la web como en el juego, forma parte del rol (<b>IC</b>, dentro del personaje): perfiles, publicaciones, historias, lechuzas, grupos, tablón y llamadas.</p>
+          <h3 id="norma-espejo">El Espejo de Comunicación es siempre IC</h3>
+          <p>Todo lo que ocurre en el Espejo, tanto en la web como en el juego, forma parte del rol (<b>IC</b>, dentro del personaje): perfiles, publicaciones, historias, mensajes, grupos, tablón y llamadas.</p>
           <p>Queda <b>prohibido</b> publicar o escribir contenido OOC (fuera del personaje) en cualquier parte del Espejo. Hacerlo será <b>motivo de sanción</b>. Para hablar fuera del rol, utilice nuestro Discord.</p>
         </div>
 
-        <h3 class="rules__h">Los 11 Mandamientos</h3>
+        <h3 class="rules__h" id="normas-mandamientos">Los 11 Mandamientos</h3>
         <ol class="rules__lista">
-          <li><b>Roles sensibles y artes oscuras</b>
+          <li id="norma-1"><b>Roles sensibles y artes oscuras</b>
             <p>Se permite todo tipo de rol sensible, incluidas las maldiciones y las artes oscuras, excepto los roles relacionados con abusos sexuales o similares. Ninguna magia, tampoco la maldición Imperius ni los filtros de amor, puede usarse para forzar ese tipo de rol.</p>
             <p>Las heridas de cualquier tipo que no amputen nada no necesitan permiso, pero sí hay que avisar antes por privado al jugador afectado, para hacerlo de forma que nadie se sienta incómodo.</p>
             <p>Necesitan permiso del jugador afectado:</p>
@@ -952,43 +1002,43 @@
             <p>Las maldiciones imperdonables se pueden usar, teniendo siempre en cuenta el objetivo del rol y si hay que avisar al jugador, con una excepción: la maldición asesina (Avada Kedavra) solo se puede usar con permiso del staff.</p>
             <p>Quien realiza roles sensibles debe estar dispuesto a recibirlos.</p>
           </li>
-          <li><b>Nombre de personaje adecuado</b>
+          <li id="norma-2"><b>Nombre de personaje adecuado</b>
             <p>El nombre del personaje no puede ser el de un personaje famoso, conocido o ficticio, de la saga o de cualquier otra obra. Tampoco se permiten nombres ni apellidos de la saga.</p>
           </li>
-          <li><b>Edad mínima</b>
+          <li id="norma-3"><b>Edad mínima</b>
             <p>Solo pueden rolear usuarios de 18 años o más. Los personajes deben tener 18 años o más: la mayoría despierta a los 18, pero se permiten despertares tardíos a cualquier edad adulta (véase «El Despertar tardío» en El mundo). La edad debe encajar con la historia del personaje.</p>
           </li>
-          <li><b>Roles pactados y rollbacks</b>
+          <li id="norma-4"><b>Roles pactados y rollbacks</b>
             <p>Queda prohibido cualquier rol pactado entre jugadores, sea del tipo que sea. Queda prohibido repetir roles o hacer rollbacks para borrar un rol ya realizado; solo el staff puede hacerlo, y únicamente si se ha incumplido la normativa.</p>
             <p>Un Obliviate dentro del rol no es un rollback: el personaje olvida, pero lo ocurrido sigue habiendo ocurrido.</p>
           </li>
-          <li><b>Duelos y combate</b>
+          <li id="norma-5"><b>Duelos y combate</b>
             <p>Queda prohibido abusar del combate para resolver los conflictos. El rol y la narrativa van antes que la varita: todo duelo necesita un motivo y un rol previo, y nunca se ataca sin que exista una situación que lo justifique.</p>
             <p>Los duelos de entrenamiento o de exhibición están permitidos, pero no se puede acordar su resultado.</p>
           </li>
-          <li><b>Uso de modulador</b>
+          <li id="norma-6"><b>Uso de modulador</b>
             <p>Se permite usar moduladores de voz siempre que no sean exagerados. Los modulados troll se sancionarán.</p>
           </li>
-          <li><b>Abuso de mecánicas</b>
+          <li id="norma-7"><b>Abuso de mecánicas</b>
             <p>Queda prohibido aprovechar bugs o mecánicas en beneficio propio, de otros o por diversión. Esto incluye usar hechizos, escobas, monturas o la Sala de los Menesteres de formas que el juego permite pero el rol no justifica.</p>
           </li>
-          <li><b>Evasión interpretativa</b>
+          <li id="norma-8"><b>Evasión interpretativa</b>
             <p>Queda prohibido evitar interpretar las heridas, caídas, golpes, maldiciones y similares, así como burlarse OOC de ellos por el chat de voz IC. Esto se aplica también a los roles troll.</p>
             <p>Queda prohibido escapar de un rol, ya sea por motivos propios o para evitar una situación. Desaparecerse, salir volando o desconectarse para evadir un rol ya iniciado cuenta como evasión. Tampoco se puede ignorar a otro personaje, salvo que exista un rol concreto que lo justifique.</p>
           </li>
-          <li><b>Reconocimiento</b>
+          <li id="norma-9"><b>Reconocimiento</b>
             <p>Si un personaje no quiere ser reconocido, debe esforzarse por ocultarse: cambiar de ropa, taparse el rostro y cambiar la voz. Si no lo hace, los demás pueden deducir de quién se trata. Si la persona cambia la voz, aunque se parezca a la de su personaje, no puede ser reconocida.</p>
             <p>Se permiten la poción multijugos y las transformaciones.</p>
           </li>
-          <li><b>Caer en combate</b>
+          <li id="norma-10"><b>Caer en combate</b>
             <p>Si nuestro personaje cae, puede interpretar que queda inconsciente o que sigue consciente en el suelo, hablando, pero siempre interpretando el dolor o la causa que lo ha hecho caer. Después deberá interpretar sus heridas y ser tratado por los sanadores.</p>
           </li>
-          <li><b>El chat y la interacción OOC</b>
+          <li id="norma-11"><b>El chat y la interacción OOC</b>
             <p>No se permite abusar de las situaciones cómicas para forzar las risas OOC de otros usuarios. Tampoco se permiten los términos «pseudo IC» para hablar de cosas OOC: «músculo R», «los dioses», «Merlín me ha teletransportado», «me ha dado un vahído» para justificar un reinicio, y similares.</p>
           </li>
         </ol>
 
-        <h3 class="rules__h">Normas de comunidad · Discord</h3>
+        <h3 class="rules__h" id="normas-comunidad">Normas de comunidad · Discord</h3>
         <ul class="ink-list rules__comunidad">
           <li>Tolerancia cero con la toxicidad, los comentarios fuera de lugar y las microtoxicidades.</li>
           <li>Prohibido escribir por privado a otros usuarios sin su permiso.</li>
@@ -999,7 +1049,7 @@
           <li>El staff no tiene personajes intocables: dentro del rol es un jugador más, y solo actúa como staff fuera del rol.</li>
         </ul>
 
-        <h3 class="rules__h">Términos de rol</h3>
+        <h3 class="rules__h" id="normas-terminos">Términos de rol</h3>
         <table class="ink-table rules__tabla">
           <thead><tr><th>Término</th><th>Qué significa</th><th>Ejemplo en el servidor</th></tr></thead>
           <tbody>
@@ -1014,7 +1064,7 @@
         </table>
         <p class="rules__nota"><b>Sobre el CK:</b> para matar de forma permanente a otro personaje hace falta un rol de larga duración y la aprobación previa del staff, con pruebas en vídeo adjuntas.</p>
 
-        <h3 class="rules__h">Las consecuencias</h3>
+        <h3 class="rules__h" id="normas-consecuencias">Las consecuencias</h3>
         <p class="rules__intro">En este mundo lo más importante son las consecuencias de lo que nuestro personaje hace o deja de hacer. Pueden ser de varios tipos:</p>
         <div class="rules__conseq">
           <p><b>Muerte permanente (CK).</b> Ocurre si el personaje no valora su vida ni su entorno: reaccionar con hostilidad estando en inferioridad numérica, mágica o de situación, o hacer cosas que ningún mago podría hacer. También se aplica si no se interpretan las heridas recibidas o si no se cumple la recuperación que marquen los sanadores.</p>
@@ -1063,8 +1113,9 @@
   <script src="js/wand.js?v=261e8ca8" defer></script>
   <script src="js/videos.js?v=4b9e014a" defer></script>
   <script src="js/gaceta.js?v=7528ceb2" defer></script>
-  <script src="js/libro.js?v=96174348" defer></script>
-  <script src="js/revelio.js?v=c10a9fb0" defer></script>
+  <script src="js/libro.js?v=13ffed25" defer></script>
+  <script src="js/lectura.js?v=6b1672a1" defer></script>
+  <script src="js/revelio.js?v=4f3dc8d4" defer></script>
   <script src="js/cromos.js?v=9ed7c133" defer></script>
   <script src="js/casas.js?v=a9234046" defer></script>
 </body>
