@@ -9,4 +9,7 @@ revelio.mp3   = mezcla de "Spell waves" (874) y "Magic sparkle whoosh" (2350), r
 pagina-1.mp3  = "Page turn single" (1104), recortado y mas suave.
 pagina-2.mp3  = "Single book paging" (1101), recortado y mas suave.
 
+registro-001.mp3 = grabacion propia de 2Toxic, "Registro 001 - Cliente N. 1" (no es de Mixkit).
+               Convertida a mono 96 kbps para la portada.
+
 Si quereis vuestro propio sonido, sustituid el archivo con el mismo nombre.

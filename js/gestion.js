@@ -63,7 +63,7 @@
           <div class="conv-card ${n?"is-open":""}">
             <header><b class="conv-card__t">Minijuegos del Móvil</b>
               <label class="switch"><input type="checkbox" id="mascotaSw" ${n?"checked":""}><span></span>${n?"Para todos":"Solo staff"}</label></header>
-            <p class="admin__help">La Criatura (mascota virtual) y el Basilisco (con tabla de récords). Ahora ${n?"los pueden usar todos los alumnos":"solo los ve el staff, para probarlos; los alumnos ven «Llegará muy pronto»"}. Tienen su propia moneda (chispas), que no vale en el rol.</p>
+            <p class="admin__help">La Criatura (mascota virtual), el Basilisco y el Caldero Dulce (con tablas de récords). Ahora ${n?"los pueden usar todos los alumnos":"solo los ve el staff, para probarlos; los alumnos ven «Llegará muy pronto»"}. Tienen su propia moneda (chispas), que no vale en el rol.</p>
           </div>
           <div class="conv-card ${f?"is-open":""}">
             <header><b class="conv-card__t">Knockturn</b>

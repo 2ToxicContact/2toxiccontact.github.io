@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/site.css?v=175798ae">
+  <link rel="stylesheet" href="css/detras.css?v=83accc29">
 </head>
 <body data-page="inicio">
   <header class="nav nav--2toxic" id="nav">
@@ -98,6 +99,93 @@
       </div>
     </section>
 
+    <!-- Detrás de 2Toxic: la empresa del lore y el plano 3D de la sede (js/detras.js) -->
+    <section class="detras" id="detras" aria-labelledby="detrasTitulo">
+      <div class="detras__inner">
+        <div class="detras__intro">
+          <p class="detras__kicker" data-i18n="emKicker">Detrás de 2Toxic</p>
+          <h2 class="detras__titulo" id="detrasTitulo" data-i18n="emTitulo">Fabricamos mundos.<br><span>Usted los habita.</span></h2>
+          <p class="detras__texto" data-i18n="emTexto">En nuestra historia, 2Toxic es la empresa que diseña, abre y mantiene cada uno de nuestros proyectos. Cada proyecto es un mundo distinto, con sus normas, sus personajes y sus secretos. Usted elige en cuál entrar.</p>
+          <p class="detras__nota" data-i18n="emNota">Forma parte del lore de la comunidad: nada de lo que se cuenta aquí es real.</p>
+        </div>
+        <ol class="detras__lista">
+          <li>
+            <span class="detras__num">01</span>
+            <h3 data-i18n="emMundos">Nuestros mundos</h3>
+            <p data-i18n="emMundosP">2Toxic RP, GTA 6 Metaverse y el Proyecto <s>██████</s>. Cada uno es un mundo que la empresa construye y cuida por dentro.</p>
+          </li>
+          <li>
+            <span class="detras__num">02</span>
+            <h3 data-i18n="emAuto">Los autómatas</h3>
+            <p data-i18n="emAutoP">Quien le atiende, en la web y en Discord, es un autómata de la empresa. Le orienta, le responde y, a veces, se traba.</p>
+          </li>
+          <li>
+            <span class="detras__num detras__num--alerta">03</span>
+            <h3 data-i18n="emInc">El incidente</h3>
+            <p data-i18n="emIncP">Hace un año algo entró en la red. Algunos autómatas quedaron dañados y se están reparando. Lo demás es <span class="detras__x">confidencial</span>.</p>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Emisión interceptada: grabación de 2Toxic (assets/audio/registro-001.mp3, js/emision.js) -->
+      <div class="emision" id="emision" role="group" aria-labelledby="emisionTitulo">
+        <div class="emision__cab">
+          <span class="emision__senal"><i aria-hidden="true"></i><span id="emisionEstado">Sin señal</span></span>
+          <span class="emision__dato" data-i18n="emiCanal">Canal interno · 104.7</span>
+          <span class="emision__dato emision__dato--fin" data-i18n="emiOrigen">Origen: desconocido</span>
+        </div>
+        <div class="emision__cuerpo">
+          <button type="button" class="emision__play" id="emisionPlay" aria-label="Reproducir la grabación">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="emision__ico-play" d="M8 5.5v13l10.5-6.5z"/><path class="emision__ico-pausa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+          </button>
+          <div class="emision__info">
+            <p class="emision__kicker" data-i18n="emiKicker">Transmisión interceptada</p>
+            <h3 class="emision__titulo" id="emisionTitulo" data-i18n="emiTitulo">Registro 001 · <span>Cliente Nº 1</span></h3>
+            <p class="emision__texto" data-i18n="emiTexto">Recuperada de la red interna después del incidente. La empresa niega que sea auténtica.</p>
+          </div>
+          <div class="emision__pista">
+            <div class="emision__onda" id="emisionOnda" role="slider" tabindex="0" aria-label="Posición de la grabación" aria-valuemin="0" aria-valuemax="169" aria-valuenow="0" aria-valuetext="0:00 de 2:49">
+              <canvas id="emisionLienzo" aria-hidden="true"></canvas>
+            </div>
+            <div class="emision__pie">
+              <span class="emision__tiempo"><b id="emisionAhora">00:00</b> / 02:49</span>
+              <button type="button" class="emision__mudo" id="emisionMudo" aria-pressed="false">Silenciar</button>
+            </div>
+          </div>
+        </div>
+        <audio id="emisionAudio" preload="none" src="assets/audio/registro-001.mp3?v=6be5577e"></audio>
+      </div>
+
+      <div class="detras__sede">
+        <div class="plano">
+          <div class="plano__barra">
+            <div class="plano__plantas" role="tablist" aria-label="Plantas de la sede">
+              <button type="button" role="tab" class="plano__planta" data-planta="p2" aria-selected="false" data-i18n="emP2">Planta 2 <small>Próximamente</small></button>
+              <button type="button" role="tab" class="plano__planta" data-planta="baja" aria-selected="true" data-i18n="emPB">Planta baja</button>
+              <button type="button" role="tab" class="plano__planta" data-planta="sotano" aria-selected="false" data-i18n="emSotano">Sótano</button>
+            </div>
+            <p class="plano__ruta" id="planoRuta">Sede › <b>Planta baja</b></p>
+          </div>
+          <div class="maqueta" id="maqueta">
+            <div class="maqueta__escala" aria-hidden="true">
+              <div class="maqueta__suelo"></div>
+            </div>
+            <svg class="maqueta__hits" aria-label="Plano de la sede"></svg>
+          </div>
+        </div>
+        <div class="sede__ficha" aria-live="polite">
+          <p class="sede__cab" data-i18n="emPlano">Plano de la sede</p>
+          <p class="sede__nivel" id="salaNivel">Planta baja</p>
+          <h3 id="salaNombre">Planta baja</h3>
+          <p id="salaTexto"></p>
+          <ul class="sede__dentro" id="salaDentro" hidden></ul>
+          <p class="sede__pista" id="salaPista"></p>
+          <button type="button" class="sede__volver" id="salaVolver" hidden data-i18n="emVolver">← Volver a la planta</button>
+        </div>
+      </div>
+
+    </section>
+
     <section class="strip solo-es">
       <p data-i18n="strip"><b>Novedad en 2Toxic RP (Hogwarts Legacy): la Alpha.</b> Para participar, aprueba el examen de whitelist y envía la ficha de tu personaje.</p>
       <a class="btn" href="admision.html" data-i18n="stripBtn">Hacer la whitelist</a>
@@ -122,6 +210,8 @@
   <script src="js/site.js?v=92ed1fb1" defer></script>
   <script src="js/venom.js?v=382f2eb6" defer></script>
   <script src="js/inicio.js?v=178c6a88" defer></script>
-  <script src="js/idioma.js?v=4dc19730" defer></script>
+  <script src="js/idioma.js?v=2f66eb01" defer></script>
+  <script src="js/detras.js?v=6cb80e62" defer></script>
+  <script src="js/emision.js?v=a40a3d19" defer></script>
 </body>
 </html>
