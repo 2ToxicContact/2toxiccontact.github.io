@@ -2678,3 +2678,37 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 .gac-aviso { position: fixed; left: 50%; bottom: 26px; z-index: 60; padding: 10px 18px; border-radius: 3px; background: #1e1810; color: #f1e6c8; font: 400 16px/1.3 var(--f-book); box-shadow: 0 12px 30px rgba(0,0,0,.4); opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .25s, transform .25s; }
 .gac-aviso.is-on { opacity: 1; transform: translate(-50%, 0); }
 @media print { .lect, .guia, .gac-aviso, .ancla, .lectura-min { display: none !important; } }
+
+/* ---------- Gestión · ToxCard y editor de fichas (actualizacion-32.sql) ---------- */
+.gpips { display: inline-flex; gap: 3px; vertical-align: middle; }
+.gpips i { width: 13px; height: 5px; background: rgba(217,223,226,.14); clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 100%); }
+.gpips i.on { background: var(--venom); }
+.is-peligro .gpips i.on { background: #ff8a73; }
+.tbl tr.is-tox0 td { background: rgba(255,108,84,.05); }
+.tbl tr.is-tox0 td:nth-child(1) b, .tbl tr.is-tox0 td:nth-child(4) { color: #ff8a73; }
+.gtox__estado { margin: 4px 0 8px; font-size: 14.5px; }
+.gtox__cola { margin: 0 0 10px; font-size: 13px; color: #97a196; }
+.gtox__cola span { display: inline-block; margin: 0 6px 4px 0; padding: 2px 8px; background: rgba(255,255,255,.06); font-family: var(--f-mono); font-size: 12px; }
+.gtox__cola span.is-err { background: rgba(255,108,84,.14); color: #ffb4a8; }
+.gtox__form { margin: 6px 0 4px; }
+.gtox__form textarea { width: 100%; min-height: 64px; padding: 9px 11px; margin-top: 4px; }
+.gtox__form select { margin-left: 8px; padding: 8px 10px; }
+.gtox__hist summary { cursor: pointer; color: #c9d1c6; font-size: 14px; padding: 6px 0; }
+.gtox__movs { list-style: none; margin: 6px 0 0; padding: 0; }
+.gtox__movs li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.07); font-size: 14px; }
+.gtox__movs b { font: 700 13px var(--f-mono); text-align: center; color: #97a196; }
+.gtox__movs b.mas { color: var(--venom); }
+.gtox__movs b.menos { color: #ff8a73; }
+.gtox__movs small { display: block; color: #7f897c; font-family: var(--f-mono); font-size: 12px; }
+.gtox__movs em { color: #97a196; }
+.gtox__movs li.is-anulada b, .gtox__movs li.is-anulada span > :not(small):not(em) { text-decoration: line-through; opacity: .6; }
+.gtox__tbl td small { color: #7f897c; }
+.fed { flex-basis: 100%; margin: 8px 0 6px; padding: 14px 16px; border: 1px solid rgba(132,245,77,.25); background: rgba(0,0,0,.25); }
+.fed__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; margin-bottom: 14px; }
+.fed__c { display: grid; gap: 5px; font-size: 13px; color: #aab4a7; min-width: 0; }
+.fed__c--ancho { grid-column: 1 / -1; }
+.fed__c input, .fed__c select, .fed__c textarea { width: 100%; padding: 9px 11px; font: 400 14.5px/1.5 var(--f-body); }
+.admin { width: 100%; }   /* sin esto, la fila de pestañas ensanchaba la página en pantallas medianas */
+/* menú de 2Toxic RP con «ToxCard»: que no se parta en dos líneas en pantallas medianas */
+.nav--rp .nav__links a, .nav--rp .btn, .nav__proyecto small { white-space: nowrap; }
+@media (min-width: 821px) and (max-width: 1000px) { .nav--rp .nav__links { gap: 18px; } .nav--rp .nav__proyecto small { letter-spacing: .08em; } }
