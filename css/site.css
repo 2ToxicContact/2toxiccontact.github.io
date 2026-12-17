@@ -2351,9 +2351,8 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 
 /* ===================== minijuegos del Espejo (js/juegos.js) ===================== */
 .pi { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; flex: none; }
-.pi--muestra { display: inline-block; width: 22px; height: 22px; border-radius: 4px; flex: none; background: var(--a); box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
-/* el «vivario de bolsillo»: marco de latón con la pantalla */
-.viv { display: grid; gap: 12px; }
+/* la Criatura a color (16/12): marco de latón, pantalla de píxeles y botones con sus iconos a color */
+.viv { display: grid; gap: 12px; --viv-boton: linear-gradient(#352a48, #251d33); --viv-borde: rgba(240,213,138,.2); }
 .viv__marco { padding: 12px 12px 10px; border-radius: 26px 26px 18px 18px;
   background: radial-gradient(120% 80% at 30% 0%, #6b4a22, #3a2610 60%, #24170a);
   box-shadow: inset 0 0 0 2px #c9a14f, inset 0 0 0 5px #3a2610, inset 0 0 0 6px rgba(240,213,138,.35), 0 10px 26px rgba(0,0,0,.45); }
@@ -2361,66 +2360,112 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 .viv__cab > b { font: 400 21px/1.1 var(--f-fell); }
 .viv__cab > span { font-size: 12px; color: #d7c08a; }
 .viv__chispas { margin-left: auto; font: 600 13px var(--f-mono); color: #ffe9a8 !important; }
-.viv__lcd, .basi__lcd { position: relative; padding: 8px; border-radius: 12px; background: #1b1510;
+.viv__lcd, .basi__lcd { position: relative; padding: 6px; border-radius: 12px; background: #1b1424;
   box-shadow: inset 0 3px 8px rgba(0,0,0,.8), 0 0 0 1px rgba(240,213,138,.25); }
-.viv__lcd canvas, .basi__lcd canvas { display: block; width: 100%; height: auto; border-radius: 4px; image-rendering: pixelated; touch-action: none; cursor: pointer; }
+.basi__lcd { padding: 8px; background: #1b1510; }
+.viv__lcd canvas, .basi__lcd canvas { display: block; width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.viv__lcd canvas { aspect-ratio: 160 / 96; }
+.basi__lcd canvas { border-radius: 4px; }
 .viv__msg { min-height: 1.4em; margin: 8px 6px 0; font: 600 13px/1.35 var(--f-mono); color: #f4e3b2; text-align: center; }
-.viv__acc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.viv__acc button { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border: 0; border-radius: 14px; cursor: pointer;
-  background: linear-gradient(#2c3a2c, #1d271d); color: #e9efe6; font: 600 11.5px var(--f-body); box-shadow: inset 0 0 0 1px rgba(240,213,138,.22), 0 2px 0 #0d130d; }
-.viv__acc button:hover { background: linear-gradient(#36483a, #24302a); }
+.viv .vi { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; flex: none; }
+.viv__acc { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.viv__acc button { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 62px; padding: 8px 2px 7px; border: 0; border-radius: 13px; cursor: pointer;
+  background: var(--viv-boton); color: #efe6f6; font: 600 11px var(--f-body); letter-spacing: -.01em; box-shadow: inset 0 0 0 1px var(--viv-borde), 0 2px 0 #120d19; touch-action: manipulation; }
+.viv__acc button:hover { background: linear-gradient(#433558, #2e2440); }
 .viv__acc button:active { transform: translateY(1px); box-shadow: inset 0 0 0 1px rgba(240,213,138,.3); }
-.viv__acc button .pi { color: #f0d58a; }
-.viv__acc button.is-aviso::after { content: ''; position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b; box-shadow: 0 0 0 2px #1d271d; animation: viv-latido 1s infinite; }
+.viv__acc button.is-on { box-shadow: inset 0 0 0 2px #f0d58a, 0 2px 0 #120d19; }
+.viv__acc button.is-aviso::after { content: ''; position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b; box-shadow: 0 0 0 2px #251d33; animation: viv-latido 1s infinite; }
 .viv__acc.is-juego { grid-template-columns: 1fr 1fr 80px; }
-.viv__acc.is-juego button { padding: 16px 4px; font-size: 13px; }
+.viv__acc.is-juego button { min-height: 58px; font-size: 13px; }
+.viv__acc.is-salta { grid-template-columns: 1fr 80px; }
+.viv__acc.is-uno { grid-template-columns: 1fr; }
 @keyframes viv-latido { 50% { transform: scale(1.35); } }
-.viv__panel { padding: 12px; border-radius: 14px; background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(240,213,138,.16); }
+@media (prefers-reduced-motion: reduce) { .viv__acc button.is-aviso::after { animation: none; } }
+.viv__panel { padding: 12px; border-radius: 14px; background: linear-gradient(rgba(53,42,72,.55), rgba(27,20,36,.55)); box-shadow: inset 0 0 0 1px rgba(240,213,138,.16); }
 .viv__panel .sub { margin-top: 0; }
+.viv__panel .sub ~ .sub { margin-top: 14px; }
 .viv__panel .sub small { float: right; font: 600 12px var(--f-mono); color: #ffe9a8; }
-.viv__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 8px; }
-.viv__lista button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 10px; border: 0; border-radius: 12px; text-align: left; cursor: pointer;
-  background: rgba(255,255,255,.06); color: #e9efe6; font: 13px var(--f-body); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-.viv__lista button .pi, .viv__lista button .pi--muestra { grid-row: span 2; color: #f0d58a; }
-.viv__lista button small { color: #aab4a7; font-size: 11.5px; }
+.viv__panel > .mbtn { margin-top: 10px; }
+.viv__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.viv__lista button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 10px; border: 0; border-radius: 12px; text-align: left; cursor: pointer;
+  background: rgba(255,255,255,.06); color: #efe6f6; font: 13px var(--f-body); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.viv__lista button:hover:not(:disabled) { background: rgba(240,213,138,.1); }
+.viv__lista button .vi { grid-row: span 2; }
+.viv__lista button small { color: #b4aac2; font-size: 11.5px; }
 .viv__lista button.is-on { box-shadow: inset 0 0 0 2px #f0d58a; }
 .viv__lista button:disabled { opacity: .45; cursor: not-allowed; }
-.viv__tienda .tienda__it .pi, .viv__tienda .pi--muestra { color: #f0d58a; }
-.viv__estado { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; }
-.viv__estado dt { color: #aab4a7; font-size: 13px; }
+.viv__tienda .tienda__it .vi { width: 28px; height: 28px; }
+.viv__estado { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 10px; }
+.viv__estado dt { color: #b4aac2; font-size: 13px; }
 .viv__estado dd { margin: 0; font-weight: 600; }
+.viv__estado small { color: #b4aac2; font-weight: 400; }
 .viv__cor { display: inline-flex; gap: 4px; vertical-align: middle; }
 .viv__cor i { width: 16px; height: 14px; background: rgba(255,255,255,.12);
   clip-path: polygon(14% 0, 43% 0, 50% 14%, 57% 0, 86% 0, 100% 21%, 100% 50%, 50% 100%, 0 50%, 0 21%); }
 .viv__cor i.is-on { background: #ff7a8a; }
-/* Criatura, fase 3: minijuegos, vínculo, logros y bestiario (12/12) */
+.viv__alerta { margin: 0 0 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255,107,107,.12); box-shadow: inset 0 0 0 1px rgba(255,107,107,.35); color: #ffd0d0; font-size: 13px; }
 .viv__jhud { margin: 8px 6px 0; font: 600 12.5px var(--f-mono); color: #ffe9a8; text-align: center; }
 .viv__jhud[hidden] { display: none; }
-.viv__acc.is-salta { grid-template-columns: 1fr 80px; }
-.viv__acc.is-juego button:focus-visible, .viv__mas button:focus-visible, .viv__lista button:focus-visible { outline: 2px solid #f0d58a; outline-offset: 2px; }
+.viv__acc.is-juego button:focus-visible, .viv__acc button:focus-visible, .viv__mas button:focus-visible, .viv__lista button:focus-visible,
+.viv__fichas button:focus-visible, .viv__tintes button:focus-visible, .viv__tabs button:focus-visible { outline: 2px solid #f0d58a; outline-offset: 2px; }
 .viv__vin { display: flex; align-items: center; gap: 10px; }
 .viv__vin > span { position: relative; flex: 1; max-width: 140px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
 .viv__vin > span i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, #ff9aa8, #ff6b81); }
-.viv__mas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.viv__mas button { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border: 0; border-radius: 12px; cursor: pointer;
-  background: rgba(255,255,255,.05); color: #f4e3b2; font: 600 13.5px var(--f-body); box-shadow: inset 0 0 0 1px rgba(240,213,138,.18); }
+.viv__vin > span i.is-vida { background: linear-gradient(90deg, #b8daf4, #f0d58a); }
+.viv__mas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.viv__mas button { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 0 8px; padding: 9px 10px; border: 0; border-radius: 12px; cursor: pointer; text-align: left;
+  background: rgba(255,255,255,.05); color: #f4e3b2; font: 600 13px var(--f-body); box-shadow: inset 0 0 0 1px rgba(240,213,138,.18); }
+.viv__mas button .vi { grid-row: span 2; width: 26px; height: 26px; }
 .viv__mas button:hover { background: rgba(240,213,138,.1); }
 .viv__mas b { font: 700 12px var(--f-mono); color: #ffe9a8; }
 .viv__logros, .viv__best { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
 .viv__logros li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
 .viv__logros li > span:nth-child(2) { display: grid; }
-.viv__logros small, .viv__best small { color: #aab4a7; font-size: 11.5px; }
+.viv__logros small, .viv__best small { color: #b4aac2; font-size: 11.5px; }
 .viv__marca { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(240,213,138,.35); color: #1a1209; font-size: 12px; font-weight: 700; }
 .viv__logros li.is-si .viv__marca { background: #f0d58a; box-shadow: none; }
-.viv__logros li:not(.is-si) b { color: #cfd6cb; }
+.viv__logros li:not(.is-si) b { color: #d6cfe0; }
 .viv__premio { font: 600 12px var(--f-mono); color: #ffe9a8; white-space: nowrap; }
 .viv__logros li.is-si .viv__premio { color: #84f54d; font-family: var(--f-body); }
-.viv__best li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
-.viv__best .pi { width: 44px; height: 44px; padding: 5px; border-radius: 8px; background: #c7d1bd; color: #141414; box-sizing: border-box; }
+.viv__best { margin-top: 8px; }
+.viv__best li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); }
+.viv__ret { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; border-radius: 10px; background: radial-gradient(circle at 50% 60%, rgba(240,213,138,.16), rgba(0,0,0,.2) 70%); }
 .viv__best li > span { display: grid; gap: 1px; }
-.viv__best .viv__nota { margin-top: 3px; color: #dfe5db; font-size: 12.5px; line-height: 1.4; }
-.viv__best li.is-oculta .pi { background: rgba(255,255,255,.08); color: rgba(240,213,138,.22); }
-.viv__best li.is-oculta b { color: #8d978b; font-weight: 500; }
+.viv__best .viv__nota { margin-top: 3px; color: #e6def0; font-size: 12.5px; line-height: 1.4; }
+.viv__best li.is-oculta b { color: #9a90a8; font-weight: 500; }
+.viv__best li.is-oculta .viv__ret { background: rgba(0,0,0,.25); }
+.viv__colores { display: flex; gap: 6px; margin-top: 6px; }
+.viv__colores img, .viv__colores i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: rgba(0,0,0,.28); object-fit: contain; image-rendering: pixelated; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.viv__colores i { font: 700 13px var(--f-mono); font-style: normal; color: rgba(240,213,138,.4); }
+/* el libro: «?» para lo que falta y el shiny, especial (17/12) */
+.viv__ret--q { display: grid; place-items: center; font: 800 34px/1 var(--f-mono); color: rgba(240,213,138,.42); background: rgba(0,0,0,.28) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.viv__best li.is-shiny { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(248,216,96,.17), rgba(255,255,255,.03) 48%, rgba(186,150,255,.14));
+  box-shadow: inset 0 0 0 1px rgba(248,216,96,.6), 0 0 20px rgba(248,216,96,.12); }
+.viv__best li.is-shiny::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,246,214,.22) 50%, transparent 65%);
+  transform: translateX(-100%); animation: viv-destello 3.2s ease-in-out infinite; }
+.viv__best li.is-shiny .viv__ret { background: radial-gradient(circle at 50% 55%, rgba(255,236,150,.5), rgba(248,216,96,.06) 70%); box-shadow: inset 0 0 0 2px #f0d58a; }
+.viv__shiny { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; vertical-align: 1px; font: 800 10px var(--f-body); letter-spacing: .06em; text-transform: uppercase;
+  color: #2a1d08; background: linear-gradient(90deg, #f0d58a, #fff3c4, #f0d58a); box-shadow: 0 0 10px rgba(248,216,96,.45); }
+.viv__colores img.is-shiny { background: radial-gradient(circle, rgba(255,236,150,.45), rgba(248,216,96,.1) 70%); box-shadow: inset 0 0 0 2px #f0d58a, 0 0 10px rgba(248,216,96,.5); }
+@keyframes viv-destello { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .viv__best li.is-shiny::after { animation: none; display: none; } }
+.viv__pags, .viv__pie { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.viv__pie { justify-content: flex-end; }
+.viv__tabs { display: flex; padding: 3px; margin-bottom: 12px; border-radius: 11px; background: rgba(0,0,0,.35); }
+.viv__tabs button { flex: 1; padding: 7px 6px; border: 0; border-radius: 8px; background: none; color: #c4bad2; cursor: pointer; font: 500 12.5px var(--f-body); }
+.viv__tabs button[aria-selected="true"] { background: rgba(240,213,138,.16); color: #ffe9a8; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.viv__fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.viv__fichas button { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 4px 7px; border: 0; border-radius: 10px; cursor: pointer;
+  background: rgba(255,255,255,.06); color: #efe6f6; font: 11.5px/1.2 var(--f-body); text-align: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.viv__fichas button:hover:not(:disabled) { background: rgba(240,213,138,.1); }
+.viv__fichas button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #f0d58a; }
+.viv__fichas button:disabled { opacity: .45; cursor: not-allowed; }
+.viv__fichas img { height: 40px; max-width: 72px; object-fit: contain; image-rendering: pixelated; }
+.viv__fichas small { font: 600 11px var(--f-mono); color: #ffe9a8; }
+.viv__tintes { display: flex; flex-wrap: wrap; gap: 8px; }
+.viv__tintes button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
+.viv__tintes button[aria-pressed="true"] { box-shadow: 0 0 0 2px #1b1424, 0 0 0 4px #f0d58a; }
+.viv .hint { color: #a89eb6; }
 /* el Basilisco */
 .basi { display: grid; gap: 10px; }
 .basi__hud { display: flex; justify-content: space-between; font: 600 13px var(--f-mono); color: #d7c08a; }
