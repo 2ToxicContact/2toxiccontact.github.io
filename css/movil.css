@@ -1,5 +1,5 @@
 /* =========================================================
-   El móvil de 2Toxic (Mi Espejo en la web)
+   Mi Espejo de 2Toxic: un espejo de mano (antes, un móvil)
    Diseño propio: cristal oscuro, acento veneno de la marca y
    una familia de color por categoría de apps.
    Va después de site.css y solo toca lo que está dentro de .phone.
@@ -7,18 +7,8 @@
 .phone { --acc: var(--venom, #84f54d); --tinta: #0a0d0b; --fondo: #07090a; --panel: #141917; --linea: rgba(255,255,255,.07); --gris: #8d978b;
   display: flex; justify-content: center; min-width: 0; }
 
-/* ---------- carcasa ---------- */
-.phone__body { position: relative; width: min(392px, calc(100vw - 28px)); height: clamp(640px, calc(100svh - 110px), 820px); padding: 11px; border-radius: 60px;
-  background: linear-gradient(150deg, #353c37 0%, #111513 22%, #0b0e0c 60%, #262c28 100%);
-  box-shadow: 0 0 0 1.5px #434b45, 0 0 0 3.5px #070908, 0 50px 90px -30px rgba(0,0,0,.9), 0 0 80px -20px color-mix(in srgb, var(--acc) 22%, transparent); }
-.phone__body::before { content: ""; position: absolute; inset: 4px; border-radius: 56px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); pointer-events: none; }
-.phone__btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #1a1e1b, #4a524c); }
-.phone__btn--a { left: -4px; top: 128px; height: 30px; }
-.phone__btn--b { left: -4px; top: 178px; height: 58px; }
-.phone__btn--c { left: -4px; top: 246px; height: 58px; }
-.phone__btn--d { right: -4px; top: 196px; height: 92px; border-radius: 0 2px 2px 0; }
-
-.phone__screen { position: relative; height: 100%; overflow: hidden; isolation: isolate; border-radius: 49px; background-color: var(--fondo); transition: background .4s ease; }
+/* ---------- el espejo de mano: ver «Mi Espejo» al final ---------- */
+.phone__screen { position: relative; height: 100%; overflow: hidden; isolation: isolate; background-color: var(--fondo); transition: background .4s ease; }
 
 /* fondos de pantalla: todos dibujados con CSS (ninguna imagen que descargar) */
 .phone__screen, .wp--veneno { background:
@@ -60,18 +50,9 @@
 .phone__screen::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("../assets/emblem.webp") center 62% / 58% no-repeat; opacity: .045; filter: grayscale(1); }
 
 /* barra de estado, isla y barra de inicio */
-.pstatus { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 50px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 30px 0; color: #fff; font: 600 15px/1 var(--f-body); pointer-events: none; }
-.pstatus__isla { display: grid; place-items: center; width: 116px; height: 34px; border-radius: 20px; background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
-.pstatus__isla img { width: 18px; height: auto; opacity: .8; }
-.pstatus__ic { justify-self: end; display: flex; align-items: center; gap: 6px; }
-.pstatus__ic svg { height: 11px; width: auto; fill: currentColor; }
-.pstatus__ic b { font: 700 11px/1 var(--f-brand); letter-spacing: .06em; color: var(--acc); }
-.phome { position: absolute; z-index: 6; bottom: 4px; left: 50%; width: 140px; height: 22px; margin-left: -70px; padding: 0; border: 0; background: none; cursor: pointer; }
-.phome::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 6px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.72); }
-.phome:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 6px; }
 
 /* aviso que baja de arriba */
-.pbanner { position: absolute; z-index: 7; top: 52px; left: 10px; right: 10px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 22px; cursor: pointer; color: #fff;
+.pbanner { position: absolute; z-index: 7; top: calc(var(--tope, 52px) + 6px); left: 10px; right: 10px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 22px; cursor: pointer; color: #fff;
   background: rgba(30,35,32,.9); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 14px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08); animation: pbanner-in .35s cubic-bezier(.2,.9,.3,1.2); }
 .pbanner[hidden] { display: none; }
 .pbanner.is-out { animation: pbanner-out .3s ease-in forwards; }
@@ -84,10 +65,10 @@
 
 /* ---------- pantalla ---------- */
 .phone .screen { position: absolute; inset: 0; display: flex; flex-direction: column; color: #eef3ec; font: 400 15px/1.45 var(--f-body); }
-.phone .screen .view { flex: 1; overflow: auto; padding: 12px 16px 34px; scrollbar-width: none; }
+.phone .screen .view { flex: 1; overflow: auto; padding: 12px 16px 22px; scrollbar-width: none; }
 .phone .screen .view::-webkit-scrollbar { display: none; }
-.phone .screen.is-home .view, .phone .screen.is-welcome .view { padding-top: 56px; }
-.phone .mbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 50px 10px 8px; border-bottom: 1px solid var(--linea); background: rgba(7,9,10,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.phone .screen.is-home .view, .phone .screen.is-welcome .view { padding-top: 10px; }
+.phone .mbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 8px 10px 8px; border-bottom: 1px solid var(--linea); background: rgba(7,9,10,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .phone .mbar h2 { margin: 0; text-align: center; font: 600 17px/1.2 var(--f-body); color: #fff; }
 .phone .mbar__back { width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--acc); font-size: 32px; line-height: 1; cursor: pointer; }
 .phone .mbar__back:hover { background: rgba(255,255,255,.06); }
@@ -162,7 +143,7 @@
 .pform__err { min-height: 1em; margin: 0; color: #ff8a98; font-size: 13px; }
 .pbuscar input { width: 100%; margin: 2px 0 8px; padding: 9px 14px; border: 0; border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; font: 400 15px var(--f-body); }
 .pbuscar input:focus { outline: 1px solid var(--acc); }
-.pfab { position: absolute; z-index: 3; right: 18px; bottom: 34px; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 18px; background: var(--acc); color: var(--tinta); cursor: pointer;
+.pfab { position: absolute; z-index: 3; right: 18px; bottom: 22px; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 18px; background: var(--acc); color: var(--tinta); cursor: pointer;
   box-shadow: 0 12px 26px rgba(0,0,0,.55), 0 0 26px color-mix(in srgb, var(--acc) 28%, transparent); }
 .pfab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .pfab:hover { background: color-mix(in srgb, var(--acc) 72%, #fff); }
@@ -224,12 +205,9 @@
 .phoja__t { margin: 0 0 8px; font-weight: 600; text-align: center; color: #fff; }
 @keyframes phoja-in { from { transform: translateY(100%); } }
 
-/* ---------- en el móvil de verdad: a pantalla completa ---------- */
+/* ---------- en un móvil de verdad: el espejo a todo lo ancho ---------- */
 @media (max-width: 520px) {
   .phone { width: 100%; }
-  .phone__body { width: 100%; height: calc(100svh - 70px); min-height: 560px; padding: 0; border-radius: 26px; box-shadow: 0 0 0 1px #232925; }
-  .phone__body::before, .phone__btn { display: none; }
-  .phone__screen { border-radius: 26px; }
   .phone .app svg, .phone .app[data-app="amortentia"] svg { width: 54px; height: 54px; padding: 13px; border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -334,7 +312,7 @@
 .phone svg.ph { fill: currentColor !important; stroke: none !important; }
 .phone .app svg.ph { padding: 13px; }
 .phone .apps--5 .app svg.ph { padding: 11px; }
-.phone .screen.is-home .view { display: flex; flex-direction: column; overflow: hidden; padding: 50px 0 24px; }
+.phone .screen.is-home .view { display: flex; flex-direction: column; overflow: hidden; padding: 8px 0 14px; }
 .mhome { display: flex; flex-direction: column; flex: 1; min-height: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ppaginas { display: flex; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .ppaginas::-webkit-scrollbar { display: none; }
@@ -391,7 +369,7 @@ input.pcarpeta__n:focus { outline: 2px solid var(--acc); }
 .pmas-ic { display: none; }
 
 /* modo edición: las apps tiemblan */
-.pedicion { display: none; position: absolute; z-index: 5; top: 50px; left: 14px; right: 14px; justify-content: space-between; }
+.pedicion { display: none; position: absolute; z-index: 5; top: 6px; left: 14px; right: 14px; justify-content: space-between; }
 .pedicion__b { padding: 6px 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; font: 600 13px var(--f-body); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .pedicion__b--ok { background: var(--acc); color: var(--tinta); }
 .is-editing .pedicion { display: flex; }
@@ -707,3 +685,330 @@ input.pcarpeta__n:focus { outline: 2px solid var(--acc); }
 .prango input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
 .prango input[type=range]:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .psonpop { animation: none; } }
+
+/* =========================================================
+   Mi Espejo: espejo de mano de latón dorado (ilustración de Carmen, 17/12).
+   assets/espejo.webp sale de herramientas/espejo-imagen.py (1556 x 3954, cristal rectangular y engaste vacíos);
+   las posiciones de aquí son % de esa imagen. La pantalla se compone a 330 x 620 (unidades de diseño)
+   y se escala al cristal con zoom (--z lo pone espejo.js en .espejo__cuerpo).
+   ========================================================= */
+.mirror-page:has(.espejo) { padding-top: clamp(18px, 3vw, 28px); }
+.espejo { --acc: #e2c27c; --ew: min(560px, calc((100svh - 100px) / 1.64)); align-self: start; flex-direction: column; align-items: center;
+  /* paleta del espejo: oro viejo, cristal ahumado; el verde de la marca, solo en detalles */
+  --oro: #e2c27c; --oro-claro: #f6e3b0; --oro-hilo: rgba(226,194,124,.16); --venom: #84f54d;
+  --tinta: #1c1307; --fondo: #0b0a08; --panel: #17140f; --linea: rgba(226,194,124,.13); --gris: #a99f8a; }
+.espejo__cuerpo { position: relative; z-index: 1; width: var(--ew); aspect-ratio: 1556 / 3954; }
+.espejo__marco { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 22px 26px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(214,170,80,.1)); }
+.espejo__cristal { position: absolute; left: 17.35%; top: 13.35%; width: 65.04%; height: 48.05%; zoom: var(--z, 1); --tope: 40px;
+  border-radius: 34px; background: #0b0a08;
+  -webkit-mask: url("../assets/espejo-cristal.png") 0 0 / 100% 100% no-repeat; mask: url("../assets/espejo-cristal.png") 0 0 / 100% 100% no-repeat; }
+/* fondo propio del espejo: cristal ahumado con la luz arriba a la izquierda y una bruma verde abajo */
+.wp--espejo { background:
+  radial-gradient(110% 55% at 16% 0%, rgba(255,238,200,.11), transparent 62%),
+  radial-gradient(90% 38% at 50% 104%, rgba(132,245,77,.08), transparent 70%),
+  radial-gradient(130% 90% at 50% 42%, #1b1812 0%, #0f0d0a 55%, #060504 100%); }
+
+/* ---- la interfaz: la del móvil de siempre (arriba la hora, cabecera de lado a lado, dock abajo) ---- */
+.phone.espejo .screen { color: #f1ead9; }
+.phone.espejo .screen.is-welcome .view { padding: 58px 22px 40px; }
+/* cabecera: barra de cristal ahumado, título grabado y un hilo de oro debajo */
+.phone.espejo .mbar { position: relative; grid-template-columns: 40px 1fr 40px; padding: var(--tope) 10px 9px; border: 0; background: linear-gradient(180deg, rgba(11,10,8,.9), rgba(11,10,8,.72)); }
+.phone.espejo .mbar::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 88%; height: 1px; translate: -50% 0; background: linear-gradient(90deg, transparent, rgba(226,194,124,.65), transparent); }
+.phone.espejo .mbar h2, .phone.espejo .mbar__t { font: 500 21px/1.1 var(--f-book); letter-spacing: .01em; color: var(--oro-claro); text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+.phone.espejo .mbar__t small { font: italic 400 12.5px/1.2 var(--f-book); letter-spacing: 0; color: #bfb194; }
+.phone.espejo .mbar__back { width: 34px; height: 34px; color: var(--oro); font-size: 26px; box-shadow: inset 0 0 0 1px rgba(226,194,124,.4); }
+.phone.espejo .mbar__back:hover, .phone.espejo .mbar__son:hover { background: rgba(226,194,124,.1); }
+.phone.espejo .mbar__son { width: 34px; height: 34px; color: var(--oro); }
+.phone.espejo .ic-aviso { margin: 0 0 12px; font: italic 400 12px/1.3 var(--f-book); letter-spacing: .01em; color: #cdbf9d; background: none; box-shadow: none; padding: 0 6px; }
+/* la hora, grabada en lo alto del cristal (en el inicio ya está el reloj grande) */
+.espejo__hora { position: absolute; z-index: 1; top: 21px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 10px; transform: translateY(-50%);
+  font: 500 16px/1 var(--f-book); letter-spacing: .16em; font-variant-numeric: lining-nums tabular-nums; color: rgba(240,228,198,.6); text-shadow: 0 1px 0 rgba(0,0,0,.55); pointer-events: none; transition: opacity .3s ease; }
+.espejo__hora::before, .espejo__hora::after { content: ""; width: 20px; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,228,198,.42)); }
+.espejo__hora::after { transform: scaleX(-1); }
+.espejo__cristal:has(.screen.is-home) .espejo__hora { opacity: 0; }
+/* reflejo del cristal */
+.espejo__reflejo { position: absolute; z-index: 9; inset: 0; pointer-events: none;
+  background: linear-gradient(122deg, rgba(255,250,235,.1) 0%, rgba(255,250,235,.03) 22%, transparent 34%, transparent 68%, rgba(255,250,235,.035) 80%, transparent 90%); }
+
+/* ---- estilo común de las apps dentro del espejo ---- */
+/* títulos con letra de libro; etiquetas de sección en oro */
+.phone.espejo .sub, .phone.espejo .pcat__t, .phone.espejo .pbib__t, .phone.espejo .pbib__cat > b { font: 600 11px/1.2 var(--f-body); letter-spacing: .18em; text-transform: uppercase; color: color-mix(in srgb, var(--oro) 80%, #fff); }
+.phone.espejo .pinfo__n, .phone.espejo .camino__t, .phone.espejo .welcome__title, .phone.espejo .matched__title, .phone.espejo .phoja__t, .phone.espejo .pcarpeta__n, .phone.espejo .plove-intro__t, .phone.espejo .cald__tit, .phone.espejo .basi__tit, .phone.espejo .pacerca b {
+  font-family: var(--f-book) !important; font-weight: 500; font-style: normal; letter-spacing: .01em; color: var(--oro-claro); }
+.phone.espejo .pinfo__n { font-size: 25px; }
+.phone.espejo .camino__t, .phone.espejo .welcome__title { font-size: 25px; }
+.phone.espejo .phoja__t { font-size: 19px; }
+.phone.espejo .welcome__text, .phone.espejo .camino__d { color: #d2c6a8; }
+/* superficies: cristal ahumado con un hilo de oro */
+.phone.espejo .pgrupo, .phone.espejo .pajyo, .phone.espejo .pyo, .phone.espejo .pbig, .phone.espejo .ev, .phone.espejo .post, .phone.espejo .camino__paso.is-now, .phone.espejo .payuda {
+  background: linear-gradient(180deg, rgba(255,244,214,.065), rgba(255,244,214,.03)); box-shadow: inset 0 0 0 1px var(--oro-hilo); }
+.phone.espejo .pgrupo, .phone.espejo .pajyo { border-radius: 16px; }
+.phone.espejo .pbig { color: var(--oro); }
+.phone.espejo .pbig:hover, .phone.espejo .pajyo:hover, .phone.espejo .prow:hover { background: rgba(226,194,124,.09); }
+.phone.espejo .prow__ic svg { border-radius: 50%; color: #f3d993;
+  background: radial-gradient(120% 120% at 32% 22%, color-mix(in srgb, var(--a1, #8e9690) 45%, #3a2a12), color-mix(in srgb, var(--a2, #2c322f) 30%, #0e0a05) 74%);
+  box-shadow: inset 0 0 0 1px rgba(243,217,147,.75), inset 0 0 0 2.5px rgba(0,0,0,.35); }
+.phone.espejo .row__main b, .phone.espejo .prow__t { color: #f4ecd9; }
+/* botones como joyas: oro bruñido; el fantasma, con un filo de oro */
+.phone.espejo .mbtn { border-radius: 999px; color: var(--tinta);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #fff), var(--acc) 55%, color-mix(in srgb, var(--acc) 78%, #000));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.25), 0 4px 12px rgba(0,0,0,.4); }
+.phone.espejo .mbtn:hover { filter: brightness(1.08); background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #fff), var(--acc) 55%, color-mix(in srgb, var(--acc) 78%, #000)); }
+.phone.espejo .mbtn--ghost, .phone.espejo .mbtn--ghost:hover { background: transparent; color: var(--acc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 50%, transparent); filter: none; }
+.phone.espejo .mbtn--ghost:hover { background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.phone.espejo .mbtn--discord { color: #fff; background: #5865f2; }
+/* campos */
+.phone.espejo .form input, .phone.espejo .form textarea, .phone.espejo .composer input, .phone.espejo select, .phone.espejo .pbuscar input {
+  border: 1px solid rgba(226,194,124,.2); border-radius: 14px; background: rgba(0,0,0,.3); color: #f6efdf; }
+.phone.espejo .pbuscar input::placeholder, .phone.espejo .form input::placeholder, .phone.espejo .composer input::placeholder { color: #8f8673; }
+.phone.espejo select option { background: #17140f; }
+/* el verde, solo en los detalles: avisos sin leer */
+.phone.espejo .badge { background: var(--venom); color: #0a0d0b; }
+.phone.espejo .app .badge { box-shadow: 0 0 0 2px #0b0a08, 0 0 10px rgba(132,245,77,.45); }
+.phone.espejo .pchat.is-new .row__side { color: var(--venom); }
+/* avatares con aro de oro */
+.phone.espejo .av { box-shadow: 0 0 0 1.5px rgba(226,194,124,.55), 0 3px 8px rgba(0,0,0,.4); }
+.phone.espejo .av--grupo { background: radial-gradient(circle at 35% 30%, #3f6b3a, #16301a); }
+/* conversación */
+.phone.espejo .msg { background: rgba(255,244,214,.07); box-shadow: inset 0 0 0 1px rgba(226,194,124,.12); }
+.phone.espejo .msg--me { background: linear-gradient(165deg, color-mix(in srgb, var(--acc) 72%, #fff), var(--acc)); box-shadow: none; color: var(--tinta); }
+.phone.espejo[data-burbuja="neutro"] .msg--me { background: #2d2820; color: #f4ecd9; }
+.phone.espejo .psis { background: none; font: italic 400 12.5px var(--f-book); color: #bfb194; }
+/* hojas, carpetas y avisos */
+.phone.espejo .phoja__panel { background: linear-gradient(180deg, #1d1912, #121009); }
+.phone.espejo .pcarpeta__panel { background: rgba(255,244,214,.09); box-shadow: inset 0 0 0 1px var(--oro-hilo); }
+.phone.espejo input.pcarpeta__n { width: auto; max-width: 80%; margin-inline: auto; padding: 2px 6px 4px; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 rgba(226,194,124,.55); }
+.phone.espejo input.pcarpeta__n:focus { outline: 0; box-shadow: inset 0 -1.5px 0 var(--oro-claro); }
+.phone.espejo .pcarpeta__ayuda { font: italic 400 13px/1.35 var(--f-book); color: #cfc3a6; }
+.phone.espejo .maviso__caja { background: linear-gradient(180deg, #1d1912, #121009); }
+
+/* tablón: la fecha como una etiqueta de pergamino y el texto a todo lo ancho */
+.phone.espejo .ev { display: block; padding: 12px 13px; border-radius: 16px; }
+.phone.espejo .ev--oficial { box-shadow: inset 0 0 0 1px rgba(226,194,124,.45); }
+.phone.espejo .ev__dia { float: left; width: 44px; margin: 0 10px 4px 0; padding: 5px 0 6px; border-radius: 10px; background: linear-gradient(180deg, #f6e8c4, #dcc28a); color: #2a1d0a; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.phone.espejo .ev__dia small { color: #8f1f27; }
+.phone.espejo .ev__dia b { font: 600 21px/1.1 var(--f-book); }
+.phone.espejo .ev h3 { font: 500 19px/1.15 var(--f-book) !important; color: var(--oro-claro); }
+.phone.espejo .ev__meta { font-size: 12px; }
+.phone.espejo .ev__txt { clear: both; padding-top: 4px; font-size: 13.5px; color: #e4dac3; }
+.phone.espejo .ev__pie { clear: both; flex-wrap: wrap; }
+.phone.espejo .ev__pie .ev__meta { flex: 1 1 100%; }
+.phone.espejo .ev__tag { background: rgba(226,194,124,.16); color: var(--oro); }
+/* retratos */
+.phone.espejo .post { margin: 0 0 14px; border-radius: 16px; overflow: hidden; }
+.phone.espejo .post header small { white-space: nowrap; }
+.phone.espejo .post__autor { font-family: var(--f-book); font-size: 16px; color: var(--oro-claro); }
+/* amortentia y demás portadas de app: medallón */
+.phone.espejo .plove-intro__ic svg { border-radius: 50%; box-shadow: 0 0 0 3px #0b0a08, 0 0 0 4.5px rgba(226,194,124,.75), 0 8px 18px rgba(0,0,0,.5); }
+
+/* las muestras de fondo, como espejitos ovalados */
+.phone.espejo .pfondo__m { aspect-ratio: 1 / 1.75; padding: 38px 16px 14px; gap: 4px; border-radius: 50%; box-shadow: 0 0 0 2px #0b0a08, 0 0 0 3.2px rgba(226,194,124,.5); }
+.phone.espejo .pfondo__m em { top: 16px; font: 500 15px/1 var(--f-book); }
+.phone.espejo .pfondo__m i { border-radius: 50%; }
+.phone.espejo .pfondo.is-on .pfondo__m { box-shadow: 0 0 0 2px #0b0a08, 0 0 0 4px var(--oro), 0 0 18px rgba(226,194,124,.35); }
+
+/* ajustes */
+.phone.espejo .pfila { flex-wrap: wrap; row-gap: 6px; color: #f1ead9; }
+.phone.espejo .pfila .pseg, .phone.espejo .pfila .pswitch { margin-left: auto; }
+.phone.espejo .pfila:has(.pswitch) { flex-wrap: nowrap; }
+.phone.espejo .pseg { background: rgba(0,0,0,.32); box-shadow: inset 0 0 0 1px var(--oro-hilo); }
+.phone.espejo .pseg button { color: #b9ae95; }
+.phone.espejo .pseg button.is-on { background: rgba(226,194,124,.2); color: var(--oro-claro); }
+.phone.espejo .pestilo { background: linear-gradient(180deg, rgba(255,244,214,.065), rgba(255,244,214,.03)); box-shadow: inset 0 0 0 1px var(--oro-hilo); }
+.phone.espejo .pestilo.is-on { box-shadow: inset 0 0 0 1.5px var(--oro); }
+.phone.espejo .pestilo__m { gap: 5px; padding: 8px 7px; }
+.phone.espejo .pestilo__m .app svg { width: 100%; height: auto; padding: 5px; box-shadow: 0 0 0 1px #0b0a08, 0 0 0 1.8px rgba(226,194,124,.6); }
+.phone.espejo .pestilo__m .app.t-grabado svg { box-shadow: inset 0 0 0 1px rgba(243,217,147,.85), 0 2px 4px rgba(0,0,0,.5); }
+.phone.espejo .pacentos { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
+.phone.espejo .pacento i { width: 30px; height: 30px; }
+.phone.espejo .pacento.is-on small { color: var(--oro-claro); }
+.phone.espejo .pdocksel .app svg { width: 44px; height: 44px; padding: 11px; }
+.phone.espejo .pdocksel .app.is-on svg { box-shadow: 0 0 0 2px #0b0a08, 0 0 0 3.5px var(--oro); }
+.phone.espejo .payuda p { color: #d6cbb0; }
+.phone.espejo .payuda b { color: var(--oro-claro); }
+/* apps que solo funcionan dentro del juego */
+.phone.espejo .closed { padding-top: 26px; }
+.phone.espejo .closed svg { width: 70px; height: 70px; padding: 18px; border-radius: 50%; stroke: var(--oro); background: radial-gradient(circle at 35% 25%, #2c261b, #0f0d09);
+  box-shadow: 0 0 0 2px #0b0a08, 0 0 0 3.5px rgba(226,194,124,.7), 0 8px 18px rgba(0,0,0,.5); }
+.phone.espejo .closed .lead-s { font: 500 20px/1.3 var(--f-book); letter-spacing: 0; color: var(--oro-claro); }
+.phone.espejo .hint { color: #a99f8a; }
+
+/* ---- iconos: medallas redondas con bisel de oro ----
+   «Grabado» (el de serie en el espejo) lleva el color de cada app como esmalte bajo el oro. */
+.phone.espejo .app { gap: 5px; font: 500 10.5px/1.15 var(--f-body); letter-spacing: -.01em; color: #efe6cf; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.phone.espejo .app svg { width: 52px; height: 52px; padding: 13px; border-radius: 50%;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -10px 16px rgba(0,0,0,.22), 0 0 0 2px #0b0a08, 0 0 0 3.2px rgba(226,194,124,.72), 0 6px 14px rgba(0,0,0,.55); }
+.phone.espejo .app.t-grabado svg { color: #f3d993;
+  background: radial-gradient(120% 120% at 32% 22%, color-mix(in srgb, var(--a1, #8e9690) 42%, #3a2a12), color-mix(in srgb, var(--a2, #2c322f) 30%, #0e0a05) 74%);
+  box-shadow: inset 0 0 0 1.5px rgba(243,217,147,.85), inset 0 0 0 4px rgba(0,0,0,.42), inset 0 0 0 5px rgba(243,217,147,.25), inset 0 8px 12px rgba(255,235,190,.08), 0 6px 14px rgba(0,0,0,.6); }
+.phone.espejo .app.t-cristal svg { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 2px #0b0a08, 0 0 0 3.2px rgba(226,194,124,.6), 0 6px 14px rgba(0,0,0,.35); }
+.phone.espejo .app.t-mono svg { color: var(--acc); background: radial-gradient(circle at 35% 25%, #2a2620, #0c0b09); }
+.phone.espejo .app .badge { left: calc(50% + 13px); }
+.phone.espejo .app .lock { top: 34px; left: calc(50% + 12px); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #14110b; color: var(--oro-claro); box-shadow: 0 0 0 1.2px rgba(226,194,124,.6); }
+.phone.espejo .app .lock svg, .phone.espejo .apps--5 .app .lock svg, .phone.espejo .screen.is-home .mdock .app .lock svg { width: 9px; height: 11px; padding: 0; border-radius: 0; background: none; box-shadow: none; filter: none; opacity: 1; fill: currentColor; stroke: none; }
+.phone.espejo .apps--5 .app .lock { top: 28px; left: calc(50% + 9px); }
+.phone.espejo .apps { gap: 10px 4px; }
+.phone.espejo .apps--5 .app svg { width: 44px; height: 44px; padding: 11px; }
+.phone.espejo .apps--5 .app .badge { left: calc(50% + 10px); }
+.phone.espejo .apps--3 .app svg { width: 60px; height: 60px; padding: 15px; }
+/* carpetas: un medallón con las apps en miniatura */
+.phone.espejo .pcarp__m { width: 52px; height: 52px; padding: 12px; gap: 2px; border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255,244,214,.22), rgba(255,244,214,.08));
+  box-shadow: 0 0 0 2px #0b0a08, 0 0 0 3.2px rgba(226,194,124,.72), 0 6px 14px rgba(0,0,0,.55); }
+.phone.espejo .pcarp__m { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px; padding: 10px; }
+.phone.espejo .pcarp__m i { width: 12px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px rgba(243,217,147,.45); }
+.phone.espejo .pcarp__m i:nth-child(n+5) { display: none; }
+.phone.espejo .apps--5 .pcarp__m i { width: 9px; }
+.phone.espejo .apps--5 .pcarp__m { width: 44px; height: 44px; padding: 8px; gap: 2px; }
+.phone.espejo .pbib__apps .app svg { width: 44px; height: 44px; padding: 11px; }
+/* la biblioteca y la página nueva empiezan bajo el arco del cristal */
+.phone.espejo .pbib__t { text-align: center; }
+.phone.espejo .pextra { border-color: rgba(226,194,124,.35); color: #d6cbb0; }
+
+/* ---- inicio: reloj arriba, las apps y el dock abajo ---- */
+.phone.espejo .screen.is-home .view { padding: 34px 0 12px; }
+.phone.espejo .pwidget { margin: 0 0 10px; }
+.phone.espejo .pwidget__hora { font: 500 52px/1 var(--f-book); letter-spacing: .01em; font-variant-numeric: lining-nums; color: #f6ead0; text-shadow: 0 2px 18px rgba(0,0,0,.7), 0 0 30px rgba(226,194,124,.18); }
+.phone.espejo .pwidget__fecha { margin-top: 4px; font: italic 400 14px/1.2 var(--f-book); color: #d3c6a6; }
+.phone.espejo .pwidget__fecha b { font-style: normal; font-family: var(--f-body); font-size: 11.5px; color: var(--venom); }
+.phone.espejo .pwidget--s { display: block; margin: 0 0 8px; text-align: center; }
+.phone.espejo .pwidget--s .pwidget__hora { font-size: 30px; }
+.phone.espejo .pwidget--s .pwidget__fecha { margin-top: 2px; font-size: 12.5px; }
+.phone.espejo .pwidgets { gap: 6px; margin-bottom: 12px; }
+.phone.espejo .home__num { font: 600 11.5px/1 var(--f-body); color: var(--oro); }
+.phone.espejo .ppag { padding-top: 2px; }
+.phone.espejo .is-editing .ppag { padding-top: 34px; }
+.phone.espejo .ppuntos button { background: rgba(226,194,124,.35); }
+.phone.espejo .ppuntos button.is-on { background: var(--oro-claro); }
+.phone.espejo .pbuscarpill { background: rgba(0,0,0,.32); box-shadow: inset 0 0 0 1px var(--oro-hilo); color: #e6dcc3; }
+.phone.espejo .screen.is-home .mdock { margin: 0 12px; min-height: 76px; padding: 10px 8px; border-radius: 26px; background: rgba(20,17,12,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(226,194,124,.2), 0 10px 24px rgba(0,0,0,.35); }
+.phone.espejo .screen.is-home .mdock.is-zona { box-shadow: inset 0 0 0 1.5px rgba(226,194,124,.75); }
+/* modo edición: los botones ocupan el sitio del reloj */
+.phone.espejo .pedicion { top: 38px; left: 18px; right: 18px; }
+.phone.espejo .pedicion__b { padding: 6px 13px; background: rgba(0,0,0,.4); color: #e6dcc3; box-shadow: inset 0 0 0 1px rgba(226,194,124,.35); }
+.phone.espejo .pedicion__b--ok { color: var(--tinta); background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #fff), var(--acc) 55%, color-mix(in srgb, var(--acc) 78%, #000)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.phone.espejo .pquita { top: -4px; left: calc(50% - 32px); background: #1d1912; color: var(--oro-claro); box-shadow: 0 0 0 1.5px rgba(226,194,124,.6); }
+.phone.espejo .mdock .pquita { left: calc(50% - 26px); }
+/* en formularios largos el botón de enviar se queda a la vista, sobre la curva de abajo */
+.phone.espejo .view:has(> form > .mbtn:last-child) { padding-bottom: 0; }
+.phone.espejo .view > form:has(> .mbtn:last-child) { padding-bottom: 14px; }
+.phone.espejo .view form > .mbtn:last-child { position: sticky; bottom: 8px; z-index: 2; box-shadow: 0 -10px 22px 6px rgba(11,10,8,.75); }
+.phone.espejo .pmas-btn { background: rgba(0,0,0,.35); color: var(--oro-claro); box-shadow: inset 0 0 0 1px rgba(226,194,124,.45); }
+/* «juego»: una cinta sobre el borde de abajo del medallón (arriba chocaba con el «−» de edición) */
+.phone.espejo .app .tag-juego { top: auto; bottom: 14px; left: 50%; translate: -50% 0; padding: 1px 5px; border-radius: 4px; background: #14110b; color: var(--oro-claro); box-shadow: inset 0 0 0 1px rgba(226,194,124,.55); font-size: 7.5px; letter-spacing: .08em; }
+.phone.espejo .is-editing .pwidget { visibility: hidden; }
+/* botón de acción: una medalla de oro en la esquina */
+.phone.espejo .pfab { right: 18px; bottom: 20px; width: 54px; height: 54px; border-radius: 50%; color: var(--tinta);
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--acc) 55%, #fff), var(--acc) 60%, color-mix(in srgb, var(--acc) 70%, #000));
+  box-shadow: 0 0 0 3px rgba(8,7,5,.92), 0 0 0 4.5px rgba(226,194,124,.75), 0 8px 18px rgba(0,0,0,.5); }
+.phone.espejo .pfab:hover { filter: brightness(1.08); }
+
+/* las apps con fondo propio lo pintan en todo el cristal (no en un rectángulo) */
+.phone.espejo .screen.is-knock, .phone.espejo .screen.is-caldero, .phone.espejo .screen.is-love, .phone.espejo .screen.is-knock .mbar { background: none; }
+.espejo__cristal:has(> .screen.is-knock) { background: radial-gradient(90% 45% at 50% 100%, rgba(132,245,77,.07), transparent 70%), #050605; }
+.espejo__cristal:has(> .screen.is-caldero) { background: radial-gradient(120% 60% at 50% 0%, #2a1840, transparent 70%), #0b0910; }
+.espejo__cristal:has(> .screen.is-love) { background: radial-gradient(120% 70% at 50% 0%, #3a1a2c, transparent 70%), #0d0a0b; }
+
+
+/* ---- la gema de inicio: cabujón verde en el engaste de abajo (va por debajo del dibujo: el aro de oro la enmarca) ---- */
+.espejo__inicio { --g: var(--venom, #84f54d); position: absolute; z-index: 3; left: 49.87%; top: 64.57%; width: 10%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  transform: translate(-50%, -50%); transition: transform .15s ease, filter .15s ease;
+  background: radial-gradient(circle at 36% 30%, rgba(255,255,255,.9) 0 7%, transparent 22%),
+              radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--g) 70%, #fff) 0%, var(--g) 38%, color-mix(in srgb, var(--g) 45%, #000) 100%);
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.35), 0 0 16px 4px color-mix(in srgb, var(--g) 40%, transparent); }
+.espejo__inicio::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; }
+.espejo__inicio:hover { filter: brightness(1.15) saturate(1.1); }
+.espejo__inicio:active { transform: translate(-50%, -50%) scale(.92); }
+.espejo__inicio:focus-visible { outline: 2px solid #fff; outline-offset: 7px; }
+
+/* ---- lo que se abre encima, dentro de la columna del cristal ---- */
+.phone.espejo .pbanner { background: rgba(26,22,16,.94); box-shadow: 0 14px 30px rgba(0,0,0,.5), inset 0 0 0 1px var(--oro-hilo); }
+.phone.espejo .mtoast { background: rgba(26,22,16,.96); box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px var(--oro-hilo); }
+.phone.espejo .phoja__panel { padding-bottom: 30px; border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px rgba(226,194,124,.24), 0 20px 50px rgba(0,0,0,.6); }
+.phone.espejo .hvisor__barras span { background: rgba(243,217,147,.3); } .phone.espejo .hvisor__barras i { background: var(--oro-claro); }
+.phone.espejo .hvisor__cab { gap: 6px; font-size: 14px; }
+.phone.espejo .hvisor__cab b { font: 500 17px/1 var(--f-book); color: #f6ead0; }
+.phone.espejo .hvisor__cab button { background: rgba(0,0,0,.4); color: var(--oro-claro); box-shadow: inset 0 0 0 1px rgba(226,194,124,.4); }
+.phone.espejo .hvisor__x { width: 28px; height: 28px; }
+
+@media (max-width: 520px) {
+  /* en el móvil el espejo es algo más ancho que la pantalla: el cristal manda, el marco se sale un poco por los lados */
+  .espejo { --ew: 128vw; }
+  main:has(.espejo) { overflow-x: clip; }
+  .espejo__hora { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .espejo__inicio { transition: none; } }
+
+/* ---- repaso de apps y juegos (17/12) ---- */
+/* títulos largos en una línea, algo más pequeños */
+.phone.espejo .mbar h2, .phone.espejo .mbar__t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone.espejo .mbar h2.is-largo { font-size: 17.5px; }
+.phone.espejo .mbar__t b { display: block; overflow: hidden; text-overflow: ellipsis; }
+/* sin barras de desplazamiento a la vista dentro del cristal */
+.phone.espejo .phone__screen *, .phone.espejo .espejo__cristal * { scrollbar-width: none; }
+.phone.espejo .espejo__cristal *::-webkit-scrollbar { display: none; }
+/* filas de Ajustes: el valor debajo del nombre, sin partir líneas */
+.phone.espejo .prow:has(.prow__v) { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic t f" "ic v f"; column-gap: 12px; row-gap: 1px; align-items: center; }
+.phone.espejo .prow:has(.prow__v) .prow__ic { grid-area: ic; }
+.phone.espejo .prow:has(.prow__v) .prow__t { grid-area: t; align-self: end; }
+.phone.espejo .prow:has(.prow__v) .prow__v { grid-area: v; align-self: start; margin: 0; text-align: left; font: italic 400 13px/1.2 var(--f-book); color: var(--oro); }
+.phone.espejo .prow:has(.prow__v) .prow__f { grid-area: f; }
+/* interruptores al lado del texto */
+.phone.espejo .pfila.pswitch { flex-wrap: nowrap; }
+.phone.espejo .pfila.pswitch > span { flex: 1; min-width: 0; }
+/* Contactos: «Mi número» en una línea */
+.phone.espejo .pyo span { white-space: nowrap; font-size: 12px; }
+.phone.espejo .pyo b { font-size: 22px; }
+/* Retratos: el + de «Tu historia» en oro */
+.phone.espejo .hist--nueva i { background: var(--oro); color: var(--tinta); box-shadow: 0 0 0 2px #0b0a08; }
+/* Knockturn: las tres pestañas caben */
+.phone.espejo .kseg button { flex: 1; padding-inline: 4px; font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+/* Criatura: botones más juntos */
+.phone.espejo .viv__acc { gap: 5px; }
+.phone.espejo .viv__acc button { min-height: 58px; font-size: 11px; }
+/* Basilisco: el cartel de inicio cabe en el tablero y tapa el dibujo de fondo */
+.phone.espejo .basi__capa { gap: 6px; padding: 12px; background: rgba(18,14,9,.96); }
+.phone.espejo .basi__tit { font-size: 22px !important; }
+.phone.espejo .basi__capa p { font-size: 12.5px; line-height: 1.35; }
+.phone.espejo .basi__capa .basi__extra { font-size: 11px; }
+.phone.espejo .basi__capa small { font-size: 10.5px; line-height: 1.3; }
+.phone.espejo .basi__capa .mbtn { padding-block: 8px; }
+/* juegos: sin el aviso IC (son minijuegos, no rol) y la Criatura compacta para que quepa sin desplazar */
+.phone.espejo .screen.is-caldero .ic-aviso, .phone.espejo .screen:has(.basi) .ic-aviso, .phone.espejo .screen:has(.viv) .ic-aviso { display: none; }
+.phone.espejo .viv__cab { flex-wrap: nowrap; gap: 8px; padding: 0 6px 7px; white-space: nowrap; }
+.phone.espejo .viv__cab > b { font-size: 19px; }
+.phone.espejo .viv__cab > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+.phone.espejo .viv__cab > :last-child { margin-left: auto; }
+.phone.espejo .viv__msg { margin-top: 6px; font-size: 11.5px; }
+.phone.espejo .viv__marco { padding: 10px 10px 8px; }
+.phone.espejo .viv, .phone.espejo .viv > *, .phone.espejo .basi > *, .phone.espejo .cald > * { min-width: 0; max-width: 100%; }
+.phone.espejo .viv__panel .sub { flex-wrap: wrap; letter-spacing: .1em; }
+.phone.espejo .viv__best, .phone.espejo .viv__logros { grid-template-columns: minmax(0, 1fr); }
+.phone.espejo .viv__best li { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 9px; }
+.phone.espejo .viv__best li > span { min-width: 0; }
+.phone.espejo .viv__best li > span > * { min-width: 0; flex-wrap: wrap; }
+.phone.espejo .viv__best .viv__nota { font-size: 12px; }
+/* Basilisco: la cruceta en una sola fila bajo el tablero (así cabe todo sin desplazar) */
+.phone.espejo .basi__pad { grid-template-columns: repeat(6, 34px); grid-template-areas: "iz ar ab de pa mi"; gap: 5px; margin-top: -2px; }
+.phone.espejo .basi__pad button { height: 36px; border-radius: 50%; font-size: 13px; background: radial-gradient(circle at 40% 30%, #3a3222, #1c1810); color: var(--oro-claro); box-shadow: 0 0 0 1px rgba(226,194,124,.45), 0 3px 0 #0b0905; }
+.phone.espejo .basi__pad [data-d="pausa"] { font-size: 10px; }
+.phone.espejo .basi__pad .basi__mirada { gap: 0; }
+.phone.espejo .basi__pad .basi__mirada svg { width: 15px; height: 15px; }
+.phone.espejo .basi__pad .basi__mirada small, .phone.espejo .basi__pad .basi__mirada span { display: none; }
+.phone.espejo .post header { gap: 8px; padding: 8px 12px; }
+.phone.espejo .post header .post__autor, .phone.espejo .post header > b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.phone.espejo .post header { gap: 6px; }
+.phone.espejo .post__autor { gap: 7px; font-size: 15px; }
+.phone.espejo .post__autor b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.phone.espejo .post header small { font-size: 11px; }
+.phone.espejo .post__borrar { padding: 0 2px; font-size: 11.5px; }
+/* pestañas: si no caben, bajan a otra fila (en el cristal no se ve la barra para deslizar) */
+.phone.espejo .seg { flex-wrap: wrap; justify-content: center; overflow: visible; }
+.phone.espejo .seg > button { flex: 1 1 auto; }
+.phone.espejo input, .phone.espejo textarea, .phone.espejo select { color-scheme: dark; }
+/* biblioteca: el «más» del mismo tamaño que las medallas, así las cajas quedan iguales */
+.phone.espejo .pbib__apps { justify-items: center; align-items: center; }
+.phone.espejo .pbib__mas { width: 44px; height: 44px; padding: 5px; gap: 2px; border-radius: 50%; background: rgba(0,0,0,.35); box-shadow: 0 0 0 1px rgba(226,194,124,.45); }
+.phone.espejo .pbib__mas i { border-radius: 50%; }
+.phone.espejo .pbib__mas i svg { padding: 2px; }
