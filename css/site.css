@@ -2880,3 +2880,72 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 .vuelo__res b { font: 700 46px/1 var(--f-mono); color: #ffe9a8; }
 .vuelo__res span { font-size: 15px; }
 .vuelo__capa .vuelo__mejor { color: #ffe9a8; }
+
+/* =========================================================
+   Verificación de cuentas (actualizacion-39.sql)
+   ========================================================= */
+/* aviso bajo la barra de arriba, a quien tiene que verificar */
+.verif-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 12px var(--pad);
+  background: #17120a; border-bottom: 1px solid rgba(217,180,95,.35); color: #e6dabd; font: 400 15px/1.45 var(--f-body); }
+.verif-aviso p { display: flex; flex-direction: column; gap: 1px; flex: 1 1 460px; margin: 0; max-width: 96ch; }
+.verif-aviso b { color: #e9c874; font: 700 11.5px/1.6 var(--f-brand); letter-spacing: .14em; text-transform: uppercase; }
+.verif-aviso__ir { flex: none; padding: 8px 18px; border: 1px solid #d9b45f; border-radius: 999px; color: #f4e3b2; font: 600 14px/1.2 var(--f-body); text-decoration: none; transition: background .2s, color .2s; }
+.verif-aviso__ir:hover, .verif-aviso__ir:focus-visible { background: #d9b45f; color: #1a1209; }
+.verif-aviso--urge { background: #240e12; border-bottom-color: rgba(255,138,152,.45); }
+.verif-aviso--urge b { color: #ffb3bc; }
+.verif-aviso--urge .verif-aviso__ir { border-color: #ff8a98; color: #ffd0d6; }
+.verif-aviso--urge .verif-aviso__ir:hover, .verif-aviso--urge .verif-aviso__ir:focus-visible { background: #ff8a98; color: #1a0a0d; }
+
+/* Admisión → Verificar cuenta */
+.adm-note--ok { border-color: #2f6b3a; background: rgba(47,107,58,.1); }
+.adm-verif__pasos { margin: 0 0 16px; padding-left: 24px; max-width: 62ch; }
+.adm-verif__pasos li { margin: 0 0 10px; padding-left: 4px; }
+.adm-verif .adm-help { max-width: 62ch; margin-bottom: 20px; }
+.adm-verif__cuentas { margin: 0 0 14px; padding-left: 22px; }
+.adm-verif__ops { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 6px; }
+.adm-privacidad { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(44,29,13,.22); font-size: 16px; line-height: 1.5; }
+.adm-privacidad summary { cursor: pointer; font: 400 19px/1.3 var(--f-fell); }
+.adm-privacidad summary:focus-visible { outline: 2px solid #7d1a28; outline-offset: 3px; }
+.adm-privacidad p { margin: 10px 0 0; }
+
+/* Gestión → Verificación */
+.verif-ctl { margin: 0 0 30px; padding: 18px 20px; border: 1px solid rgba(255,255,255,.14); background: #0b0f0d; }
+.verif-ctl__estado { display: flex; align-items: baseline; gap: 12px; }
+.verif-ctl__estado p { margin: 0; color: #cfd6cc; max-width: 90ch; }
+.verif-ctl__fin { color: #ff8a98; }
+.verif-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin: 18px 0; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.1); }
+.verif-cifras div { padding: 12px 14px; background: #0b0f0d; }
+.verif-cifras dt { color: #7f897c; font: 700 11px/1.3 var(--f-brand); letter-spacing: .1em; text-transform: uppercase; }
+.verif-cifras dd { margin: 4px 0 0; color: #fff; font: 700 24px/1.1 var(--f-brand); }
+.verif-cifras dd small { display: block; margin-top: 3px; color: #8a9487; font: 400 12px/1.3 var(--f-body); }
+.verif-ctl__form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.verif-ctl__form label { color: #aab4a7; font-size: 14px; }
+.verif-ctl__form input { width: 72px; margin: 0 6px; padding: 9px 10px; }
+.verif-ctl .cuentas__err:empty { display: none; }
+.verif-ctl .rev__dato { margin: 12px 0 0; }
+.verif-lista { display: grid; gap: 10px; }
+.verif-caso { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(220px, 1.4fr) auto; align-items: start; gap: 12px 20px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.02); }
+.verif-caso--par { grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr) auto; }
+.verif-caso { font-size: 14.5px; line-height: 1.5; }
+.verif-caso.is-ban { border-color: rgba(255,90,110,.45); }
+.verif-caso small { color: #8a9487; }
+.verif-caso__marcas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.verif-caso__juego { display: block; margin-top: 5px; }
+.verif-caso__datos p { margin: 0 0 6px; }
+.verif-caso__datos .pill { display: inline-block; margin: 0 4px 4px 0; }
+.verif-caso__ops { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.verif-caso__ops .btn { padding: 11px 16px; font-size: 13px; }
+.verif-caso > .baja__form { grid-column: 1 / -1; margin: 4px 0 0; }
+.verif-par { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px 14px; }
+.verif-par__y { padding-top: 1px; color: #7f897c; font-size: 18px; }
+.verif-res { margin-top: 14px; }
+.verif-res summary { margin-bottom: 10px; color: #aab4a7; cursor: pointer; }
+@media (max-width: 960px) {
+  .verif-caso, .verif-caso--par { grid-template-columns: 1fr; }
+  .verif-caso__ops { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 560px) {
+  .verif-par { grid-template-columns: 1fr; }
+  .verif-par__y { display: none; }
+}
+.adm-card > .adm-note[role="status"]:first-child { margin-bottom: 22px; }
