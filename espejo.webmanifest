@@ -1,0 +1,26 @@
+{
+  "name": "Mi Espejo · 2Toxic RP",
+  "short_name": "Mi Espejo",
+  "description": "El espejo de su personaje en 2Toxic RP.",
+  "lang": "es",
+  "id": "/espejo.html",
+  "start_url": "/espejo.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0a08",
+  "theme_color": "#0b0a08",
+  "icons": [
+    {
+      "src": "assets/espejo-icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/espejo-icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

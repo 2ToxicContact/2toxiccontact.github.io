@@ -975,7 +975,7 @@ input.pcarpeta__n:focus { outline: 2px solid var(--acc); }
 .phone.espejo .basi__capa small { font-size: 10.5px; line-height: 1.3; }
 .phone.espejo .basi__capa .mbtn { padding-block: 8px; }
 /* juegos: sin el aviso IC (son minijuegos, no rol) y la Criatura compacta para que quepa sin desplazar */
-.phone.espejo .screen.is-caldero .ic-aviso, .phone.espejo .screen:has(.basi) .ic-aviso, .phone.espejo .screen:has(.viv) .ic-aviso { display: none; }
+.phone.espejo .screen.is-caldero .ic-aviso, .phone.espejo .screen:has(.basi) .ic-aviso, .phone.espejo .screen:has(.viv) .ic-aviso, .phone.espejo .screen:has(.vuelo) .ic-aviso { display: none; }
 .phone.espejo .viv__cab { flex-wrap: nowrap; gap: 8px; padding: 0 6px 7px; white-space: nowrap; }
 .phone.espejo .viv__cab > b { font-size: 19px; }
 .phone.espejo .viv__cab > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
@@ -1012,3 +1012,154 @@ input.pcarpeta__n:focus { outline: 2px solid var(--acc); }
 .phone.espejo .pbib__mas { width: 44px; height: 44px; padding: 5px; gap: 2px; border-radius: 50%; background: rgba(0,0,0,.35); box-shadow: 0 0 0 1px rgba(226,194,124,.45); }
 .phone.espejo .pbib__mas i { border-radius: 50%; }
 .phone.espejo .pbib__mas i svg { padding: 2px; }
+
+/* =========================================================
+   Mi Espejo a pantalla completa (js/dentro.js)
+   --dw/--dh: ancho y alto visibles · --hd: alto útil en unidades de la pantalla (los juegos se ajustan a él)
+   ========================================================= */
+.espejo__entrar { position: relative; z-index: 5; display: grid; justify-items: center; gap: 10px; margin-top: 6px; }
+.espejo__boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border: 0; border-radius: 999px; cursor: pointer;
+  color: #1c1307; font: 500 20px/1 var(--f-book); letter-spacing: .01em; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(180deg, #f6e3b0, #e2c27c 55%, #b8944e); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.25), 0 0 0 3px #0b0a08, 0 0 0 4px rgba(226,194,124,.7), 0 12px 26px rgba(0,0,0,.5); }
+.espejo__boton svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.espejo__boton:hover { filter: brightness(1.06); }
+.espejo__boton:active { transform: translateY(1px); }
+.espejo__boton:focus-visible { outline: 2px solid #fff; outline-offset: 7px; }
+.espejo__entrar p { max-width: 34ch; margin: 4px 0 0; text-align: center; color: #bfb194; font-size: 13.5px; line-height: 1.45; text-wrap: balance; }
+.espejo__entrar p:empty { display: none; }
+.espejo__velo[hidden], .espejo__gira[hidden], .espejo__salir[hidden] { display: none; }
+
+/* fuera, en el móvil: el espejo entero, como objeto; se toca y se entra */
+@media (max-width: 720px) {
+  .espejo { --ew: min(74vw, calc((100svh - 206px) * .3935)); }
+  .espejo.is-previa .espejo__cuerpo { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+}
+
+/* el viaje de la cámara */
+html.en-viaje, html.en-espejo { overflow: hidden; overscroll-behavior: none; }
+html.en-viaje .nav, html.en-viaje .foot, html.en-viaje .mirror-intro, html.en-viaje .espejo__entrar { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.espejo.is-viaje { position: relative; z-index: 400; }
+.espejo.is-viaje .espejo__cuerpo { pointer-events: none; }
+.espejo.is-viaje .espejo__marco { filter: none; }
+.espejo__velo { position: fixed; z-index: 500; inset: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(60% 45% at 50% 46%, rgba(255,246,220,.5), rgba(226,194,124,.16) 45%, transparent 75%), #0f0d0a; }
+/* la superficie del cristal al atravesarla: dos ondas */
+.espejo__velo i { position: absolute; left: 50%; top: 46%; width: 130vmax; aspect-ratio: 1; margin: -65vmax; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(246,227,176,.5), inset 0 0 60px rgba(246,227,176,.22); animation: espejoOnda 1.5s cubic-bezier(.2,.6,.4,1) both; }
+.espejo__velo i + i { animation-delay: .16s; }
+@keyframes espejoOnda { from { transform: scale(.05); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+
+/* ---- dentro ---- */
+.phone.espejo.is-dentro { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --pie: 52px;
+  position: fixed; z-index: 300; top: var(--dt, 0px); left: 0; width: 100%; height: var(--dh, 100vh); display: flex; flex-direction: row; justify-content: center; align-items: stretch; order: 0;
+  background: radial-gradient(60% 60% at 50% 38%, #241f16, #0c0a07 70%, #060504); }
+.is-dentro .espejo__cuerpo { display: flex; flex-direction: column; width: var(--dw, 100%); height: 100%; aspect-ratio: auto; background: #0b0a08; }
+.is-dentro .espejo__marco, .is-dentro .espejo__entrar, .is-dentro .espejo__reflejo { display: none; }
+.is-dentro .espejo__cristal { position: relative; left: auto; top: auto; flex: 1 1 0; width: auto; height: auto; min-height: 0; border-radius: 0; -webkit-mask: none; mask: none; --tope: calc(var(--sat) + 36px);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.is-dentro .espejo__hora { top: calc(var(--sat) + 19px); }
+.is-dentro .screen { outline: 0; }
+.is-dentro .screen .view { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.is-dentro button, .is-dentro .app { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.is-dentro button { touch-action: manipulation; }
+/* la base: un filo de oro y la gema engastada en el centro */
+.is-dentro .espejo__cuerpo::after { content: ""; flex: none; height: var(--pie); background: linear-gradient(180deg, #1a150d, #0c0a07); box-shadow: inset 0 1px 0 rgba(226,194,124,.5), inset 0 3px 0 rgba(0,0,0,.5), inset 0 4px 0 rgba(226,194,124,.12); }
+.phone.espejo.is-dentro .espejo__inicio { z-index: 6; left: 50%; top: auto; bottom: calc(var(--pie) / 2); width: 30px; height: 30px; aspect-ratio: auto; transform: translate(-50%, 50%);
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.35), 0 0 0 2px #14100a, 0 0 0 4.5px #d7b66e, 0 0 0 5.5px #6d5526, 0 0 16px 6px color-mix(in srgb, var(--g) 22%, transparent); }
+.phone.espejo.is-dentro .espejo__inicio::after { inset: -12px -34px; border-radius: 26px; }
+.phone.espejo.is-dentro .espejo__inicio:active { transform: translate(-50%, 50%) scale(.92); }
+.espejo__salir { position: absolute; z-index: 6; right: 6px; bottom: 0; height: 52px; display: flex; align-items: center; gap: 7px; padding: 0 12px; border: 0; background: none; color: #bfb194; cursor: pointer; font: 500 14px/1 var(--f-body); touch-action: manipulation; }
+.espejo__salir svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.espejo__salir:hover { color: var(--oro-claro); }
+.espejo__salir:focus-visible { outline: 2px solid var(--oro); outline-offset: -6px; border-radius: 10px; }
+/* con la raya de inicio de los iPhone nuevos, la base se alarga y los botones quedan por encima */
+@supports (padding: max(0px)) {
+  .phone.espejo.is-dentro { --pie: calc(52px + max(0px, var(--sab) - 14px)); }
+  .phone.espejo.is-dentro .espejo__inicio { bottom: calc(var(--pie) - 26px); }
+  .is-dentro .espejo__salir { bottom: calc(var(--pie) - 52px); }
+}
+.espejo__gira { position: absolute; z-index: 20; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; background: #0f0d0a; color: #e9dcba; text-align: center; }
+.is-dentro .espejo__gira:not([hidden]) { position: fixed; }
+.espejo__gira svg { width: 62px; height: 62px; fill: none; stroke: #e2c27c; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.espejo__gira p { margin: 0; font: 500 21px/1.3 var(--f-book); }
+
+/* iPhone acerca la página sola si el campo tiene la letra de menos de 16 px */
+.is-dentro .screen input:not([type="checkbox"]):not([type="range"]), .is-dentro .screen textarea, .is-dentro .screen select, .is-dentro .phoja input, .is-dentro .pcarpeta input { font-size: 16px !important; }
+/* botones de la cabecera y del envío, al tamaño de un dedo */
+.phone.espejo.is-dentro .mbar { grid-template-columns: 44px minmax(0, 1fr) 44px; padding-bottom: 7px; }
+.phone.espejo.is-dentro .mbar__back, .phone.espejo.is-dentro .mbar__son { position: relative; }
+.is-dentro .mbar__back::after, .is-dentro .mbar__son::after { content: ""; position: absolute; inset: -6px; }
+.is-dentro .composer button { min-width: 44px; min-height: 44px; }
+/* inicio */
+.phone.espejo.is-dentro .screen.is-home .view { padding-top: calc(var(--sat) + 26px); }
+.phone.espejo.is-dentro .pedicion { top: calc(var(--sat) + 24px); }
+.is-dentro .phoja__panel { max-height: 86%; overflow-y: auto; overscroll-behavior: contain; }
+/* pantallas más anchas que un móvil: dos filos de oro a los lados de la columna */
+@media (min-width: 521px) { .is-dentro .espejo__cuerpo { box-shadow: 0 0 0 1px rgba(226,194,124,.35), 0 0 0 5px #0c0a07, 0 0 0 6px rgba(226,194,124,.16), 0 0 80px rgba(0,0,0,.8); } }
+
+/* ---- juegos dentro ---- */
+.is-dentro .basi, .is-dentro .viv, .is-dentro .cald { -webkit-user-select: none; user-select: none; }
+/* Basilisco: cruz de mandos grande; al jugar, solo el tablero y los mandos, sin desplazar */
+.phone.espejo.is-dentro .basi__pad { grid-template-columns: repeat(5, minmax(48px, 62px)); grid-template-areas: "pa . ar . mi" ". iz ab de ."; gap: 7px; }
+.phone.espejo.is-dentro .basi__pad button { height: 50px; border-radius: 14px; font-size: 18px; }
+.phone.espejo.is-dentro .basi__pad [data-d="pausa"] { font-size: 13px; }
+.phone.espejo.is-dentro .basi__pad .basi__mirada svg { width: 24px; height: 24px; }
+.is-dentro .view:has(.basi.is-jugando) { overflow: hidden; touch-action: none; padding-top: 8px; padding-bottom: 8px; }
+.is-dentro .basi.is-jugando { touch-action: none; min-height: 100%; align-content: start; }
+.is-dentro .basi.is-jugando :is(.basi__modos, .basi__leyenda, .rank) { display: none; }
+.is-dentro .basi.is-jugando .basi__lcd { width: min(100%, calc(var(--hd, 700px) - var(--tope) - 43px - 182px)); }
+.is-dentro .basi.is-jugando:has(.basi__cam:not([hidden])) .basi__lcd { width: min(100%, calc(var(--hd, 700px) - var(--tope) - 43px - 216px)); }
+.phone.espejo.is-dentro .basi__capa p { font-size: 13.5px; }
+.phone.espejo.is-dentro .basi__capa .basi__extra, .phone.espejo.is-dentro .basi__capa small { font-size: 12px; }
+/* Caldero: el tablero nunca es más alto que lo que queda a la vista */
+.is-dentro .cald__marco { width: min(100%, calc(var(--hd, 700px) - var(--tope) - 43px - 116px)); margin-inline: auto; }
+/* Criatura: mandos de los minijuegos, grandes */
+.is-dentro .viv__acc.is-juego button { min-height: 76px; font-size: 14px; }
+.is-dentro .viv__tintes button { width: 38px; height: 38px; }
+
+/* navegadores sin color-mix (iPhone con iOS 16.1 o anterior): los botones de oro, con color liso */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .phone.espejo .mbtn:not(.mbtn--ghost):not(.mbtn--discord), .phone.espejo .pfab, .phone.espejo .pedicion__b--ok, .phone.espejo .msg--me { background: linear-gradient(180deg, #f6e3b0, #e2c27c 55%, #b8944e); color: #1c1307; }
+  .phone.espejo .mbtn--ghost { box-shadow: inset 0 0 0 1px rgba(226,194,124,.5); }
+  .phone.espejo .app.t-grabado svg, .phone.espejo .prow__ic svg { background: radial-gradient(120% 120% at 32% 22%, #57431f, #120d06 74%); }
+  .espejo__inicio { background: radial-gradient(circle at 36% 30%, rgba(255,255,255,.9) 0 7%, transparent 22%), radial-gradient(circle at 50% 55%, #b6ff8a 0%, #84f54d 38%, #2d5a18 100%); }
+}
+/* Vuelo en escoba, a pantalla completa: todo el alto para volar */
+.is-dentro .vuelo { --va: calc(var(--hd, 700px) - var(--tope) - 43px - 26px); }
+.rank .basi__per button { white-space: nowrap; }
+.is-dentro .vuelo__marco { width: min(100% - 12px, calc(var(--va) * .72)); }
+.is-dentro .view:has(.vuelo.is-jugando) { overflow: hidden; touch-action: none; }
+.is-dentro .vuelo.is-jugando .rank { display: none; }
+.phone.espejo:not(.is-dentro) .vuelo__marco { width: min(100% - 12px, 260px); }
+/* ---- en ordenador y tableta: tamaño de la letra y pantalla completa, en la base ---- */
+.espejo__letra { display: none; }
+@media (min-width: 521px) {
+  .phone.espejo.is-dentro { --pie: calc(52px * var(--pz, 1)); }
+  .phone.espejo.is-dentro .espejo__inicio { bottom: calc(var(--pie) / 2); transform: translate(-50%, 50%) scale(var(--pz, 1)); }
+  .phone.espejo.is-dentro .espejo__inicio:active { transform: translate(-50%, 50%) scale(calc(var(--pz, 1) * .92)); }
+  .is-dentro .espejo__salir, .is-dentro .espejo__letra { zoom: var(--pz, 1); }
+  .is-dentro .espejo__salir { bottom: 0; }
+  .espejo__letra:not([hidden]) { position: absolute; z-index: 6; left: 8px; bottom: 4px; display: flex; gap: 4px; }
+  .espejo__letra button { min-width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: #d9c698; cursor: pointer; font: 600 17px/1 var(--f-body); }
+  .espejo__letra button + button { font-size: 21px; }
+  .espejo__letra small { font-size: 14px; }
+  .espejo__letra button:hover { background: rgba(226,194,124,.12); color: #fff3d0; }
+  .espejo__letra button:focus-visible { outline: 2px solid var(--oro); outline-offset: -3px; }
+  .espejo__letra button:disabled { opacity: .35; cursor: default; background: none; }
+  .is-dentro .espejo__salir.espejo__amplia { right: 92px; padding: 0 10px; }
+}
+@media (max-width: 520px) { .espejo__amplia { display: none; } }
+.espejo__boton--pc { justify-self: start; margin: 4px 0 22px; }
+@media (max-width: 900px) { .espejo__boton--pc { display: none; } }
+@media (min-width: 901px) { .espejo__entrar .espejo__boton { display: none; } }
+/* ventana mediana: una sola columna, con el botón encima del espejo para que se vea al entrar */
+@media (min-width: 721px) and (max-width: 900px) { .espejo .espejo__entrar { order: -1; margin: 0 0 18px; } }
+/* poco alto (letra grande o ventana baja): el inicio se desplaza entero y la fila de abajo no se mueve */
+.phone.espejo.is-dentro.is-bajo .screen.is-home .view { display: block; overflow-y: auto; padding-top: calc(var(--sat) + 14px); padding-bottom: 0; scrollbar-width: thin; scrollbar-color: rgba(226,194,124,.5) transparent; }
+.is-dentro.is-bajo .mhome { display: flex; flex-direction: column; min-height: 100%; }
+.is-dentro.is-bajo .ppaginas { flex: 1 0 auto; }
+.is-dentro.is-bajo .ppag { overflow-y: visible; }
+.phone.espejo.is-dentro.is-bajo .pwidget__hora { font-size: 36px; }
+.phone.espejo.is-dentro.is-bajo .pbuscarpill { margin-bottom: 10px; }
+.phone.espejo.is-dentro.is-bajo .screen.is-home .mdock { position: sticky; z-index: 3; bottom: 0; margin-bottom: 0; border-radius: 26px 26px 0 0; background: rgba(20,17,12,.95); }
+/* con ratón, una barra fina para ver que hay más */
+@media (hover: hover) and (pointer: fine) { .is-dentro .screen .view { scrollbar-width: thin; scrollbar-color: rgba(226,194,124,.45) transparent; } }

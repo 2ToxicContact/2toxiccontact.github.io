@@ -2757,3 +2757,126 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 /* menú de 2Toxic RP con «ToxCard»: que no se parta en dos líneas en pantallas medianas */
 .nav--rp .nav__links a, .nav--rp .btn, .nav__proyecto small { white-space: nowrap; }
 @media (min-width: 821px) and (max-width: 1000px) { .nav--rp .nav__links { gap: 18px; } .nav--rp .nav__proyecto small { letter-spacing: .08em; } }
+
+/* Gestión: CKs, Bajas y cambio de cuenta de Discord (actualizacion-36.sql) */
+.admin__tabs { flex-wrap: wrap; overflow: visible; row-gap: 2px; }
+.admin__tabs button { padding-inline: 14px; }
+.bajas { display: grid; gap: 14px; }
+.baja { padding: 18px 20px 16px; border: 1px solid rgba(255,255,255,.12); border-top: 3px solid var(--c, #4a544c); background: rgba(255,255,255,.025); }
+.baja header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.baja h4 { margin: 0; color: #fff; font: 600 24px/1.15 var(--f-book); text-wrap: balance; }
+.baja header p { margin: 4px 0 0; color: #97a196; font-size: 14px; }
+.baja dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 24px; margin: 14px 0; }
+.baja dl > div:first-child { grid-column: 1 / -1; }
+.baja dt { margin-bottom: 2px; color: #8a9487; font-size: 12.5px; }
+.baja dd { margin: 0; color: #dfe5dc; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.baja dl > div:first-child dd { max-width: 75ch; font-size: 15.5px; }
+.baja dd small, .baja dd code { color: #97a196; font-size: 13px; }
+.baja dd a { color: var(--venom); }
+.baja.is-vuelta { border-top-color: rgba(255,255,255,.2); }
+.baja.is-vuelta h4 { color: #aab4a7; }
+.baja__acc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.cuentas__panel > .baja__acc { margin: 4px 0 16px; }
+.cuentas__panel > .migrar, .cuentas__panel > .baja__form { margin-bottom: 18px; }
+.adm-note--previa { margin: 0 0 18px; }
+.adm-note--previa p { margin: 0; max-width: none; }
+.baja__vuelve { margin: 0 0 12px; color: var(--venom); font-size: 14px; }
+.baja__ficha { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.1); }
+.baja__form { flex-basis: 100%; margin: 12px 0 4px; padding: 16px 18px; border: 1px solid rgba(255,255,255,.2); background: #0b0f0d; }
+.baja__form h4 { margin: 0 0 6px; color: #fff; font: 700 16px/1.3 var(--f-brand); }
+.baja__form .admin__help { margin-bottom: 14px; }
+.baja__form input[type="date"] { color-scheme: dark; }
+.migrar { margin: 12px 0 0; }
+.migrar > .admin__help { margin: 8px 0 0; font-size: 13.5px; }
+.rev { margin: 0 0 34px; }
+.rev__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.rev__cab .cuentas__h { margin: 0; }
+.rev__dato { margin: 8px 0 14px; color: #aab4a7; font-size: 14px; }
+.rev__dato:empty { display: none; }
+.rev__tbl td { vertical-align: top; }
+.rev__tbl td small { color: #8a9487; }
+.rev__tbl input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--venom); }
+.rev__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 14px; }
+.casa-p { display: inline-flex; align-items: center; gap: 7px; margin-right: 12px; color: #dfe5dc; font-size: 14px; white-space: nowrap; }
+.casa-p::before { content: ""; width: 9px; height: 9px; background: var(--c, #666); }
+@media (max-width: 640px) {
+  .admin__tabs button { padding: 10px 9px; font-size: 12.5px; letter-spacing: .05em; }
+  .baja { padding: 15px 14px 14px; }
+  .baja h4 { font-size: 21px; }
+  .rev__tbl { display: block; overflow: visible; }
+  .rev__tbl thead th:not(:first-child) { display: none; }
+  .rev__tbl thead th::after { content: "Marcar todas"; margin-left: 10px; }
+  .rev__tbl tbody tr { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 8px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .rev__tbl tbody td { grid-column: 2; padding: 2px 0; border: 0; }
+  .rev__tbl tbody td:first-child { grid-column: 1; grid-row: 1 / span 5; }
+}
+/* tienda y decorar (20/12): edición limitada, grupos de muebles y compra con confirmación */
+.viv__temp { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; color: #f6ead2; font-size: 12.5px; line-height: 1.4;
+  background: linear-gradient(100deg, rgba(160,32,44,.5), rgba(28,74,48,.55)); box-shadow: inset 0 0 0 1px rgba(248,216,96,.4); }
+.viv__temp .vi { width: 34px; height: auto; image-rendering: pixelated; }
+.viv__temp b { display: block; color: #fff3c4; font-size: 14px; }
+.viv__lim { display: inline-block; padding: 2px 6px; border-radius: 999px; background: linear-gradient(90deg, #a5202c, #c8404a); box-shadow: inset 0 0 0 1px rgba(255,214,140,.65); color: #fff3d6; font: 700 9.5px/1.25 var(--f-body); letter-spacing: .02em; white-space: nowrap; }
+.tienda__it .viv__lim, .viv__lista .viv__lim { margin-left: 7px; vertical-align: 1px; }
+.viv__filtro { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.viv__filtro button { min-height: 36px; padding: 7px 10px; border: 0; border-radius: 999px; background: rgba(255,255,255,.07); color: #d9cfe6; cursor: pointer; font: 500 12.5px/1 var(--f-body); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.viv__filtro button[aria-pressed="true"] { background: #f0d58a; color: #241a0c; font-weight: 600; }
+.viv__filtro button:focus-visible { outline: 2px solid #f0d58a; outline-offset: 2px; }
+.viv__fichas button { align-content: end; }
+.viv__fichas button.is-caro > :not(.viv__lim) { opacity: .68; }
+.viv__compra { position: sticky; z-index: 3; bottom: 8px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: #2b2138; box-shadow: inset 0 0 0 1px #f0d58a, 0 10px 26px rgba(0,0,0,.5); }
+.viv__compra img { width: 44px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+.viv__compra span { display: grid; gap: 2px; }
+.viv__compra small { color: #c4bad2; font-size: 12px; }
+.viv.is-decorando .viv__acc { display: none; }
+.viv.is-decorando .viv__marco { position: sticky; z-index: 4; top: 0; }
+/* visitas entre criaturas (20/12) */
+.viv__visitar { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 14px; border: 0; border-radius: 14px; cursor: pointer; text-align: left; color: #f4e3b2;
+  background: linear-gradient(90deg, rgba(240,213,138,.16), rgba(240,213,138,.05)); box-shadow: inset 0 0 0 1px rgba(240,213,138,.3); }
+.viv__visitar[hidden], .viv.is-decorando .viv__visitar { display: none; }
+.viv__visitar .vi { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.viv__visitar span { display: grid; gap: 1px; }
+.viv__visitar b { font: 600 14.5px var(--f-body); }
+.viv__visitar small { color: #c4bad2; font-size: 12px; }
+.viv__visitar.is-nuevo { box-shadow: inset 0 0 0 1.5px #f0d58a; }
+.viv__visitar.is-nuevo small { color: #ffe9a8; }
+.viv__visitar:hover { background: rgba(240,213,138,.16); }
+.viv__visitar:focus-visible { outline: 2px solid #f0d58a; outline-offset: 2px; }
+.viv__busca input { width: 100%; min-height: 44px; margin-bottom: 8px; padding: 10px 14px; border: 0; border-radius: 12px; background: rgba(0,0,0,.35); color: #f6eefc; font: 16px var(--f-body); box-shadow: inset 0 0 0 1px rgba(240,213,138,.25); }
+.viv__busca input::placeholder { color: #a89eb6; }
+.viv__busca input:focus { outline: 2px solid #f0d58a; outline-offset: 1px; }
+.viv__acc.is-juego.is-dos { grid-template-columns: 1fr 1fr; }
+.viv__vecinos { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.viv__vecinos li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(255,255,255,.05); }
+.viv__vecinos .row__main { display: grid; min-width: 0; }
+.viv__vecinos b, .viv__vecinos small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viv__vecinos small { color: #b4aac2; font-size: 11.5px; }
+.viv__cara { width: 48px; height: 44px; object-fit: contain; image-rendering: pixelated; }
+.viv__puerta { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); cursor: pointer; }
+.viv__puerta input { width: 22px; height: 22px; margin: 0; accent-color: #f0d58a; }
+.viv__puerta span { display: grid; }
+.viv__puerta small { color: #b4aac2; font-size: 12px; }
+/* Vuelo en escoba (js/escoba.js, 20/12): 144×200 píxeles */
+.vuelo { display: grid; gap: 14px; justify-items: center; }
+.vuelo .rank { width: 100%; }
+.vuelo__marco { position: relative; width: min(100%, 440px); border-radius: 16px; overflow: hidden; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: #1b1424; box-shadow: 0 0 0 1px #e2c27c, 0 0 0 5px #1b1424, 0 0 0 6px rgba(226,194,124,.5), 0 14px 30px rgba(0,0,0,.45); }
+.vuelo__marco:focus { outline: none; }
+.vuelo__marco:focus-visible { outline: 2px solid #fff3c4; outline-offset: 8px; }
+.vuelo__marco canvas#vLienzo { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+.vuelo__capa { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 22px; text-align: center; color: #fff8e6; background: linear-gradient(rgba(16,12,34,.18), rgba(16,12,34,.62) 45%, rgba(16,12,34,.4)); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.vuelo__capa[hidden], .vuelo__pausa[hidden] { display: none; }
+.vuelo__capa p { max-width: 30ch; margin: 0; font-size: 14px; line-height: 1.45; text-wrap: balance; }
+.vuelo__capa .vuelo__tit { font: 600 30px/1.1 var(--f-book); color: #ffe9b4; }
+.vuelo__capa small { max-width: 32ch; font-size: 12px; color: #e8dfc8; }
+.vuelo__capa .mbtn { min-width: 132px; text-shadow: none; }
+.vuelo__capa:has(.vuelo__listo) { align-content: end; padding-bottom: 26%; background: none; pointer-events: none; }
+.vuelo__capa .vuelo__listo { padding: 8px 16px; border-radius: 999px; background: rgba(20,14,36,.78); font: 600 16px/1.2 var(--f-body); animation: vueloListo 1.4s ease-in-out infinite; }
+@keyframes vueloListo { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .vuelo__capa .vuelo__listo { animation: none; } }
+.vuelo__pausa { position: absolute; z-index: 2; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(20,14,36,.6); color: #fff3d0; cursor: pointer; }
+.vuelo__pausa svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.vuelo__res { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.vuelo__res canvas { width: 52px; height: 52px; image-rendering: pixelated; }
+.vuelo__res b { font: 700 46px/1 var(--f-mono); color: #ffe9a8; }
+.vuelo__res span { font-size: 15px; }
+.vuelo__capa .vuelo__mejor { color: #ffe9a8; }
