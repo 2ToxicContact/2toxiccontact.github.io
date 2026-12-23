@@ -52,12 +52,12 @@
 .plano__planta {
   display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px;
   font: 700 12px/1 var(--f-brand); letter-spacing: .18em; text-transform: uppercase;
-  color: #9fb09a; background: rgba(255,255,255,.03); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  --raya: rgba(255,255,255,.16); color: #9fb09a; background: var(--contorno), rgba(255,255,255,.03); border: 0; box-shadow: inset 0 0 0 1px var(--raya);
   clip-path: var(--cut); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s;
 }
-.plano__planta:hover { color: #fff; box-shadow: inset 0 0 0 1px var(--venom); }
+.plano__planta:hover { --raya: var(--venom); color: #fff; }
 .plano__planta[aria-selected="true"] { background: var(--venom); color: var(--ink); box-shadow: none; }
-.plano__planta small { padding: 3px 5px; font: 600 9.5px/1 var(--f-mono); letter-spacing: .1em; color: var(--venom); box-shadow: inset 0 0 0 1px currentColor; }
+.plano__planta small { padding: 3px 5px; font: 600 11px/1 var(--f-mono); letter-spacing: .04em; color: var(--venom); box-shadow: inset 0 0 0 1px currentColor; }
 .plano__planta[aria-selected="true"] small { color: var(--ink); }
 .plano__ruta { margin: 0; font: 600 11.5px/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: #687268; }
 .plano__ruta b { font-weight: 600; color: var(--venom); }
@@ -175,21 +175,22 @@
 .sede__ficha { padding: 26px 26px 24px; background: #0d1210; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); min-height: 300px; }
 .sede__cab { margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.1); font: 700 12px/1 var(--f-brand); letter-spacing: .3em; text-transform: uppercase; color: #9fb09a; }
 .sede__nivel { margin: 0 0 10px; font: 600 11.5px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--venom); }
-.sede__ficha.is-cerrada .sede__nivel { color: #ff8a98; }
 .sede__ficha h3 { margin: 0 0 12px; font: 800 clamp(24px, 2.2vw, 30px)/1.05 var(--f-brand); text-transform: uppercase; }
 .sede__ficha p { margin: 0; color: #c5cec1; }
-.sede__ficha .sede__cab { color: #9fb09a; }
+.sede__ficha .sede__cab { margin: 0 0 18px; color: #9fb09a; }
+.sede__ficha .sede__nivel { margin: 0 0 10px; color: var(--venom); }
+.sede__ficha.is-cerrada .sede__nivel { color: #ff8a98; }
 .sede__ficha .sede__pista { margin-top: 18px; font-size: 13px; color: #687268; }
 .sede__dentro { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; padding: 0; }
 .sede__dentro button {
-  padding: 7px 10px; font: 600 10.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+  padding: 9px 11px; font: 600 11.5px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase;
   color: #c5cec1; background: transparent; border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); cursor: pointer;
 }
 .sede__dentro button:hover { box-shadow: inset 0 0 0 1px var(--venom); color: #fff; }
 .sede__dentro button[aria-pressed="true"] { background: var(--venom); color: var(--ink); box-shadow: none; }
 .sede__volver {
   margin-top: 20px; padding: 11px 16px; font: 700 12px/1 var(--f-brand); letter-spacing: .16em; text-transform: uppercase;
-  color: var(--venom); background: transparent; border: 0; box-shadow: inset 0 0 0 1px var(--venom); clip-path: var(--cut); cursor: pointer;
+  --raya: var(--venom); color: var(--venom); background: var(--contorno); border: 0; box-shadow: inset 0 0 0 1px var(--raya); clip-path: var(--cut); cursor: pointer;
 }
 .sede__volver:hover { background: var(--venom); color: var(--ink); }
 
@@ -206,8 +207,8 @@
   .detras__titulo { font-size: clamp(28px, 8.6vw, 40px); }
   .detras__lista li { grid-template-columns: 46px 1fr; column-gap: 10px; }
   .plano__plantas { gap: 4px; }
-  .plano__planta { padding: 9px 8px; gap: 5px; font-size: 10.5px; letter-spacing: .08em; }
-  .plano__planta small { padding: 2px 3px; font-size: 8px; letter-spacing: .04em; }
+  .plano__planta { padding: 11px 9px; gap: 5px; font-size: 11px; letter-spacing: .04em; }
+  .plano__planta small { padding: 2px 3px; font: 700 10px/1 var(--f-brand); letter-spacing: 0; }
 }
 
 /* ---------- emisión interceptada: reproductor de la grabación (js/emision.js) ---------- */
@@ -269,8 +270,8 @@
 .emision__tiempo { font: 500 12px/1 var(--f-mono); letter-spacing: .08em; color: #6f7a6f; }
 .emision__tiempo b { font-weight: 600; color: #e6ebe3; }
 .emision__mudo {
-  padding: 6px 10px; border: 0; cursor: pointer; background: transparent;
-  font: 600 10.5px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase;
+  padding: 9px 12px; border: 0; cursor: pointer; background: transparent;
+  font: 600 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase;
   color: #9fb09a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); transition: color .2s, box-shadow .2s;
 }
 .emision__mudo:hover { color: #fff; box-shadow: inset 0 0 0 1px var(--venom); }
@@ -284,7 +285,7 @@
   .emision__pista { grid-column: 1 / -1; }
 }
 @media (max-width: 440px) {
-  .emision__cab { padding: 11px 16px; gap: 6px 16px; font-size: 10px; letter-spacing: .12em; }
+  .emision__cab { padding: 11px 16px; gap: 6px 16px; font-size: 11px; letter-spacing: .08em; }
   .emision__dato--fin { display: none; }
   .emision__cuerpo { padding: 18px 16px 20px; column-gap: 16px; }
   .emision__play { width: 54px; height: 54px; }

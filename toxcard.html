@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://base.2toxic.com https://i.ytimg.com https://i.imgur.com https://cdn.discordapp.com; media-src 'self' data: blob:; connect-src 'self' https://base.2toxic.com; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js https://base.2toxic.com/web/v1/a/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://base.2toxic.com https://i.ytimg.com https://i.imgur.com https://cdn.discordapp.com; media-src 'self' data: blob:; connect-src 'self' https://base.2toxic.com; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ToxCard · 2Toxic RP</title>
@@ -10,15 +10,22 @@
   <meta name="theme-color" content="#07090a">
   <meta property="og:title" content="ToxCard · 2Toxic RP">
   <meta property="og:description" content="El carnet de puntos de los jugadores de 2Toxic RP.">
-  <meta property="og:image" content="assets/logo-og.png">
+  <meta name="robots" content="noindex">
+  <meta property="og:image" content="https://2toxic.com/assets/og-2toxic.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="2Toxic">
+  <meta property="og:url" content="https://2toxic.com/toxcard.html">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=42ddd8f5">
-  <link rel="stylesheet" href="css/toxcard.css?v=df0cfafc">
+  <link rel="stylesheet" href="css/site.css?v=c65cd269">
+  <link rel="stylesheet" href="css/acceso.css?v=da65be9e">
 </head>
-<body data-page="toxcard">
+<body data-page="toxcard" data-piezas="toxcard.js">
   <header class="nav nav--rp" id="nav">
     <a href="index.html" class="nav__brand" aria-label="2Toxic, inicio">
       <img src="assets/emblem.webp" alt="" width="42" height="35" class="nav__emblem">
@@ -38,13 +45,11 @@
     <button class="nav__burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
   </header>
 
-  <main class="tox">
-    <header class="tox__head">
-      <p class="kicker">2Toxic RP · Comunidad</p>
-      <h1>ToxCard</h1>
-      <p class="tox__lead">El carnet de puntos de cada jugador. Se empieza con <b>3 puntos</b>; cada <b>30 días seguidos sin sanciones</b> se suma uno, hasta un máximo de <b>5</b>. El staff puede retirar puntos, siempre con una razón que todos pueden leer. Quien se queda sin puntos pasa a ser <b>incompatible</b> con la comunidad.</p>
-    </header>
-    <div id="tox" aria-live="polite"></div>
+  <main class="acceso">
+    <h1>ToxCard</h1>
+    <p class="acceso__txt" id="accesoTxt" role="status">Entre con su Discord para ver las ToxCard.</p>
+    <button class="discord-link discord-link--big" id="accesoBtn" type="button" hidden>Entrar con Discord</button>
+    <noscript><p>Esta página necesita JavaScript.</p></noscript>
   </main>
 
   <footer class="foot">
@@ -63,8 +68,7 @@
     <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
   </footer>
 
-  <script src="js/site.js?v=509f94ca" defer></script>
-  <script src="js/datos.js?v=d3a4c60f" defer></script>
-  <script src="js/toxcard.js?v=8a4da89e" defer></script>
+  <script src="js/site.js?v=7715d6b8" defer></script>
+  <script src="js/acceso.js?v=baf478e9" defer></script>
 </body>
 </html>
