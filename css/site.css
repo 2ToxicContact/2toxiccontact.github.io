@@ -2662,3 +2662,13 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
   .verif-par__y { display: none; }
 }
 .adm-card > .adm-note[role="status"]:first-child { margin-bottom: 22px; }
+
+/* ---------- la ficha propia, para releerla (Admisión) ---------- */
+.adm-card + .adm-card { margin-top: 22px; }
+.mificha { margin-top: 8px; padding-top: 22px; border-top: 1px solid rgba(44,29,13,.25); }
+.mificha header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+.mificha h3 { margin: 0; font: 400 clamp(24px, 3vw, 32px)/1.1 var(--f-fell); overflow-wrap: anywhere; } .mificha header small { font: 16px/1.3 var(--f-book); color: #6b5333; }
+.mificha__datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 26px; margin: 0 0 24px; } .mificha__datos div { min-width: 0; }
+.mificha__datos dt { font: 15px/1.3 var(--f-book); color: #6b5333; } .mificha__datos dd { margin: 2px 0 0; font: 18.5px/1.35 var(--f-book); overflow-wrap: anywhere; }
+.mificha section { margin-top: 22px; } .mificha h4 { margin: 0 0 6px; font: 400 21px/1.2 var(--f-fell); } .mificha section p { margin: 0 0 10px; overflow-wrap: anywhere; } .mificha a { color: #5b1520; }
+.mificha__pjs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; } .mificha__pjs button { padding: 9px 16px; border: 1px solid rgba(44,29,13,.4); border-radius: 999px; background: rgba(255,255,255,.4); color: #1d140a; font: 16px/1.25 var(--f-book); cursor: pointer; } .mificha__pjs button[aria-pressed="true"] { background: #1e1810; color: #ebe0c4; }
