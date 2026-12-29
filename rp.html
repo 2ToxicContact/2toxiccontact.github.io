@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://base.2toxic.com https://i.ytimg.com https://i.imgur.com https://cdn.discordapp.com; media-src 'self' data: blob:; connect-src 'self' https://base.2toxic.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://base.2toxic.com https://i.ytimg.com https://i.imgur.com https://cdn.discordapp.com; media-src 'self' data: blob:; connect-src 'self' https://base.2toxic.com https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2Toxic RP · La Gaceta de 2Toxic</title>
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=3785b36b">
+  <link rel="stylesheet" href="css/site.css?v=6d473d8f">
 </head>
 <body data-page="rp" data-wand="paper">
   <header class="nav nav--rp" id="nav">
@@ -59,14 +59,23 @@
       </header>
 
       <nav class="sections" role="tablist" aria-label="Secciones de la gaceta">
-        <button type="button" role="tab" aria-controls="portada" aria-selected="true">Portada</button>
-        <button type="button" role="tab" aria-controls="quienes" aria-selected="false">Quiénes somos</button>
-        <button type="button" role="tab" aria-controls="equipo" aria-selected="false">El equipo</button>
-        <button type="button" role="tab" aria-controls="mundo" aria-selected="false">El mundo</button>
-        <button type="button" role="tab" aria-controls="casas" aria-selected="false">Las casas</button>
-        <button type="button" role="tab" aria-controls="normativa" aria-selected="false">Normativa</button>
-        <button type="button" role="tab" aria-controls="videos" aria-selected="false">Vídeos</button>
-        <a class="sections__alpha" href="admision.html">Whitelist →</a>
+        <div class="sections__g" role="presentation" data-t="El servidor">
+          <button type="button" role="tab" aria-controls="portada" aria-selected="true" data-n="1">Portada</button>
+          <button type="button" role="tab" aria-controls="quienes" aria-selected="false" data-n="2">Quiénes somos</button>
+          <button type="button" role="tab" aria-controls="equipo" aria-selected="false" data-n="3">El equipo</button>
+        </div>
+        <div class="sections__g sections__g--2" role="presentation" data-t="El mundo mágico">
+          <button type="button" role="tab" aria-controls="mundo" aria-selected="false" data-n="4">El mundo</button>
+          <button type="button" role="tab" aria-controls="casas" aria-selected="false" data-n="5">Las casas</button>
+          <button type="button" role="tab" aria-controls="carreras" aria-selected="false" data-n="6">Carreras</button>
+          <button type="button" role="tab" aria-controls="subrazas" aria-selected="false" data-n="7">Subrazas</button>
+          <button type="button" role="tab" aria-controls="lo-que-no" aria-selected="false" data-n="8">Lo que no se enseña</button>
+        </div>
+        <div class="sections__g" role="presentation" data-t="Antes de entrar">
+          <button type="button" role="tab" aria-controls="normativa" aria-selected="false" data-n="9">Normativa</button>
+          <button type="button" role="tab" aria-controls="videos" aria-selected="false" data-n="10">Vídeos</button>
+          <a class="sections__alpha" href="admision.html">Whitelist →</a>
+        </div>
       </nav>
 
       <aside class="ad">
@@ -396,7 +405,7 @@
           </section>
           <section class="ficha">
             <h4 class="col-title">No afecta a las maldiciones</h4>
-            <p>El Sello actúa sobre la magia propia de la persona, no sobre lo que es. Un menor mordido por un hombre lobo se transforma igual, y el Ministerio lo registra y le da poción matalobos. <strong>No se puede crear un personaje con una maldición: las maldiciones se adquieren dentro del rol (IC) y las otorga el staff mediante roles.</strong></p>
+            <p>El Sello actúa sobre la magia propia de la persona, no sobre lo que es. A un menor maldito la maldición le afecta igual, con Sello o sin él, y el Ministerio lo registra. <strong>No se puede crear un personaje con una maldición: las maldiciones se adquieren dentro del rol (IC) y las otorga el staff mediante roles.</strong></p>
           </section>
           <section class="ficha">
             <h4 class="col-title">Los hijos de magos</h4>
@@ -514,6 +523,10 @@
 
         <!-- ===== VII · El orden y el crimen ===== -->
         <h3 class="section-title lore-ancla" id="lore-orden">El orden y el crimen</h3>
+        <div class="lore-recuadro">
+          <p class="lore-recuadro__t">Un Ministerio nuevo</p>
+          <p>El viejo Ministerio de Magia no llegó al final de la guerra. Cayó en los últimos años de la Gran Fractura, y con él se perdieron los archivos, las leyes y medio funcionariado. El de ahora conserva el nombre y poco más: se levantó desde cero, ya dentro del Velo, y reunió bajo el mismo techo a todos los departamentos. Aurores, Custodia, sanadores de San Mungo, Misterios y el Consejo de las Cuatro Casas comparten hoy los mismos pasillos.</p>
+        </div>
         <div class="cols cols--2">
           <p>El Ministerio de Magia gobierna lo que queda, con pocos aurores, poco dinero y demasiados frentes. Fuera de los pueblos grandes, la ley es la de quien tenga la varita más rápida.</p>
           <p><b>Aurores:</b> veteranos agotados y reclutas sin experiencia. Ofrecen trabajo y recompensas a quien les ayude. <b>Departamento de Custodia:</b> controla el Sello, el registro de magos y los permisos para cruzar el Velo; es el departamento más temido y más poderoso. <b>Corrupción:</b> todo el mundo sabe que hay funcionarios comprados. Nadie sabe cuántos.</p>
@@ -587,7 +600,7 @@
           <details><summary>¿Cómo se encuentra a los alumnos extranjeros si no están en el libro de Hogwarts?</summary><p>La detección no depende del libro, sino del Velo, que es mundial. Cada país mágico tiene su Custodia, y los alumnos llegan a Hogwarts por un Acuerdo de Acogida entre Ministerios porque sus escuelas fueron destruidas.</p></details>
           <details><summary>¿Por qué el Sello no crea obscuriales?</summary><p>Porque no reprime la magia: la duerme. Pero cuando un Sello falla o un rompesellos lo arranca antes de tiempo, aparecen los Quebrados, jóvenes con magia descontrolada. Por ahora no se puede jugar un personaje Quebrado.</p></details>
           <details><summary>¿Mi personaje puede tener más de 18 años?</summary><p>Sí, de cualquier edad adulta. Hay magos cuyo Sello no se rompió a los 18 años y otros cuya magia apareció ya de adultos. Cuando despiertan, reciben la carta de Hogwarts y pasan la ceremonia del Despertar como cualquier otro alumno.</p></details>
-          <details><summary>¿La licantropía está sellada?</summary><p>No. El Sello actúa sobre la magia de la persona, no sobre las maldiciones. Un menor mordido se transforma igual, y el Ministerio lo registra y le da poción matalobos. Eso sí, no se puede crear un personaje con una maldición: se adquieren dentro del rol (IC) y las otorga el staff mediante roles.</p></details>
+          <details><summary>¿El Sello protege de las maldiciones?</summary><p>No. El Sello actúa sobre la magia de la persona, no sobre las maldiciones. A un menor maldito la maldición le afecta igual, y el Ministerio lo registra. Eso sí, no se puede crear un personaje con una maldición: se adquieren dentro del rol (IC) y las otorga el staff mediante roles.</p></details>
         </div>
 
         <section class="story lore-misterios">
@@ -992,7 +1005,448 @@
         <p class="folio">Página 5 · Las casas</p>
       </section>
 
-      <!-- ============================ 6 · NORMATIVA ============================ -->
+      <!-- ============================ 6 · CARRERAS ============================ -->
+      <section class="tabpanel page lore casas-pag carreras-pag" id="carreras" role="tabpanel" hidden>
+        <p class="kicker-ink">Carreras · Universidad Mágica de Hogwarts</p>
+        <h2 class="headline">Cuatro carreras, siete rangos</h2>
+        <p class="standfirst">En Hogwarts ya no se pasa de curso. Usted elige carrera el primer día, empieza en el rango E y sube cuando su profesor cree que se lo ha ganado. Hay alumnos que llegan a S en poco tiempo y otros que llevan años en C.</p>
+
+        <nav class="lore-indice lore-indice--corto" aria-label="Índice de las carreras">
+          <p class="lore-indice__t">En esta página</p>
+          <ol>
+            <li><a href="#carreras-rangos">Los rangos</a></li>
+            <li><a href="#carreras-avance">Cómo se avanza</a></li>
+            <li><a href="#carreras-comunes">Asignaturas comunes</a></li>
+            <li><a href="#carreras-grupo">El papel en el grupo</a></li>
+            <li><a href="#carreras-cada">Las carreras</a></li>
+          </ol>
+        </nav>
+
+        <h3 class="section-title lore-ancla" id="carreras-rangos">Los rangos</h3>
+        <ol class="rangos">
+          <li><span class="sello-r">E</span><span>Acaba de entrar y ya trabaja como aprendiz, en tareas sencillas y bajo supervisión</span></li>
+          <li><span class="sello-r">D</span><span>Domina lo básico. Sigue de aprendiz, con más tareas y menos vigilancia</span></li>
+          <li><span class="sello-r">C</span><span>Se maneja con soltura en su carrera. Es el último escalón de aprendiz</span></li>
+          <li><span class="sello-r">B</span><span>Termina el aprendizaje y ejerce por su cuenta, sin supervisión</span></li>
+          <li><span class="sello-r">A</span><span>Los demás le consultan. Puede ser ayudante de profesor</span></li>
+          <li><span class="sello-r">S</span><span>Puede dar clase</span></li>
+          <li><span class="sello-r">S+</span><span>Hay muy pocos en el mundo, y su nombre se conoce fuera de la universidad</span></li>
+        </ol>
+
+        <h3 class="section-title lore-ancla" id="carreras-avance">Cómo se avanza</h3>
+        <div class="fichas fichas--2">
+          <section class="ficha">
+            <h4 class="col-title">Lo decide el profesor</h4>
+            <p>Cuenta cómo trabaja usted en clase y cuenta lo que hace fuera: curar a alguien en una emergencia, resolver un caso, domar una criatura, descubrir algo nuevo. También la constancia.</p>
+            <p>No hay fechas. Un profesor sube a un alumno cuando lo ve preparado, y puede bajarlo si deja de estar a la altura. Cada rango trae hechizos, recetas, talentos o trabajos nuevos.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Aprendiz desde el primer día</h4>
+            <p>Se trabaja desde el rango E, y con encargos de verdad. Al principio serán tareas sencillas o irá junto a alguien de rango superior; según suba, le dejarán hacer más cosas solo. El aprendizaje termina en B.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Una sola carrera</h4>
+            <p>Cada alumno estudia una y no más. El rango S+ no tiene las plazas contadas, pero quienes lo han alcanzado en todo el mundo mágico caben en los dedos de las manos.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Profesión y departamento</h4>
+            <p>Cada carrera lleva a una profesión, y cada profesión tiene su departamento y sus cargos. El cargo se lo asigna un superior, que también le explica sus tareas; no depende del rango que tenga como alumno. Todos los departamentos están en el <a href="#lore-orden">nuevo Ministerio</a>. Cómo es por dentro se irá descubriendo en el rol.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Dar clase</h4>
+            <p>Los profesores son jugadores. A partir del rango S, cualquiera puede enseñar su carrera sin dejar su oficio. Al principio del servidor, las clases las da el staff.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Tener un negocio</h4>
+            <p>Puede tenerlo cualquiera menos los sanadores y los aurores. Ellos dependen de San Mungo y del Ministerio, y un negocio propio sería un conflicto de intereses.</p>
+          </section>
+        </div>
+
+        <h3 class="section-title lore-ancla" id="carreras-comunes">Asignaturas comunes</h3>
+        <p class="lore-entrada">Las cursan todos, sea cual sea su carrera. Enseñan lo mínimo que debe saber un mago después del Despertar, y en ellas se sientan juntos alumnos de todas las carreras y de todas las casas.</p>
+        <table class="ink-table">
+          <thead><tr><th>Asignatura</th><th>Qué se aprende</th><th>Primera clase</th><th>Después, al ritmo del profesor</th></tr></thead>
+          <tbody>
+            <tr><td>Fundamentos de la Magia</td><td>Controlar una magia recién despertada. Encantamientos y transformaciones sencillas, y nociones de pociones y herbología</td><td>Lumos</td><td>Revelio, Accio, Levioso, Reparo, Wingardium Leviosa y Alohomora</td></tr>
+            <tr><td>Duelo y Defensa</td><td>Protegerse, desarmar y salir entero de un duelo</td><td>Hechizo básico</td><td>Protego, Expelliarmus, Desmaius y Petrificus Totalus</td></tr>
+            <tr><td>Historia de la Magia</td><td>Desde la antigüedad hasta hoy: grandes magos, Hogwarts y sus casas, la Gran Fractura, el Velo y el Sello</td><td>Ninguno</td><td>Ninguno. Sirve para conocer el mundo en el que va a rolear</td></tr>
+          </tbody>
+        </table>
+        <div class="lore-recuadro">
+          <p class="lore-recuadro__t">Hechizos esenciales</p>
+          <p>El primer día de Fundamentos se aprende Lumos, y el primer día de Duelo, el hechizo básico. Los demás los enseña el profesor cuando le parece oportuno, sin mirar el rango. Suelen llegar antes que los de carrera, para que nadie ande por los caminos sin saber defenderse.</p>
+          <p>Avada Kedavra, Crucio e Imperio, las tres maldiciones imperdonables, no se enseñan en ninguna carrera. Su uso se rige por la <a href="#normativa">normativa</a>.</p>
+        </div>
+
+        <h3 class="section-title lore-ancla" id="carreras-grupo">El papel en el grupo</h3>
+        <p class="lore-entrada">Las mazmorras, los eventos y las misiones están pensados para ir con gente de varias carreras. Un auror puede curarse con pociones y un arcanista puede hacer daño, pero un grupo sin sanador lo va a notar.</p>
+        <table class="ink-table">
+          <thead><tr><th>Carrera</th><th>Rol principal</th><th>Qué aporta al grupo</th></tr></thead>
+          <tbody>
+            <tr><td>Aurores</td><td>Tanque y daño</td><td>Va delante. Tiene el escudo más fuerte y derriba a los enemigos uno a uno</td></tr>
+            <tr><td>Sanación</td><td>Sanador</td><td>Cura, levanta a los caídos y quita el fuego y las maldiciones</td></tr>
+            <tr><td>Magizoología</td><td>Control</td><td>Frena, aparta e inmoviliza a los enemigos, y se ocupa de las criaturas</td></tr>
+            <tr><td>Arcanismo</td><td>Soporte</td><td>Levanta barreras, se oculta y descubre a los enemigos escondidos</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="section-title lore-ancla" id="carreras-cada">Las carreras</h3>
+        <p class="lore-entrada">Cada una tiene tres asignaturas propias, cinco hechizos de combate y cinco de rol, objetos de oficio y talentos que nadie de fuera puede aprender. Llegan poco a poco, rango a rango.</p>
+        <div class="lore-recuadro">
+          <p class="lore-recuadro__t">Objetos de oficio</p>
+          <p>Son herramientas personales. Solo funcionan en manos de alguien de la carrera, y no se pueden vender ni regalar. Las pociones, la comida, la ropa y los muebles siguen siendo cosa de los oficios y las tiendas.</p>
+        </div>
+        <div class="casas-selector" role="tablist" aria-label="Elija una carrera">
+          <button type="button" role="tab" class="casa-btn casa-btn--sanacion" data-casa="sanacion" aria-controls="carrera-sanacion" aria-selected="true"><b>Sanación</b><i class="casa-btn__sep"> · </i><span>Sanador</span></button>
+          <button type="button" role="tab" class="casa-btn casa-btn--aurores" data-casa="aurores" aria-controls="carrera-aurores" aria-selected="false"><b>Aurores</b><i class="casa-btn__sep"> · </i><span>Tanque y daño</span></button>
+          <button type="button" role="tab" class="casa-btn casa-btn--magizoologia" data-casa="magizoologia" aria-controls="carrera-magizoologia" aria-selected="false"><b>Magizoología</b><i class="casa-btn__sep"> · </i><span>Control</span></button>
+          <button type="button" role="tab" class="casa-btn casa-btn--arcanismo" data-casa="arcanismo" aria-controls="carrera-arcanismo" aria-selected="false"><b>Arcanismo</b><i class="casa-btn__sep"> · </i><span>Soporte</span></button>
+        </div>
+
+        <article class="casa-ap carrera carrera--sanacion" id="carrera-sanacion" data-casa="sanacion" role="tabpanel" aria-label="Sanación">
+          <header class="casa-ap__cab"><h4>Sanación</h4><p>Sanador</p></header>
+          <div class="casa-ap__cuerpo">
+            <aside class="casa-ap__ficha">
+              <dl>
+                <dt>Profesión</dt><dd>Sanador</dd>
+                <dt>Rol en grupo</dt><dd>Sanador</dd>
+                <dt>Departamento</dt><dd>Cuerpo de Sanadores de San Mungo</dd>
+                <dt>Negocio propio</dt><dd>No: depende del Ministerio y de San Mungo</dd>
+                <dt>Dar clase</dt><dd>A partir del rango S</dd>
+              </dl>
+            </aside>
+            <div class="casa-ap__texto">
+              <p class="carrera__intro">La guerra terminó hace diecisiete años y todavía se están curando sus heridas. Los sanadores curan heridas de duelo, maldiciones y venenos, y son los únicos que se atreven a acercarse a los tocados por la Ceniza.</p>
+              <h5>En combate</h5>
+              <p><b>Sanador.</b> Hace poco daño, pero sin él el grupo dura menos. Cura, levanta a los caídos, rebaja el daño que reciben sus aliados y les quita de encima el fuego y las maldiciones.</p>
+              <h5>Sus asignaturas</h5>
+              <dl class="materias"><div><dt>Sanación Mágica</dt><dd>Hechizos de curación, reanimación y primeros auxilios</dd></div><div><dt>Medicina de Campo</dt><dd>Atender heridos en plena calle, en un duelo o en una emboscada</dd></div><div><dt>Maldiciones, Venenos y Secuelas</dt><dd>Reconocer y tratar lo que deja la magia oscura. Al final de la carrera, también la Ceniza</dd></div></dl>
+              <h5>Funciones</h5>
+              <p>Atienden a heridos y enfermos, y tratan maldiciones, venenos y secuelas. Examinan cadáveres para la justicia y dicen de qué murieron. Si hay un brote, se encargan de la cuarentena, y acuden a duelos, eventos y mazmorras por si hacen falta.</p>
+              <h5>Como aprendiz <small>desde el rango E</small></h5>
+              <p>Cura heridas leves en la enfermería, prepara maletines y vendas, y hace guardias junto a un sanador. En duelos, eventos y mazmorras presta los primeros auxilios.</p>
+            </div>
+          </div>
+          <div class="carrera__mas">
+            <h5>Lo que se desbloquea</h5>
+            <ol class="ascenso">
+                <li class="asc"><span class="sello-r" aria-label="Rango E">E</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Episkey</b> <i class="tipo tipo--combate">Combate</i> <span>Cura al instante una pequeña cantidad de vida a un aliado.</span></li><li><b>Ferula</b> <i class="tipo tipo--rol">Rol</i> <span>Venda y entablilla.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Maletín de campo</b> <span>Permite atender heridos en cualquier lugar.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango D">D</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Tergeo</b> <i class="tipo tipo--rol">Rol</i> <span>Limpia sangre y suciedad de una herida.</span></li><li><b>Rennervate</b> <i class="tipo tipo--combate">Combate</i> <span>Levanta a un aliado caído en mitad del combate.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Vendas encantadas</b> <span>Detienen hemorragias graves.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Ojo clínico</b> <span>Ve el estado de salud de un herido.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango C">C</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Lenio</b> <i class="tipo tipo--combate">Combate</i> <span>Reduce el daño que recibe un aliado durante unos segundos.</span></li><li><b>Anapneo</b> <i class="tipo tipo--rol">Rol</i> <span>Despeja las vías respiratorias.</span></li><li><b>Brackium Emendo</b> <i class="tipo tipo--rol">Rol</i> <span>Suelda huesos rotos.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Tablilla de diagnóstico</b> <span>Muestra qué maldición, veneno o condición sufre un paciente.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Manos firmes</b> <span>Cura más rápido.</span></li></ul></div></div></li>
+                <li class="asc asc--oculto"><span class="sello-r" aria-label="Rango B en adelante">B</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><p class="asc__q">???</p></div></div><p class="asc__nota">Lo que hay a partir de B se descubre al llegar.</p></li>
+            </ol>
+            <h5>Cargos <small>Cuerpo de Sanadores de San Mungo</small></h5>
+            <table class="ink-table">
+              <thead><tr><th>Cargo</th><th>De qué se ocupa</th></tr></thead>
+              <tbody>
+                <tr><td>Aprendiz de sanador</td><td>Aprende junto a otros sanadores y atiende casos leves</td></tr>
+                <tr><td>Sanador</td><td>Atiende a pacientes por su cuenta</td></tr>
+                <tr><td>Sanador especialista</td><td>Se dedica a un campo concreto: urgencias, maldiciones, forense o la Ceniza</td></tr>
+                <tr><td>Sanador mayor</td><td>Supervisa las guardias y forma a los aprendices</td></tr>
+                <tr><td>Maestro sanador</td><td>Sustituye al jefe y coordina a los especialistas</td></tr>
+                <tr><td>Sanador jefe</td><td>Dirige el cuerpo y decide en los casos graves</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="casa-ap carrera carrera--aurores" id="carrera-aurores" data-casa="aurores" role="tabpanel" aria-label="Aurores">
+          <header class="casa-ap__cab"><h4>Aurores</h4><p>Auror</p></header>
+          <div class="casa-ap__cuerpo">
+            <aside class="casa-ap__ficha">
+              <dl>
+                <dt>Profesión</dt><dd>Auror</dd>
+                <dt>Rol en grupo</dt><dd>Tanque y daño</dd>
+                <dt>Departamento</dt><dd>Oficina de Aurores, dentro del Departamento de Aplicación de la Ley Mágica</dd>
+                <dt>Negocio propio</dt><dd>No: depende del Ministerio</dd>
+                <dt>Dar clase</dt><dd>A partir del rango S</dd>
+              </dl>
+            </aside>
+            <div class="casa-ap__texto">
+              <p class="carrera__intro">La policía mágica. Investigan crímenes, detienen a magos oscuros y persiguen a las bandas en un mundo donde, fuera de los pueblos, manda quien tenga la varita más rápida.</p>
+              <h5>En combate</h5>
+              <p><b>Tanque y daño.</b> Derriban, estampan y congelan al enemigo, y aguantan detrás de un escudo más fuerte que el de los demás.</p>
+              <h5>Sus asignaturas</h5>
+              <dl class="materias"><div><dt>Defensa y Combate</dt><dd>Defensa contra las Artes Oscuras, duelo real y hechizos de captura</dd></div><div><dt>Investigación Mágica</dt><dd>Seguir rastros, leer varitas, reunir pruebas, interrogar a testigos y saberse la Ley Mágica</dd></div><div><dt>Mente y Tácticas</dt><dd>Operaciones en grupo, contención de Quebrados y protección de la mente</dd></div></dl>
+              <h5>Funciones</h5>
+              <p>Patrullan, investigan delitos y detienen a los sospechosos. Custodian a los presos y las pruebas, y llevan los casos ante el tribunal. También protegen actos y personas, y persiguen la magia oscura y a las bandas.</p>
+              <h5>Como aprendiz <small>desde el rango E</small></h5>
+              <p>Patrulla el castillo y Hogsmeade junto a un auror, toma declaración a los testigos, guarda las pruebas y da parte de los delitos. Hasta el rango B no puede detener a nadie por su cuenta.</p>
+            </div>
+          </div>
+          <div class="carrera__mas">
+            <h5>Lo que se desbloquea</h5>
+            <ol class="ascenso">
+                <li class="asc"><span class="sello-r" aria-label="Rango E">E</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Flipendo</b> <i class="tipo tipo--combate">Combate</i> <span>Voltea al objetivo hacia arriba y hacia atrás.</span></li><li><b>Incarcerous</b> <i class="tipo tipo--rol">Rol</i> <span>Ata con cuerdas mágicas a un detenido.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Polvo revelador</b> <span>Muestra huellas y marcas ocultas.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango D">D</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Descendo</b> <i class="tipo tipo--combate">Combate</i> <span>Estampa al objetivo contra el suelo; hace más daño si está en el aire.</span></li><li><b>Homenum Revelio</b> <i class="tipo tipo--rol">Rol</i> <span>Detecta a las personas cercanas.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Bolsa de pruebas encantada</b> <span>Lo que se guarda dentro no se puede alterar.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Instinto</b> <span>Nota cuando alguien lanza un hechizo cerca.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango C">C</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Glacius</b> <i class="tipo tipo--combate">Combate</i> <span>Congela al objetivo, y los ataques siguientes le hacen más daño.</span></li><li><b>Prior Incantato</b> <i class="tipo tipo--rol">Rol</i> <span>Revela el último hechizo lanzado por una varita.</span></li><li><b>Vestigium</b> <i class="tipo tipo--rol">Rol</i> <span>Revela los rastros mágicos recientes en un lugar.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Grilletes antivarita</b></li><li><b>Espejos de enlace</b> <span>Comunican a un equipo de aurores a distancia.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Rastreador</b> <span>Sigue huellas y pistas que otros no ven.</span></li></ul></div></div></li>
+                <li class="asc asc--oculto"><span class="sello-r" aria-label="Rango B en adelante">B</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><p class="asc__q">???</p></div></div><p class="asc__nota">Lo que hay a partir de B se descubre al llegar.</p></li>
+            </ol>
+            <h5>Cargos <small>Oficina de Aurores, dentro del Departamento de Aplicación de la Ley Mágica</small></h5>
+            <table class="ink-table">
+              <thead><tr><th>Cargo</th><th>De qué se ocupa</th></tr></thead>
+              <tbody>
+                <tr><td>Cadete</td><td>Aprende patrullando junto a un auror</td></tr>
+                <tr><td>Auror</td><td>Patrulla, interviene y detiene</td></tr>
+                <tr><td>Inspector</td><td>Lleva casos, reúne pruebas y los presenta ante el tribunal</td></tr>
+                <tr><td>Inspector mayor</td><td>Supervisa a los inspectores y se queda con los casos más graves</td></tr>
+                <tr><td>Comandante</td><td>Sustituye al jefe y dirige las operaciones sobre el terreno</td></tr>
+                <tr><td>Jefe de aurores</td><td>Dirige la oficina, reparte los casos y planifica las operaciones</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="casa-ap carrera carrera--magizoologia" id="carrera-magizoologia" data-casa="magizoologia" role="tabpanel" aria-label="Magizoología">
+          <header class="casa-ap__cab"><h4>Magizoología</h4><p>Magizoólogo</p></header>
+          <div class="casa-ap__cuerpo">
+            <aside class="casa-ap__ficha">
+              <dl>
+                <dt>Profesión</dt><dd>Magizoólogo</dd>
+                <dt>Rol en grupo</dt><dd>Control</dd>
+                <dt>Departamento</dt><dd>Departamento de Regulación y Control de Criaturas Mágicas</dd>
+                <dt>Negocio propio</dt><dd>Sí</dd>
+                <dt>Dar clase</dt><dd>A partir del rango S</dd>
+              </dl>
+            </aside>
+            <div class="casa-ap__texto">
+              <p class="carrera__intro">La guerra y la Ceniza dejaron sin hogar a muchas criaturas mágicas, y algunas ya no son lo que eran. Los magizoólogos las estudian, las cuidan y les siguen el rastro. Cuando una se vuelve peligrosa, son ellos quienes la contienen.</p>
+              <h5>En combate</h5>
+              <p><b>Control.</b> Frena, aparta e inmoviliza a enemigos y criaturas, y apaga el fuego que alcanza a los suyos. Puede calmar a una bestia en plena pelea.</p>
+              <h5>Sus asignaturas</h5>
+              <dl class="materias"><div><dt>Cuidado y Doma de Criaturas</dt><dd>Alimentarlas, curarlas, ganarse su confianza y montarlas</dd></div><div><dt>Ecología y Rastreo</dt><dd>Hábitats y huellas. Recoger materiales de una criatura sin hacerle daño</dd></div><div><dt>Criaturas Peligrosas y de la Ceniza</dt><dd>Contener bestias de alto riesgo y estudiar a las que cambiaron en las zonas grises</dd></div></dl>
+              <h5>Funciones</h5>
+              <p>Cuidan y curan criaturas, las rescatan y las devuelven a su sitio. Defienden los pueblos de los ataques de bestias, llevan el registro oficial de criaturas y acompañan a los aurores cuando hay una de por medio.</p>
+              <h5>Como aprendiz <small>desde el rango E</small></h5>
+              <p>Cuida, alimenta y cepilla a las criaturas del castillo y de las reservas. Sale al bosque a seguir rastros y trae de vuelta a las perdidas en el saco de captura.</p>
+            </div>
+          </div>
+          <div class="carrera__mas">
+            <h5>Lo que se desbloquea</h5>
+            <ol class="ascenso">
+                <li class="asc"><span class="sello-r" aria-label="Rango E">E</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Immobulus</b> <i class="tipo tipo--combate">Combate</i> <span>Inmoviliza a un enemigo o criatura durante unos segundos.</span></li><li><b>Comida para bestias</b> <i class="tipo tipo--rol">Rol</i> <span>Alimenta a las criaturas.</span></li><li><b>Cepillo para bestias</b> <i class="tipo tipo--rol">Rol</i> <span>Las cepilla y las calma.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango D">D</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Aguamenti</b> <i class="tipo tipo--combate">Combate</i> <span>Apaga el fuego y quita la quemadura a un aliado.</span></li><li><b>Saco de captura</b> <i class="tipo tipo--rol">Rol</i> <span>Rescata y guarda criaturas sin hacerles daño.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Silbato de llamada</b> <span>Atrae a una criatura que ya conoce al magizoólogo.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Paso silencioso</b> <span>Se acerca a las criaturas sin espantarlas.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango C">C</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Depulso</b> <i class="tipo tipo--combate">Combate</i> <span>Aparta de golpe a un enemigo o criatura para ganar distancia. No hace daño directo.</span></li><li><b>Placatus</b> <i class="tipo tipo--combate">Combate</i> <span>Calma a una criatura hostil para que deje de atacar.</span></li><li><b>Herbivicus</b> <i class="tipo tipo--rol">Rol</i> <span>Hace crecer plantas al instante. Sirve para recuperar hábitats.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Cebo de rastro</b> <span>Deja un rastro que sigue una criatura concreta.</span></li><li><b>Ungüento para bestias</b> <span>Cura heridas de criaturas.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Vínculo</b> <span>Las criaturas salvajes que ha cuidado lo reconocen y no lo atacan.</span></li></ul></div></div></li>
+                <li class="asc asc--oculto"><span class="sello-r" aria-label="Rango B en adelante">B</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><p class="asc__q">???</p></div></div><p class="asc__nota">Lo que hay a partir de B se descubre al llegar.</p></li>
+            </ol>
+            <h5>Cargos <small>Departamento de Regulación y Control de Criaturas Mágicas</small></h5>
+            <table class="ink-table">
+              <thead><tr><th>Cargo</th><th>De qué se ocupa</th></tr></thead>
+              <tbody>
+                <tr><td>Aprendiz de magizoólogo</td><td>Cuida criaturas y aprende junto a otros magizoólogos</td></tr>
+                <tr><td>Magizoólogo</td><td>Atiende, rescata y traslada criaturas</td></tr>
+                <tr><td>Rastreador</td><td>Sale al campo a seguir, controlar o capturar criaturas peligrosas</td></tr>
+                <tr><td>Rastreador mayor</td><td>Dirige las batidas y las capturas más peligrosas</td></tr>
+                <tr><td>Maestro de bestias</td><td>Sustituye al director y lleva el registro oficial de criaturas</td></tr>
+                <tr><td>Director de criaturas</td><td>Dirige el departamento y decide qué se hace con cada criatura</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="casa-ap carrera carrera--arcanismo" id="carrera-arcanismo" data-casa="arcanismo" role="tabpanel" aria-label="Arcanismo">
+          <header class="casa-ap__cab"><h4>Arcanismo</h4><p>Arcanista</p></header>
+          <div class="casa-ap__cuerpo">
+            <aside class="casa-ap__ficha">
+              <dl>
+                <dt>Profesión</dt><dd>Arcanista</dd>
+                <dt>Rol en grupo</dt><dd>Soporte</dd>
+                <dt>Departamento</dt><dd>Departamento de Misterios</dd>
+                <dt>Negocio propio</dt><dd>Sí</dd>
+                <dt>Dar clase</dt><dd>A partir del rango S</dd>
+              </dl>
+            </aside>
+            <div class="casa-ap__texto">
+              <p class="carrera__intro">Runas, estrellas, rituales y los tres grandes misterios del mundo: el Velo, el Sello y la Ceniza. Los arcanistas protegen lugares, leen lo que otros no ven y, de vez en cuando, desentierran algo que el Ministerio prefería bajo tierra.</p>
+              <h5>En combate</h5>
+              <p><b>Soporte.</b> Levanta barreras para proteger al grupo, se oculta y descubre a quien se esconde.</p>
+              <h5>Sus asignaturas</h5>
+              <dl class="materias"><div><dt>Runas y Protecciones</dt><dd>Leer y grabar runas, y proteger lugares y objetos</dd></div><div><dt>Adivinación, Astronomía y Aritmancia</dt><dd>Leer las estrellas y los augurios, y calcular la magia</dd></div><div><dt>Magia Ritual y Misterios</dt><dd>Rituales de grupo y estudio del Velo y del Sello. Al final de la carrera, también de la Ceniza</dd></div></dl>
+              <h5>Funciones</h5>
+              <p>Rompen maldiciones en objetos, casas y lugares; en las personas, siempre junto a un sanador. Levantan y mantienen las protecciones de pueblos y caminos, investigan fenómenos extraños y vigilan las zonas de Ceniza y los puntos débiles del Velo. Si algo se acerca, el Ministerio se entera por ellos.</p>
+              <h5>Como aprendiz <small>desde el rango E</small></h5>
+              <p>Revisa las protecciones del castillo, cataloga inscripciones y ruinas, lee augurios en Hogsmeade y ayuda a preparar los rituales de grupo.</p>
+            </div>
+          </div>
+          <div class="carrera__mas">
+            <h5>Lo que se desbloquea</h5>
+            <ol class="ascenso">
+                <li class="asc"><span class="sello-r" aria-label="Rango E">E</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Encantamiento desilusionador</b> <i class="tipo tipo--combate">Combate</i> <span>Lo hace difícil de ver. Sirve para escapar o para atacar por sorpresa.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Piedras rúnicas</b> <span>Guardan un aviso o una protección menor.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango D">D</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Muffliato</b> <i class="tipo tipo--rol">Rol</i> <span>Impide que otros oigan una conversación.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Amuleto personal</b> <span>Protege a su portador de un tipo de maleficio.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Sexto sentido</b> <span>Percibe magia oculta y trampas.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango C">C</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Protego Totalum</b> <i class="tipo tipo--combate">Combate</i> <span>Levanta una barrera que frena los hechizos enemigos durante unos segundos.</span></li><li><b>Specialis Revelio</b> <i class="tipo tipo--rol">Rol</i> <span>Muestra los encantamientos de un objeto o una poción.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Velas y tizas rituales</b> <span>Necesarias para los rituales de grupo.</span></li><li><b>Cartas de augurio y mapas estelares</b> <span>Para rolear la adivinación.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Lector de runas</b> <span>Descifra inscripciones antiguas del mundo.</span></li></ul></div></div></li>
+                <li class="asc asc--oculto"><span class="sello-r" aria-label="Rango B en adelante">B</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><p class="asc__q">???</p></div></div><p class="asc__nota">Lo que hay a partir de B se descubre al llegar.</p></li>
+            </ol>
+            <h5>Cargos <small>Departamento de Misterios</small></h5>
+            <table class="ink-table">
+              <thead><tr><th>Cargo</th><th>De qué se ocupa</th></tr></thead>
+              <tbody>
+                <tr><td>Aprendiz arcanista</td><td>Aprende junto a otros arcanistas y revisa protecciones</td></tr>
+                <tr><td>Arcanista</td><td>Investiga fenómenos mágicos y mantiene protecciones sencillas</td></tr>
+                <tr><td>Rompemaldiciones o guardián de protecciones</td><td>Se especializa en deshacer maldiciones y trampas, o en levantar y mantener las protecciones de pueblos y caminos</td></tr>
+                <tr><td>Inefable</td><td>Investiga los grandes misterios: el Velo, el Sello y la Ceniza. Lo que descubre es secreto</td></tr>
+                <tr><td>Inefable mayor</td><td>Sustituye al director y decide qué se investiga</td></tr>
+                <tr><td>Director del Departamento de Misterios</td><td>Dirige el departamento y es el único que conoce todas sus investigaciones</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <p class="quote">¿Por qué esa carrera y no otra? Su profesor se lo preguntará el primer día.</p>
+        <p class="folio">Página 6 · Carreras</p>
+      </section>
+
+      <!-- ============================ 7 · SUBRAZAS ============================ -->
+      <section class="tabpanel page lore subrazas-pag" id="subrazas" role="tabpanel" hidden>
+        <p class="kicker-ink">Subrazas · Su personaje</p>
+        <h2 class="headline">Seis sangres y una marca</h2>
+        <p class="standfirst">La guerra mezcló pueblos, refugios y familias, y en 2300 muchos magos tienen algo más que magos entre sus antepasados. Ninguna subraza es superior a las demás, y tampoco a un humano.</p>
+
+        <h3 class="section-title lore-ancla" id="subrazas-como">Cómo funcionan</h3>
+        <div class="fichas">
+          <section class="ficha">
+            <h4 class="col-title">Dos a favor, dos en contra</h4>
+            <p>Cada subraza cambia las estadísticas del personaje con dos pasivas a favor y dos en contra. Funcionan siempre, sin tener que lanzar nada.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Una habilidad propia</h4>
+            <p>La usa usted cuando quiere, sin pedírselo al staff, y después tarda un tiempo en recargarse. Las cifras pueden cambiar mientras se ajusta el equilibrio del servidor.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Para siempre</h4>
+            <p>La subraza acompaña al personaje toda la vida. Una vez asignada, no se cambia.</p>
+          </section>
+        </div>
+
+        <h3 class="section-title lore-ancla" id="subrazas-cada">Las subrazas</h3>
+        <div class="razas">
+          <article class="raza raza--humano" id="subraza-humano">
+            <header><h4>Humano</h4><p class="raza__ped">Por defecto, sin solicitud</p></header>
+            <p class="raza__t">La mayoría de los magos. No heredan ningún don, pero tampoco ninguna carga.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Recarga de hechizos</span> <b>−10%</b></li><li><span>Curación recibida</span> <b>+10%</b></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Vida</span> <b>−5%</b></li><li><span>Resistencias</span> <small>Ninguna especial a fuego, frío, veneno o control</small></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Arenga</h5><p>Dice unas palabras y todos los suyos aprietan el paso: él y los aliados cercanos ganan +10% de velocidad de movimiento durante 30 segundos.</p></div>
+          </article>
+          <article class="raza raza--semigigante" id="subraza-semigigante">
+            <header><h4>Semigigante</h4><p class="raza__ped">Se solicita con formulario</p></header>
+            <p class="raza__t">Hijos y nietos de gigantes que se refugiaron en el mundo mágico durante la guerra. Son corpulentos y fuertes, y casi nadie los mira sin recelo.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Vida</span> <b>+20%</b></li><li><span>Resistencia a derribos y aturdimientos</span> <b>+20%</b></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Velocidad de movimiento</span> <b>−10%</b></li><li><span>Sigilo</span> <b>−30%</b> <small>Lo detectan antes y el desilusionador le funciona peor</small></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Cargar a hombros</h5><p>Se echa a los hombros a un jugador inconsciente, o a uno que acepte, y lo saca del combate o de la mazmorra. Mientras lo lleva, ninguno de los dos puede lanzar hechizos.</p></div>
+          </article>
+          <article class="raza raza--veela" id="subraza-veela">
+            <header><h4>Descendiente de veela</h4><p class="raza__ped">Se solicita con formulario</p></header>
+            <p class="raza__t">Cada vez queda menos sangre de veela. Cuando alguien que la lleva entra en una sala, todos se vuelven a mirar, y no siempre con buenos ojos.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Daño de fuego</span> <b>+15%</b></li><li><span>Velocidad de movimiento</span> <b>+5%</b></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Vida</span> <b>−10%</b></li><li><span>Resistencia a aturdimientos</span> <b>−10%</b></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Fascinación</h5><p>Su piel brilla unos segundos, y los enemigos que la miran dejan de atacar y se quedan quietos. Solo afecta a los que maneja el juego, nunca a otros jugadores.</p></div>
+          </article>
+          <article class="raza raza--elfo" id="subraza-elfo">
+            <header><h4>Sangre de elfo</h4><p class="raza__ped">Se solicita con formulario</p></header>
+            <p class="raza__t">Un linaje antiguo y discreto. Unos lo hacen venir de los elfos domésticos; otros, de algo anterior que ya nadie recuerda. Su magia no siempre necesita varita.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Sigilo</span> <b>+20%</b></li><li><span>Recarga de hechizos de utilidad</span> <b>−15%</b></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Vida</span> <b>−10%</b></li><li><span>Daño de hechizos ofensivos</span> <b>−5%</b></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Chasquido</h5><p>Chasquea los dedos, desaparece y vuelve a aparecer a unos metros, como los elfos. También sirve en combate, para esquivar o escapar, aunque tarda bastante en recargarse.</p></div>
+          </article>
+          <article class="raza raza--sirenido" id="subraza-sirenido">
+            <header><h4>Sangre de sirénido</h4><p class="raza__ped">Se solicita con formulario</p></header>
+            <p class="raza__t">Descendientes de los pueblos del agua, que salieron de lagos y mares cuando la guerra llegó a la costa.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Velocidad nadando</span> <b>+30%</b></li><li><span>Resistencia al frío y a Glacius</span> <b>+20%</b></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Resistencia al fuego</span> <b>−20%</b></li><li><span>Velocidad en tierra</span> <b>−5%</b></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Bruma del lago</h5><p>Levanta una niebla a su alrededor durante 20 segundos. Todos los que estén dentro son más difíciles de ver.</p></div>
+          </article>
+          <article class="raza raza--hada" id="subraza-hada">
+            <header><h4>Sangre de hada</h4><p class="raza__ped">Se solicita con formulario</p></header>
+            <p class="raza__t">Sangre del bosque, ligera y extraña. A quien la lleva le queda siempre algo salvaje, por muchos años que pase entre paredes.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Velocidad de movimiento</span> <b>+10%</b></li><li><span>Daño por caída</span> <b>−50%</b></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Vida</span> <b>−10%</b></li><li><span>Resistencia a aturdimientos y parálisis</span> <b>−15%</b></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Polvo de hada</h5><p>Durante 15 segundos salta más alto y cae despacio, dejando un rastro de brillo. Así llega a sitios que los demás solo alcanzan con escoba.</p></div>
+          </article>
+          <article class="raza raza--duende" id="subraza-duende">
+            <header><h4>Sangre de duende</h4><p class="raza__ped">Se solicita con formulario</p></header>
+            <p class="raza__t">Hijos de duendes y magos. Ni los unos ni los otros terminan de aceptarlos.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Resistencia a venenos</span> <b>+25%</b></li><li><span>Resistencia a aturdimientos</span> <b>+10%</b></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Alcance de los hechizos</span> <b>−10%</b></li><li><span>Velocidad de movimiento</span> <b>−5%</b></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Tasar</h5><p>Examina un objeto y sabe su calidad, su estado y lo que vale en el mercado. También si es falso o está maldito.</p></div>
+          </article>
+          <article class="raza raza--ceniza" id="subraza-ceniza">
+            <header><h4>Tocado por la Ceniza</h4><p class="raza__ped">Se solicita con formulario</p></header>
+            <p class="raza__t">Esto no es cosa de sangre. Nacieron cerca de las zonas grises o pasaron en ellas demasiado tiempo de niños, y les quedaron vetas grises en la piel y algo dentro a lo que nadie ha sabido poner nombre.</p>
+            <div class="raza__pas">
+              <div class="raza__fav"><p class="raza__k">A favor</p><ul><li><span>Resistencia a la magia oscura</span> <b>+15%</b></li><li><span>Tiempo en zonas grises</span> <small>El doble que los demás</small></li></ul></div>
+              <div class="raza__con"><p class="raza__k">En contra</p><ul><li><span>Curación recibida</span> <b>−20%</b></li><li><span>Vida</span> <b>−5%</b></li></ul></div>
+            </div>
+            <div class="raza__hab"><p class="raza__k">Habilidad activa</p><h5>Huella de lo oscuro</h5><p>Durante unos segundos ve resaltados a los jugadores cercanos que hayan usado una maldición imperdonable en la última hora. A cambio, cualquiera puede ver las vetas grises de su piel.</p></div>
+          </article>
+        </div>
+
+        <h3 class="section-title lore-ancla" id="subrazas-solicitar">Cómo se solicita</h3>
+        <div class="fichas">
+          <section class="ficha">
+            <h4 class="col-title">Humano</h4>
+            <p>No tiene que pedir nada. Si no solicita otra cosa, su personaje es humano.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Cualquier otra subraza</h4>
+            <p>Se pide con un formulario en esta web. Hay pocas plazas para cada una, y el staff se queda con los mejores formularios.</p>
+          </section>
+          <section class="ficha">
+            <h4 class="col-title">Cuándo</h4>
+            <p>Cuando el staff abra el plazo. Necesita tener aprobada la ficha del personaje, y cada personaje puede tener una sola solicitud en revisión.</p>
+          </section>
+        </div>
+        <p class="center-note"><a class="btn-ink" href="admision.html?paso=subraza">Solicitar una subraza</a></p>
+
+        <p class="quote">Antes de pedir una, piense quién más lo sabe. ¿Su familia? ¿Sus compañeros de casa? ¿Nadie?</p>
+        <p class="folio">Página 7 · Subrazas</p>
+      </section>
+
+      <!-- ============================ 8 · LO QUE NO SE ENSEÑA EN CLASE ============================ -->
+      <section class="tabpanel page lore oculto-pag" id="lo-que-no" role="tabpanel" hidden>
+        <p class="kicker-ink">Fuera del programa</p>
+        <h2 class="headline">Lo que no se enseña en clase</h2>
+        <p class="standfirst">En la Universidad Mágica de Hogwarts le enseñarán a usar su magia. Esto no.</p>
+
+        <div class="oculto__texto">
+          <p>Hay cosas que le pasan a un mago y que nadie elige. Nacen en la sangre, en una mala noche o en el lugar equivocado. Algunas le harán más fuerte. Todas le cobrarán algo a cambio.</p>
+          <p class="oculto__cuenta">Se conocen <b>once</b>. Puede que haya más.</p>
+          <p>No le diremos cuáles son ni cómo se encuentran. Si le toca una, lo sabrá.</p>
+        </div>
+
+        <ol class="naipes" aria-label="Once cartas boca abajo, cada una con una adivinanza">
+          <li class="naipe"><div class="naipe__c"><p>Oyó una canción que nadie escucha dos veces.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>Recuerda cosas que todavía no han pasado.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>Llegó tarde a su propio entierro.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>Ha aprendido a caminar de otra manera.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>Nunca le ha hecho falta que usted hable.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>El amanecer es la única deuda que nunca podrá pagar.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>El invierno le dejó algo que no se llena.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>Su sangre lleva la cuenta.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>Cuenta los días mirando hacia arriba.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>Le dieron un beso que no terminó.</p></div></li>
+          <li class="naipe"><div class="naipe__c"><p>El espejo nunca le devuelve lo mismo.</p></div></li>
+          <li class="naipe naipe--hueco" aria-hidden="true"><div class="naipe__c"></div></li>
+        </ol>
+
+        <h3 class="section-title lore-ancla" id="secretos">Secretos del mundo</h3>
+        <div class="oculto__texto">
+          <p>Hay cosas que no se aprenden en clase.</p>
+          <p class="oculto__cuenta">Se conocen <b>ocho</b> secretos repartidos por el mundo. Puede que haya más.</p>
+        </div>
+        <p class="folio">Página 8 · Lo que no se enseña en clase</p>
+      </section>
+
+      <!-- ============================ 9 · NORMATIVA ============================ -->
       <section class="tabpanel page rules" id="normativa" role="tabpanel" hidden>
         <p class="kicker-ink">Normativa</p>
         <h2 class="headline">Las normas del castillo</h2>
@@ -1093,17 +1547,17 @@
           <p><b>Eventos mundiales.</b> Todas estas consecuencias pueden activar eventos que cambien el mundo: el mapa, las leyes, la aparición de nuevos enemigos y aliados, y mucho más.</p>
           <p><b>Sanciones OOC.</b> Desde un aviso hasta sanciones moderadas o el veto permanente de la comunidad. También pueden incluir, por ejemplo, la prohibición de tener un negocio.</p>
         </div>
-        <p class="folio">Página 6 · Normativa</p>
+        <p class="folio">Página 9 · Normativa</p>
       </section>
 
-      <!-- ============================ 6 · VÍDEOS ============================ -->
+      <!-- ============================ 10 · VÍDEOS ============================ -->
       <section class="tabpanel page" id="videos" role="tabpanel" hidden>
         <p class="kicker-ink">Vídeos</p>
         <h2 class="headline">Diario de desarrollo</h2>
         <p class="standfirst">Los avances del servidor en vídeos breves. Pulse uno para verlo aquí mismo.</p>
         <div class="reel" data-reel="youtube"></div>
         <p class="reel-links"><a href="#" data-canal="youtube" target="_blank" rel="noopener">Canal de YouTube →</a><a href="#" data-canal="tiktok" target="_blank" rel="noopener">TikTok →</a></p>
-        <p class="folio">Página 7 · Vídeos</p>
+        <p class="folio">Página 10 · Vídeos</p>
       </section>
 
       </div>
@@ -1127,15 +1581,16 @@
     <p class="foot__legal">2Toxic RP es un proyecto de fans de Hogwarts Legacy sin ánimo de lucro. No está afiliado ni respaldado por Warner Bros. Games, Avalanche Software ni Wizarding World. Las marcas citadas pertenecen a sus propietarios.</p>
   </footer>
 
-  <script src="js/site.js?v=b0d83bed" defer></script>
+  <script src="js/site.js?v=831cf66f" defer></script>
   <script src="js/sonido.js?v=09fb7980" defer></script>
   <script src="js/wand.js?v=92485cd3" defer></script>
   <script src="js/videos.js?v=6835fc62" defer></script>
   <script src="js/gaceta.js?v=167fe2a8" defer></script>
-  <script src="js/libro.js?v=e45dc7bd" defer></script>
-  <script src="js/lectura.js?v=92faf3ff" defer></script>
+  <script src="js/paso.js?v=40aa8488" defer></script>
+  <script src="js/libro.js?v=0a726cad" defer></script>
+  <script src="js/lectura.js?v=876b6eef" defer></script>
   <script src="js/revelio.js?v=e86eee2b" defer></script>
   <script src="js/cromos.js?v=5579b588" defer></script>
-  <script src="js/casas.js?v=df5830bb" defer></script>
+  <script src="js/casas.js?v=29c4c408" defer></script>
 </body>
 </html>
