@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Oxanium:wght@600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=6d473d8f">
+  <link rel="stylesheet" href="css/site.css?v=9b2c7436">
 </head>
 <body data-page="rp" data-wand="paper">
   <header class="nav nav--rp" id="nav">
@@ -1008,7 +1008,7 @@
       <!-- ============================ 6 · CARRERAS ============================ -->
       <section class="tabpanel page lore casas-pag carreras-pag" id="carreras" role="tabpanel" hidden>
         <p class="kicker-ink">Carreras · Universidad Mágica de Hogwarts</p>
-        <h2 class="headline">Cuatro carreras, siete rangos</h2>
+        <h2 class="headline">Cinco carreras, siete rangos</h2>
         <p class="standfirst">En Hogwarts ya no se pasa de curso. Usted elige carrera el primer día, empieza en el rango E y sube cuando su profesor cree que se lo ha ganado. Hay alumnos que llegan a S en poco tiempo y otros que llevan años en C.</p>
 
         <nav class="lore-indice lore-indice--corto" aria-label="Índice de las carreras">
@@ -1079,11 +1079,12 @@
         </div>
 
         <h3 class="section-title lore-ancla" id="carreras-grupo">El papel en el grupo</h3>
-        <p class="lore-entrada">Las mazmorras, los eventos y las misiones están pensados para ir con gente de varias carreras. Un auror puede curarse con pociones y un arcanista puede hacer daño, pero un grupo sin sanador lo va a notar.</p>
+        <p class="lore-entrada">Las mazmorras, los eventos y las misiones están pensados para ir con gente de varias carreras. Un auror puede curarse con pociones y un arcanista puede hacer daño, pero un grupo sin sanador lo va a notar. Para una mazmorra, lo equilibrado son cinco: uno de cada carrera.</p>
         <table class="ink-table">
           <thead><tr><th>Carrera</th><th>Rol principal</th><th>Qué aporta al grupo</th></tr></thead>
           <tbody>
             <tr><td>Aurores</td><td>Tanque y daño</td><td>Va delante. Tiene el escudo más fuerte y derriba a los enemigos uno a uno</td></tr>
+            <tr><td>Artificería</td><td>Daño en zona</td><td>Lanza fuego y explosiones contra varios enemigos a la vez, y quita de en medio los obstáculos</td></tr>
             <tr><td>Sanación</td><td>Sanador</td><td>Cura, levanta a los caídos y quita el fuego y las maldiciones</td></tr>
             <tr><td>Magizoología</td><td>Control</td><td>Frena, aparta e inmoviliza a los enemigos, y se ocupa de las criaturas</td></tr>
             <tr><td>Arcanismo</td><td>Soporte</td><td>Levanta barreras, se oculta y descubre a los enemigos escondidos</td></tr>
@@ -1101,6 +1102,7 @@
           <button type="button" role="tab" class="casa-btn casa-btn--aurores" data-casa="aurores" aria-controls="carrera-aurores" aria-selected="false"><b>Aurores</b><i class="casa-btn__sep"> · </i><span>Tanque y daño</span></button>
           <button type="button" role="tab" class="casa-btn casa-btn--magizoologia" data-casa="magizoologia" aria-controls="carrera-magizoologia" aria-selected="false"><b>Magizoología</b><i class="casa-btn__sep"> · </i><span>Control</span></button>
           <button type="button" role="tab" class="casa-btn casa-btn--arcanismo" data-casa="arcanismo" aria-controls="carrera-arcanismo" aria-selected="false"><b>Arcanismo</b><i class="casa-btn__sep"> · </i><span>Soporte</span></button>
+          <button type="button" role="tab" class="casa-btn casa-btn--artificeria" data-casa="artificeria" aria-controls="carrera-artificeria" aria-selected="false"><b>Artificería</b><i class="casa-btn__sep"> · </i><span>Daño en zona</span></button>
         </div>
 
         <article class="casa-ap carrera carrera--sanacion" id="carrera-sanacion" data-casa="sanacion" role="tabpanel" aria-label="Sanación">
@@ -1283,6 +1285,53 @@
                 <tr><td>Inefable</td><td>Investiga los grandes misterios: el Velo, el Sello y la Ceniza. Lo que descubre es secreto</td></tr>
                 <tr><td>Inefable mayor</td><td>Sustituye al director y decide qué se investiga</td></tr>
                 <tr><td>Director del Departamento de Misterios</td><td>Dirige el departamento y es el único que conoce todas sus investigaciones</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="casa-ap carrera carrera--artificeria" id="carrera-artificeria" data-casa="artificeria" role="tabpanel" aria-label="Artificería">
+          <header class="casa-ap__cab"><h4>Artificería</h4><p>Artífice</p></header>
+          <div class="casa-ap__cuerpo">
+            <aside class="casa-ap__ficha">
+              <dl>
+                <dt>Profesión</dt><dd>Artífice</dd>
+                <dt>Rol en grupo</dt><dd>Daño en zona</dd>
+                <dt>Departamento</dt><dd>Departamento de Accidentes y Catástrofes Mágicas</dd>
+                <dt>Negocio propio</dt><dd>Sí</dd>
+                <dt>Dar clase</dt><dd>A partir del rango S</dd>
+              </dl>
+            </aside>
+            <div class="casa-ap__texto">
+              <p class="carrera__intro">La guerra dejó el mundo lleno de ruinas, trampas y artefactos que nadie sabe desactivar. Los artífices construyen, transforman, conjuran y hacen saltar por los aires lo que haga falta. Desactivan los artefactos con los que trafica Casa Varnell, preparan los explosivos de los aurores y son quienes más pueden hacer por despertar la Sala de los Menesteres.</p>
+              <h5>En combate</h5>
+              <p><b>Daño en zona.</b> Alcanza a varios enemigos a la vez con fuego y explosiones. A cambio, tiene poca defensa propia.</p>
+              <h5>Sus asignaturas</h5>
+              <dl class="materias"><div><dt>Encantamiento de Objetos</dt><dd>Dar propiedades mágicas a los objetos, guardar hechizos dentro de ellos y preparar trampas</dd></div><div><dt>Artefactos y Explosivos</dt><dd>Fabricar, manejar y desactivar explosivos y artefactos de guerra</dd></div><div><dt>Transformación y Conjuración</dt><dd>Transformar la materia y conjurar, alterar o hacer desaparecer objetos</dd></div></dl>
+              <h5>Funciones</h5>
+              <p>Levantan murallas, puentes y defensas, y derriban lo que amenaza con caer. Desactivan las trampas, las minas y los artefactos que dejó la guerra. Rescatan a la gente en derrumbes y catástrofes, y los aurores los llaman cuando hay que abrir una puerta o neutralizar un artefacto.</p>
+              <h5>Como aprendiz <small>desde el rango E</small></h5>
+              <p>Ayuda a reparar el castillo y el Ala Oeste, que todavía lleva las marcas de la guerra. Prepara macetas de mandrágora bajo supervisión y echa una mano en las mejoras de la Sala de los Menesteres.</p>
+            </div>
+          </div>
+          <div class="carrera__mas">
+            <h5>Lo que se desbloquea</h5>
+            <ol class="ascenso">
+                <li class="asc"><span class="sello-r" aria-label="Rango E">E</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Incendio</b> <i class="tipo tipo--combate">Combate</i> <span>Lanza fuego a corta distancia. También prende antorchas y obstáculos.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango D">D</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Duro</b> <i class="tipo tipo--rol">Rol</i> <span>Endurece un objeto como la piedra.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Mandrágora de combate</b> <span>Una maceta encantada. Al lanzarla, el grito de la mandrágora aturde a quien esté cerca.</span></li><li><b>Col masticadora trampa</b> <span>Una col masticadora china preparada para atacar a quien pase.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Pulso de artificiero</b> <span>Maneja explosivos sin que le estallen en la mano.</span></li></ul></div></div></li>
+                <li class="asc"><span class="sello-r" aria-label="Rango C">C</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><ul><li><b>Expulso</b> <i class="tipo tipo--combate">Combate</i> <span>Provoca una explosión que lanza por los aires a quien esté cerca.</span></li><li><b>Transformación</b> <i class="tipo tipo--rol">Rol</i> <span>Convierte un objeto en otra cosa.</span></li><li><b>Hechizo de conjuración</b> <i class="tipo tipo--rol">Rol</i> <span>Crea objetos en la Sala de los Menesteres.</span></li><li><b>Hechizo de alteración</b> <i class="tipo tipo--rol">Rol</i> <span>Cambia la forma y el aspecto de lo conjurado.</span></li></ul></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><ul><li><b>Tentácula de guardia</b> <span>Una tentácula venenosa en maceta que defiende un lugar.</span></li><li><b>Granada de truenobrebaje</b> <span>La poción, convertida en un arma arrojadiza que desata una pequeña tormenta.</span></li></ul></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><ul><li><b>Ojo de artesano</b> <span>Ve cómo está hecho un objeto mágico y si esconde una trampa.</span></li></ul></div></div></li>
+                <li class="asc asc--oculto"><span class="sello-r" aria-label="Rango B en adelante">B</span><div class="asc__c"><div class="asc__g"><p class="asc__t">Hechizos</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Objetos de oficio</p><p class="asc__q">???</p></div><div class="asc__g"><p class="asc__t">Talentos únicos</p><p class="asc__q">???</p></div></div><p class="asc__nota">Lo que hay a partir de B se descubre al llegar.</p></li>
+            </ol>
+            <h5>Cargos <small>Departamento de Accidentes y Catástrofes Mágicas</small></h5>
+            <table class="ink-table">
+              <thead><tr><th>Cargo</th><th>De qué se ocupa</th></tr></thead>
+              <tbody>
+                <tr><td>Aprendiz de artífice</td><td>Aprende junto a otros artífices en obras y rescates</td></tr>
+                <tr><td>Artífice</td><td>Repara, construye y desactiva artefactos sencillos</td></tr>
+                <tr><td>Artificiero</td><td>Se encarga de explosivos, demoliciones y artefactos de guerra</td></tr>
+                <tr><td>Artificiero mayor</td><td>Dirige un equipo de obra o de desactivación</td></tr>
+                <tr><td>Maestro de obras</td><td>Sustituye al maestro artífice y coordina a los equipos</td></tr>
+                <tr><td>Maestro artífice</td><td>Dirige las obras y las operaciones de rescate y desactivación</td></tr>
               </tbody>
             </table>
           </div>

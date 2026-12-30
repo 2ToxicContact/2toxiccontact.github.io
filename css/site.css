@@ -2675,10 +2675,12 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 .rangos li:last-child .sello-r { background: #1e1810; color: #f1e6c8; border-color: #1e1810; }
 
 /* una carrera: usa la ficha de «Las casas» con su propio color */
-.carreras-pag { --san: #1f6458; --aur: #34475e; --mag: #67571a; --arc: #523069; }
+.carreras-pag { --san: #1f6458; --aur: #34475e; --mag: #67571a; --arc: #523069; --art: #84400f; }
 .casa-btn--sanacion, .carrera--sanacion { --c: var(--san); } .casa-btn--aurores, .carrera--aurores { --c: var(--aur); }
 .casa-btn--magizoologia, .carrera--magizoologia { --c: var(--mag); } .casa-btn--arcanismo, .carrera--arcanismo { --c: var(--arc); }
-.carreras-pag .casas-selector { margin-top: 24px; }
+.casa-btn--artificeria, .carrera--artificeria { --c: var(--art); }
+.carreras-pag .casas-selector { margin-top: 24px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 761px) { .carreras-pag .casa-btn { padding-inline: 4px; } .carreras-pag .casa-btn b { font-size: clamp(17px, 1.7vw, 21px); } }
 .casa-ap__texto .carrera__intro { font-size: 1.12em; line-height: 1.45; }
 .materias { margin: 0 0 12px; }
 .materias > div { padding: 8px 0; border-bottom: 1px solid rgba(30,24,16,.22); }
@@ -2752,6 +2754,8 @@ button.msg__who { padding: 0; border: 0; background: none; cursor: pointer; text
 @media (max-width: 760px) {
   .razas { grid-template-columns: 1fr; }
   .carrera__mas { padding-inline: 16px; }
+  .carreras-pag .casas-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carreras-pag .casa-btn:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .naipes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
